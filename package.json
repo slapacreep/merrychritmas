@@ -1,0 +1,11 @@
+{
+  "name": "the-nice-list",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Christmas or birthday keepsake: drifting gold lights, each holding a kind word, sold as a link to send and a file to keep.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/check.js"
+  },
+  "engines": { "node": ">=18" }
+}

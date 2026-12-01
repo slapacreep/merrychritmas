@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/k/:t", "destination": "/api/keepsake?t=:t" }
+  ],
+  "functions": {
+    "api/keepsake.js": { "includeFiles": "public/index.html" }
+  }
+}
