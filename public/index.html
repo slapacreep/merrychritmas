@@ -100,13 +100,15 @@
   }
   .w-swatch i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); }
   .w-swatch[aria-pressed="true"] { border-color: var(--ink); }
-  .w-occ { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 360px; }
+  .w-occ { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 340px; }
+  .w-greet-l { margin-top: 6px; font-size: 0.86rem; font-weight: 700; opacity: 0.85; }
+  .w-greet { font-style: italic; }
   .w-occ-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 4px; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; min-width: 0;
     border-radius: 16px; border: 1.5px solid transparent; background: var(--btn);
     font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.05rem, 4.6vw, 1.3rem);
   }
-  .w-occ-btn svg { width: 50px; height: 50px; color: var(--gold); }
+  .w-occ-btn svg { width: 40px; height: 40px; color: var(--gold); }
   .w-occ-btn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
   .w-note { min-height: 1.4em; font-size: 0.9rem !important; opacity: 0.85; }
   .w-price { font-family: var(--font-display); font-style: italic; font-size: 1.3rem !important; }
@@ -229,8 +231,49 @@
     font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; line-height: 1; letter-spacing: 0.01em;
   }
 
+  /* ---------- A special place: the maker's photo or video, and the camera that looks for it ---------- */
+  .pl-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
+  .pl-pick label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; background: var(--btn); border: 1.5px solid transparent; cursor: pointer;
+    font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.2rem; }
+  .pl-pick label:focus-within { border-color: var(--gold); }
+  .pl-pick .pl-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; background: var(--btn); border: 1.5px solid transparent; cursor: pointer;
+    color: inherit; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.2rem; }
+  .pl-pick .pl-btn:focus-visible { border-color: var(--gold); outline: none; }
+  .pl-pick.pl-one { grid-template-columns: 1fr; }
+  .pl-pick.pl-one .pl-btn { flex-direction: row; justify-content: center; }
+  .pl-paste { font-size: 1rem !important; max-width: 340px; }
+  .pl-set { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--font-display); font-style: italic; font-size: 1.15rem; }
+  .pl-set svg { width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.6; }
+  .pl-set .w-link { font-family: var(--font-body); font-style: normal; font-size: 0.9rem; }
+  .pl-set-c { margin-top: -4px; }
+  .mu-own { position: relative; cursor: pointer; }
+  .w-occ-btn svg.mu-ic { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .pl-pick svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 1.6; }
+  .pl-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pl-thumbs { display: flex; gap: 8px; justify-content: center; }
+  .pl-thumbs img { width: 92px; height: 92px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--gold); }
+  .pl-tips { max-width: 34ch; font-size: 0.9rem !important; opacity: 0.85; }
+  .cam { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.4s; background: #000; }
+  .cam.on { opacity: 1; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0.38; }
+  .cam.on::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: min(62vw, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 28px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gold) 70%, transparent), 0 0 40px color-mix(in srgb, var(--gold) 30%, transparent); animation: seek 2.4s ease-in-out infinite; }
+  @keyframes seek { 50% { opacity: 0.35; } }
+  #play.camming .message { top: 21%; }
+  .lock {
+    position: absolute; left: 0; right: 0; bottom: 18px; z-index: 6; padding: 0 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  }
+  .lock .hint { max-width: 30ch; font-size: 1.1rem; }
+  .lock .clue { max-width: 30ch; font-family: var(--font-display); font-style: italic; font-size: 1.05rem; opacity: 0.85; }
+  .lock .btn.primary { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; padding: 9px 28px 11px; }
+  .lock .w-note { min-height: 1.3em; }
+  #play.locked .foot { opacity: 0; }
+
   @media (prefers-reduced-motion: reduce) {
-    body, .cover, .foot, .bubble, .uni, .from, .dl-note, .p-top { transition: none !important; }
+    .cam.on::before { animation: none; }
+    body, .cover, .foot, .bubble, .uni, .from, .dl-note, .p-top, .cam { transition: none !important; }
   }
 </style>
 </head>
@@ -257,10 +300,13 @@
   <div class="p-top">
     <button type="button" class="btn small" id="p-about">About</button>
     <button type="button" class="btn small" id="dl-btn" hidden>Download</button>
+    <button type="button" class="btn small" id="keep-btn" hidden>Keep</button>
     <button type="button" class="btn small" id="sound-toggle" aria-pressed="true">Sound on</button>
     <button type="button" class="btn small" id="edit-btn">Back to making</button>
   </div>
+  <div class="cam" id="cam" hidden><video id="cam-v" playsinline muted autoplay></video></div>
   <div class="message" id="message"></div>
+  <div class="lock" id="lock" hidden></div>
   <p class="dl-note" id="dl-note" aria-live="polite"></p>
   <p class="bubble" id="bubble" aria-live="polite"></p>
   <p class="foot"><span class="eyebrow" id="count" aria-live="polite"></span><span class="hint" id="hint"></span></p>
@@ -269,7 +315,7 @@
 
 
 <!-- Shop settings. The price shown here must match PRICE_PENCE (or STRIPE_PRICE_ID) on the server. -->
-<script id="nl-config">window.NL_SHOP = { price: '£20', api: '/api' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£20', api: '/api', ar: '/mindar.js' };</script>
 <script id="nl-main">
 (function () {
   // A clean copy of this page's own parts, taken before anything changes, for the saved offline file.
@@ -308,8 +354,16 @@
   var OCC = {
     christmas: { name: 'Christmas', title: 'Merry Christmas', orn: 'tree' },
     birthday: { name: 'Birthday', title: 'Happy Birthday', orn: 'candle' },
-    hanukkah: { name: 'Hanukkah', title: 'Happy Hanukkah', orn: 'menorah' }
+    hanukkah: { name: 'Hanukkah', title: 'Happy Hanukkah', orn: 'menorah' },
+    // Anything else: an anniversary, a thank-you, a wedding. The maker writes the greeting themselves.
+    other: { name: 'Something else', title: '', orn: 'star' }
   };
+  var GREET_IDEAS = 'Happy Anniversary';
+  // The big words in the middle of the card: the maker's own, or the occasion's usual greeting.
+  function greeting(st) {
+    st = st || state;
+    return (st.greet || '').replace(/\s+/g, ' ').trim() || OCC[st.occ].title || 'With love';
+  }
   function orn(name, cls) { return '<svg class="orn ' + (cls || '') + '" viewBox="0 0 100 100" aria-hidden="true">' + ORN[name] + '</svg>'; }
   function rule() { return '<div class="rule"></div>'; }
   var $ = function (id) { return document.getElementById(id); };
@@ -331,7 +385,10 @@
     'You make the future look bright.', 'There is no one quite like you.', 'You are my whole sky.'
   ];
   var DEFAULT_LAST = 'You\'re my Universe.';
-  var state = { occ: 'christmas', to: '', from: '', theme: 'deep', last: DEFAULT_LAST, compN: 12, comps: COMPLIMENTS.slice() };
+  // place: an optional photo or video of somewhere special; the lights only appear once the camera sees it.
+  // It is kept as one to three small pictures, { kind: 'photo' | 'video', imgs: [jpeg data URLs], clue }.
+  // audio: the maker's own music or voice note, if they chose one ({ name, dur }); the sound itself is kept apart.
+  var state = { occ: 'christmas', greet: '', to: '', from: '', theme: 'deep', last: DEFAULT_LAST, compN: 12, comps: COMPLIMENTS.slice(), place: null, audio: null };
   // The example, for anyone who wants to see one before making their own.
   var DEMO = { to: 'Auntie', from: 'Sam', last: 'You\'re my Universe.' };
   var playing = false, entered = false, finaleDone = false, progress = 0, run = 0, beats = [];
@@ -342,21 +399,29 @@
   function save() {
     try {
       localStorage.setItem('nice-list-draft-7', JSON.stringify({
-        occ: state.occ, to: state.to, from: state.from, theme: state.theme, last: state.last,
-        compN: state.compN, comps: state.comps
+        occ: state.occ, greet: state.greet, to: state.to, from: state.from, theme: state.theme, last: state.last,
+        compN: state.compN, comps: state.comps, audio: state.audio
       }));
+    } catch (err) {}
+  }
+  function savePlace() {
+    try {
+      if (state.place) localStorage.setItem('nice-list-place-1', JSON.stringify(state.place));
+      else localStorage.removeItem('nice-list-place-1');
     } catch (err) {}
   }
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem('nice-list-draft-7') || 'null');
       if (!d) return;
-      ['to', 'from', 'last'].forEach(function (k) { if (typeof d[k] === 'string') state[k] = d[k]; });
+      ['to', 'from', 'last', 'greet'].forEach(function (k) { if (typeof d[k] === 'string') state[k] = d[k]; });
+      if (d.audio && typeof d.audio.name === 'string') state.audio = { name: d.audio.name.slice(0, 80), dur: +d.audio.dur || 0 };
       if (THEMES[d.theme]) state.theme = d.theme;
       if (OCC[d.occ]) state.occ = d.occ;
       if (d.compN >= 1 && d.compN <= 30) state.compN = Math.round(d.compN);
       if (d.comps && d.comps.length === 30) d.comps.forEach(function (t, i) { if (typeof t === 'string') state.comps[i] = t; });
     } catch (err) {}
+    try { state.place = goodPlace(JSON.parse(localStorage.getItem('nice-list-place-1') || 'null')); } catch (err) {}
   }
 
   function applyTheme() {
@@ -381,34 +446,39 @@
   function renderStep(focus) {
     var k = step.kind, h = '', frac = 0, label = '';
     if (k === 'occ') {
-      label = 'Step 1 of 6'; frac = 0;
-      h = '<h1>What are we celebrating?</h1><div class="w-occ">' + Object.keys(OCC).map(function (o) {
+      label = 'Step 1 of 8'; frac = 0;
+      h = '<h1>The occasion</h1><div class="w-occ">' + Object.keys(OCC).map(function (o) {
         return '<button type="button" class="w-occ-btn" data-occ="' + o + '" aria-pressed="' + (o === state.occ) + '">' + orn(OCC[o].orn) + '<span>' + OCC[o].name + '</span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + greetField();
     } else if (k === 'to') {
-      label = 'Step 2 of 6'; frac = 1 / 6;
-      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>Who is this for?</h1>' +
+      label = 'Step 2 of 8'; frac = 1 / 8;
+      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>For</h1>' +
         '<label class="sr" for="w-input">Their name</label>' +
-        '<input class="w-input" id="w-input" type="text" maxlength="24" autocomplete="off" placeholder="Type their name here" value="' + esc(state.to) + '">';
+        '<input class="w-input" id="w-input" type="text" maxlength="24" autocomplete="off" placeholder="Their name" value="' + esc(state.to) + '">';
     } else if (k === 'from') {
-      label = 'Step 3 of 6'; frac = 2 / 6;
-      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>And who is it from?</h1>' +
+      label = 'Step 3 of 8'; frac = 2 / 8;
+      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>From</h1>' +
         '<label class="sr" for="w-input">Your name</label>' +
-        '<input class="w-input" id="w-input" type="text" maxlength="24" autocomplete="off" placeholder="Type your name here" value="' + esc(state.from) + '">';
+        '<input class="w-input" id="w-input" type="text" maxlength="24" autocomplete="off" placeholder="Your name" value="' + esc(state.from) + '">';
     } else if (k === 'wrap') {
-      label = 'Step 4 of 6'; frac = 3 / 6;
-      h = '<h1>Pick a shade</h1><div class="w-swatches">' + Object.keys(THEMES).map(function (t) {
+      label = 'Step 4 of 8'; frac = 3 / 8;
+      h = '<h1>Shade</h1><div class="w-swatches">' + Object.keys(THEMES).map(function (t) {
         return '<button type="button" class="w-swatch" data-theme="' + t + '" aria-pressed="' + (t === state.theme) + '"><i style="background:' + THEMES[t].bg + '"></i>' + THEMES[t].name + '</button>';
       }).join('') + '</div>';
     } else if (k === 'last') {
-      label = 'Step 6 of 6'; frac = 5 / 6;
-      h = '<h1>Your final words</h1><p>These appear at the very end, under "' + OCC[state.occ].title + '".</p>' +
+      label = 'Step 6 of 8'; frac = 5 / 8;
+      h = '<h1>Final words</h1>' +
         '<label class="sr" for="w-input">Final words</label>' +
         '<input class="w-input" id="w-input" type="text" maxlength="40" autocomplete="off" placeholder="You\'re my Universe." value="' + esc(state.last) + '">';
+    } else if (k === 'music') {
+      label = 'Step 7 of 8'; frac = 6 / 8;
+      h = musicStepHtml();
+    } else if (k === 'place') {
+      label = 'Step 8 of 8'; frac = 7 / 8;
+      h = placeStepHtml();
     } else if (k === 'comp') {
-      label = 'Step 5 of 6'; frac = 4 / 6;
-      h = '<h1>A few kind words</h1>' +
-        '<p>Each one is hidden inside a glowing light, waiting to be touched. Choose how many.</p>' +
+      label = 'Step 5 of 8'; frac = 4 / 8;
+      h = '<h1>Kind words</h1>' +
         '<div class="c-stepper"><button type="button" id="c-minus" aria-label="One fewer">&minus;</button>' +
         '<span id="c-num" aria-live="polite">' + state.compN + '</span>' +
         '<button type="button" id="c-plus" aria-label="One more">+</button></div>' +
@@ -422,21 +492,24 @@
     if (k === 'demo-pay') {
       label = 'Payment'; frac = 1;
       h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>This is the paywall</h1>' +
-        '<p>On your live site, buyers pay ' + esc(PRICE) + ' here on a secure Stripe page, then get their link and the card file.</p>' +
-        '<p>This Claude preview cannot take payment, so you can step past it to try what buyers get.</p>';
+        '<p>Buyers pay ' + esc(PRICE) + ' here. Preview only.</p>';
     }
     if (k === 'paying') {
       label = 'Wrapping it up'; frac = 1;
-      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>Thank you</h1><p id="w-pay-note" aria-live="polite">Wrapping it up for ' + theirName() + '…</p>';
+      h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>Thank you</h1><p id="w-pay-note" aria-live="polite">Wrapping it up…</p>';
     } else if (k === 'share') {
       label = 'Ready to send'; frac = 1;
       h = orn(OCC[state.occ].orn, 'big-orn') + '<h1>Ready to send</h1>' +
-        '<p>Send this link to ' + theirName() + '. It shows up with its own title, and opens straight onto the card.</p>' +
         (shared.demo
-          ? '<div class="w-linkcard"><b>' + esc(shared.title) + '</b><span>On your live site, the buyer\'s link appears here.</span></div>'
+          ? '<div class="w-linkcard"><b>' + esc(shared.title) + '</b><span>Your link appears here.</span></div>'
           : '<a class="w-linkcard" id="w-linkcard" href="' + esc(shared.url) + '" target="_blank" rel="noopener"><b>' + esc(shared.title) + '</b><span>' + esc(shared.url.replace(/^https?:\/\//, '').slice(0, 48)) + '…</span></a>') +
         '<div class="w-row">' + (shared.demo ? '' : '<button type="button" class="btn" id="w-copy">Copy link</button>') +
-        '<button type="button" class="btn" id="w-dl2">Download the card</button></div>' +
+        '<button type="button" class="btn" id="w-dl2">Download</button></div>' +
+        // The picture can be changed after paying, and the same link then looks for the new one.
+        '<label class="w-link" for="pl-redo">' + (state.place ? 'Change the special place' : 'Add a special place') +
+        '<input type="file" id="pl-redo" accept="image/*,video/*" class="sr"></label>' +
+        '<label class="w-link" for="mu-redo">' + (state.audio ? 'Change the music' : 'Add your own music') +
+        '<input type="file" id="mu-redo" accept="audio/*" class="sr"></label>' +
         '<p class="w-note" id="w-share-note" aria-live="polite"></p>';
     }
     wBack.style.visibility = k === 'occ' || k === 'paying' || k === 'share' ? 'hidden' : 'visible';
@@ -448,6 +521,12 @@
     if (k === 'comp') stepperState();
     if (focus && $('w-input') && (k === 'to' || k === 'from' || focus === 'text')) $('w-input').focus();
   }
+  // Under the four occasions: the greeting itself, ready filled in, which the maker can change to anything.
+  function greetField() {
+    var o = OCC[state.occ];
+    return '<label class="sr" for="w-greet">Greeting</label>' +
+      '<input class="w-input w-greet" id="w-greet" type="text" maxlength="28" autocomplete="off" placeholder="' + esc(o.title || GREET_IDEAS) + '" value="' + esc(state.greet || o.title) + '">';
+  }
   function compRows() {
     var h = '';
     for (var i = 0; i < state.compN; i++) {
@@ -456,21 +535,234 @@
     }
     return h;
   }
+  // ---------- Step 7: an optional special place ----------
+  var ICON_PHOTO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="18" rx="3"/><circle cx="16" cy="17" r="5"/><path d="M11 8 L13 5 H19 L21 8"/></svg>';
+  var ICON_VIDEO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="19" height="15" rx="3"/><path d="M22 14 L29 10 V23 L22 19"/></svg>';
+  var placeBusy = false, pickingLoc = false;
+  // ---------- Step 7: the music: the occasion's own tune, or the maker's own audio ----------
+  var TUNE_NAME = { christmas: 'Jingle Bells', birthday: 'Happy Birthday', hanukkah: 'Oh Hanukkah', other: 'Twinkle, Twinkle' };
+  var MAX_AUDIO = 4 * 1024 * 1024, audioBusy = false, listenEl = null, listenUrl = '';
+  var ICON_NOTE = '<svg class="mu-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 24 V8 L25 5 V21"/><circle cx="9" cy="24" r="3.2"/><circle cx="22" cy="21" r="3.2"/></svg>';
+  var ICON_UP = '<svg class="mu-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 22 V7 M10 13 L16 7 L22 13"/><path d="M7 21 V26 H25 V21"/></svg>';
+  function musicStepHtml() {
+    var a = state.audio, h = '<h1>Music</h1><div class="w-occ">';
+    h += '<button type="button" class="w-occ-btn" id="mu-tune" aria-pressed="' + !a + '">' + ICON_NOTE + '<span>' + TUNE_NAME[state.occ] + '</span></button>';
+    h += '<label class="w-occ-btn mu-own" aria-pressed="' + !!a + '">' + ICON_UP + '<span>' + (a ? esc(a.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 22)) : 'Your own') + '</span>' +
+      '<input type="file" id="mu-file" accept="audio/*" class="sr"></label></div>';
+    if (a) h += '<p class="pl-set"><button type="button" class="w-link" id="mu-listen">' + (listenEl && !listenEl.paused ? 'Pause' : 'Listen') + '</button>' +
+      '<span>' + (a.dur ? Math.floor(a.dur / 60) + ':' + ('0' + Math.round(a.dur % 60)).slice(-2) : '') + '</span>' +
+      '<button type="button" class="w-link" id="mu-x">Remove</button></p>';
+    h += '<p class="pl-tips">Your own: a song or voice note you have the right to share, up to 4 MB.</p>';
+    return h + '<p class="w-note" id="mu-note" aria-live="polite"></p>';
+  }
+  // The sound file itself is kept in the browser's own file store, which holds far more than settings can.
+  var IDB = null;
+  function idb() {
+    if (!IDB) IDB = new Promise(function (ok, no) {
+      if (!window.indexedDB) return no(new Error('idb'));
+      var r = indexedDB.open('nice-list', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { no(r.error); };
+    });
+    return IDB;
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (ok, no) {
+        var tx = db.transaction('files', mode), q = fn(tx.objectStore('files'));
+        tx.oncomplete = function () { ok(q && q.result); };
+        tx.onerror = function () { no(tx.error); };
+      });
+    });
+  }
+  function audioBlob() { return state.audio ? idbDo('readonly', function (st) { return st.get('audio'); }).catch(function () { return null; }) : Promise.resolve(null); }
+  function takeAudio(file, note) {
+    note = note || function () {};
+    if (file.size > MAX_AUDIO) { note('That file is over 4 MB. Try a shorter clip.'); return; }
+    audioBusy = true; note('One moment…');
+    // A test decode, so a file that will not play is caught now rather than on the day.
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    file.arrayBuffer().then(function (ab) {
+      if (!Ctor) return 0;
+      var ctx = new Ctor();
+      return new Promise(function (ok, no) { ctx.decodeAudioData(ab, ok, no); }).then(function (b) { var d = b.duration; if (ctx.close) ctx.close(); return d; });
+    }).then(function (dur) {
+      return idbDo('readwrite', function (st) { return st.put(file, 'audio'); }).then(function () { return dur; });
+    }).then(function (dur) {
+      audioBusy = false; stopListen();
+      state.audio = { name: file.name || 'Your audio', dur: dur || 0 }; save();
+      if (step.kind === 'music') renderStep(false);
+      if (step.kind === 'share') replaceAudio(note);
+    }).catch(function () {
+      audioBusy = false;
+      note('That file could not be played here. Try an MP3 or M4A.');
+    });
+  }
+  function stopListen() {
+    if (listenEl) { listenEl.pause(); listenEl = null; }
+    if (listenUrl) { URL.revokeObjectURL(listenUrl); listenUrl = ''; }
+  }
+  function listen() {
+    if (listenEl) { if (listenEl.paused) listenEl.play(); else listenEl.pause(); renderStep(false); return; }
+    audioBlob().then(function (b) {
+      if (!b) return;
+      listenUrl = URL.createObjectURL(b); listenEl = new Audio(listenUrl);
+      listenEl.onended = function () { renderStep(false); };
+      listenEl.play().then(function () { renderStep(false); }).catch(function () {});
+    });
+  }
+
+  var ICON_PIN = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29 C16 29 7 19 7 12.5 A9 9 0 0 1 25 12.5 C25 19 16 29 16 29 Z"/><circle cx="16" cy="12.5" r="3.2"/></svg>';
+  // Two optional halves: where it is (location brings the lights in as they get close)
+  // and the exact spot (a photo or video the camera must see).
+  function placeStepHtml() {
+    var p = state.place || {}, hasImgs = !!(p.imgs && p.imgs.length), h = '<h1>A special place</h1>';
+    h += '<p>Optional.</p>' +
+      (state.place ? '' : '<p class="pl-tips">If you skip, the lights appear for the recipient as soon as they open the message.</p>');
+    // Picking a location offers two ways in: where the maker is standing, or a pasted map link.
+    h += p.loc
+      ? '<p class="pl-set">' + ICON_PIN + '<span>Location set</span><button type="button" class="w-link" id="pl-loc-x">Remove</button></p>'
+      : !pickingLoc
+        ? '<div class="pl-pick pl-one"><button type="button" class="pl-btn" id="pl-pick">' + ICON_PIN + '<span>Pick location</span></button></div>'
+        : '<div class="pl-pick pl-one"><button type="button" class="pl-btn" id="pl-here">' + ICON_PIN + '<span>Where I am now</span></button></div>' +
+          '<label class="sr" for="pl-paste">Or paste a map link</label>' +
+          '<input class="w-input pl-paste" id="pl-paste" type="text" autocomplete="off" placeholder="or paste a map link">';
+    h += '<p class="pl-tips">The lights appear as they get near, and open at the spot.</p>';
+    h += hasImgs
+      ? '<div class="pl-thumbs">' + p.imgs.map(function (u) { return '<img alt="" src="' + u + '">'; }).join('') + '</div>' +
+        '<p class="pl-set pl-set-c"><button type="button" class="w-link" id="pl-img-x">Remove the picture</button></p>'
+      : '<div class="pl-pick">' +
+        '<label>' + ICON_PHOTO + '<span>Photo</span><input type="file" id="pl-photo" accept="image/*"></label>' +
+        '<label>' + ICON_VIDEO + '<span>Video</span><input type="file" id="pl-video" accept="video/*"></label>' +
+        '</div>' +
+        '<p class="pl-tips">Best: something flat and detailed, like a painting or a sign.</p>';
+    if (state.place) h += '<label class="sr" for="w-input">A clue for them</label>' +
+      '<input class="w-input" id="w-input" type="text" maxlength="80" autocomplete="off" placeholder="A clue (optional)" value="' + esc(p.clue || '') + '">';
+    return h + '<p class="w-note" id="pl-note" aria-live="polite">' + esc(placeWarn) + '</p>';
+  }
+  function setPlace(patch) {
+    var p = Object.assign({ kind: null, imgs: [], clue: '', loc: null }, state.place || {}, patch);
+    state.place = goodPlace(p); savePlace();
+  }
+  // Where the maker is standing, rounded to about a metre.
+  function useHere() {
+    var note = $('pl-note');
+    if (!navigator.geolocation) { if (note) note.textContent = 'No location here. Paste a map link instead.'; return; }
+    if (note) note.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      setPlace({ loc: { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) } });
+      placeWarn = pos.coords.accuracy > 60 ? 'Rough fix. Try again outside for a closer one.' : '';
+      if (step.kind === 'place') renderStep(false);
+    }, function (err) {
+      if (note) note.textContent = err && err.code === 1 ? (window.claude && !BAKED ? 'No location in this preview. Paste a map link instead.' : 'Allow location, or paste a map link.') : 'Could not find you. Paste a map link instead.';
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  // Reads a location from a pasted map link or plain coordinates, like "51.5007, -0.1246".
+  function locFromText(t) {
+    t = decodeURIComponent(String(t || ''));
+    var m = t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) || t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/) ||
+      t.match(/[?&](?:q|ll|query|center|destination|daddr)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) ||
+      t.match(/[?&]mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/) || t.match(/^\s*(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
+    if (!m) return null;
+    var lat = +m[1], lng = +m[2];
+    return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(5), lng: +lng.toFixed(5) } : null;
+  }
+  var placeWarn = '';
+  // A photo becomes one small picture; a video becomes three, taken from its start, middle and end.
+  function takePlace(file, noteEl) {
+    var isVideo = /^video\//.test(file.type);
+    function note(t) { if (noteEl) noteEl.textContent = t; }
+    placeBusy = true; placeWarn = ''; note('One moment…');
+    (isVideo ? framesFromVideo(file) : frameFromPhoto(file)).then(function (cs) {
+      var flat = cs.every(function (c) { return detail(c) < 4; });
+      placeWarn = flat ? 'Quite plain. Something more detailed works better.' : '';
+      placeBusy = false;
+      setPlace({ kind: isVideo ? 'video' : 'photo', imgs: cs.map(function (c) { return c.toDataURL('image/jpeg', 0.82); }) });
+      if (step.kind === 'place') renderStep(false);
+      if (step.kind === 'share') replacePlace(note);
+    }).catch(function () {
+      placeBusy = false;
+      note(isVideo ? 'That video could not be read. Try a photo.' : 'That photo could not be read. Try another.');
+    });
+  }
+  function shrinkTo(src, w, h) {
+    var k = Math.min(1, 480 / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  function frameFromPhoto(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () { URL.revokeObjectURL(url); ok([shrinkTo(img, img.naturalWidth, img.naturalHeight)]); };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('photo')); };
+      img.src = url;
+    });
+  }
+  function framesFromVideo(file) {
+    return new Promise(function (ok, no) {
+      var v = document.createElement('video'), url = URL.createObjectURL(file), out = [], times = [];
+      var stop = setTimeout(function () { done(new Error('slow')); }, 20000);
+      function done(err) { clearTimeout(stop); URL.revokeObjectURL(url); v.removeAttribute('src'); if (err) no(err); else ok(out); }
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onerror = function () { done(new Error('video')); };
+      v.onloadeddata = function () {
+        var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+        times = d > 1 ? [0.15, 0.5, 0.85].map(function (f) { return f * d; }) : [0];
+        next();
+      };
+      v.onseeked = function () {
+        out.push(shrinkTo(v, v.videoWidth, v.videoHeight));
+        next();
+      };
+      function next() {
+        if (!times.length) return done(null);
+        var t = times.shift();
+        if (Math.abs(v.currentTime - t) < 0.01) v.onseeked(); else v.currentTime = t;
+      }
+      v.src = url;
+      // iPhones only load a video's frames once it starts playing, so start it, silently, then stop.
+      var pp = v.play();
+      if (pp && pp.then) pp.then(function () { v.pause(); }, function () {});
+    });
+  }
+  // How much detail a picture has: the average change in brightness from one pixel to the next.
+  function detail(c) {
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, sum = 0, n = 0;
+    for (var y = 0; y < c.height; y += 2) for (var x = 0; x < c.width - 2; x += 2) {
+      var i = (y * c.width + x) * 4, j = i + 8;
+      sum += Math.abs((d[i] + d[i + 1] + d[i + 2]) - (d[j] + d[j + 1] + d[j + 2])) / 3; n++;
+    }
+    return n ? sum / n : 0;
+  }
+  // A place has a location, pictures of the exact spot, or both. Anything else is no place at all.
+  function goodPlace(p) {
+    if (!p || typeof p !== 'object') return null;
+    var imgs = (Array.isArray(p.imgs) ? p.imgs : []).filter(function (u) { return typeof u === 'string' && /^data:image\/jpeg;base64,/.test(u); }).slice(0, 3);
+    var kind = imgs.length && (p.kind === 'photo' || p.kind === 'video') ? p.kind : null;
+    if (!kind) imgs = [];
+    var loc = p.loc && isFinite(p.loc.lat) && isFinite(p.loc.lng) && Math.abs(p.loc.lat) <= 90 && Math.abs(p.loc.lng) <= 180 ? { lat: +p.loc.lat, lng: +p.loc.lng } : null;
+    if (!imgs.length && !loc) return null;
+    return { kind: kind, imgs: imgs, clue: typeof p.clue === 'string' ? p.clue.slice(0, 80) : '', loc: loc };
+  }
+
   function stepperState() { $('c-minus').disabled = state.compN <= 1; $('c-plus').disabled = state.compN >= 30; }
   // The big button always says the one thing to do next.
   function labels() {
     var k = step.kind, alt = '', next = 'Next';
-    if (k === 'done') { next = 'Get your link / Download'; alt = 'Preview it first'; }
+    if (k === 'done') { next = 'Get your link / Download'; alt = 'Preview'; }
     else if (k === 'demo-pay') next = 'Continue as if paid (preview only)';
     else if (k === 'share') { next = shared.demo ? 'Open the card' : navigator.share ? 'Send it' : 'Open the link'; alt = 'Make another'; }
     else if (k === 'paying') next = 'One moment…';
-    else if (k === 'occ') alt = 'See an example first';
+    else if (k === 'occ') alt = 'See an example';
+    else if (k === 'place') { next = state.place ? 'Next' : 'Skip'; if (state.place) alt = 'Remove'; }
     wNext.textContent = next;
     wNext.disabled = k === 'paying';
     wAlt.textContent = alt;
     wAlt.style.visibility = alt ? 'visible' : 'hidden';
   }
-  function go(kind, i) { step = { kind: kind, i: i || 0 }; renderStep(true); }
+  function go(kind, i) { if (step && step.kind === 'music' && kind !== 'music') stopListen(); step = { kind: kind, i: i || 0 }; renderStep(true); }
   function goNext() {
     var k = step.kind;
     if (k === 'occ') go('to');
@@ -478,10 +770,12 @@
     else if (k === 'from') go('wrap');
     else if (k === 'wrap') go('comp');
     else if (k === 'comp') go('last');
-    else if (k === 'last') go('done');
+    else if (k === 'last') go('music');
+    else if (k === 'music') { if (!audioBusy) go('place'); }
+    else if (k === 'place') { if (!placeBusy) go('done'); }
     else if (k === 'done') { if (SHOP) startCheckout(); else go('demo-pay'); }
     else if (k === 'demo-pay') {
-      shared = { demo: true, url: '', title: OCC[state.occ].title + ', ' + (state.to.trim() || 'them'), from: state.from.trim(), draft: JSON.stringify(draft()) };
+      shared = { demo: true, url: '', title: greeting() + ', ' + (state.to.trim() || 'them'), from: state.from.trim(), draft: JSON.stringify(draft()) };
       go('share');
     }
     else if (k === 'share') { if (shared.demo) startPlay(false); else sendLink(); }
@@ -494,7 +788,9 @@
     else if (k === 'wrap') go('from');
     else if (k === 'comp') go('wrap');
     else if (k === 'last') go('comp');
-    else if (k === 'done') go('last');
+    else if (k === 'music') { stopListen(); go('last'); }
+    else if (k === 'place') go('music');
+    else if (k === 'done') go('place');
     else if (k === 'demo-pay') go('done');
   }
 
@@ -505,25 +801,59 @@
       if (step.kind === 'occ') startPlay(true);
       else if (step.kind === 'done') startPlay(false);
       else if (step.kind === 'share') makeAnother();
+      else if (step.kind === 'place') { state.place = null; savePlace(); placeWarn = ''; renderStep(false); }
     });
     wBody.addEventListener('input', function (e) {
       if (e.target.classList.contains('c-input')) { state.comps[+e.target.dataset.i] = e.target.value; save(); return; }
+      if (e.target.id === 'w-greet') { state.greet = e.target.value; save(); return; }
       if (e.target.id !== 'w-input') return;
       var k = step.kind, v = e.target.value;
       if (k === 'to') state.to = v;
       else if (k === 'from') state.from = v;
       else if (k === 'last') state.last = v;
+      else if (k === 'place') { if (state.place) { state.place.clue = v; savePlace(); } return; }
       save(); labels();
     });
+    wBody.addEventListener('click', function (e) {
+      if (e.target.closest('#mu-tune')) { stopListen(); state.audio = null; save(); idbDo('readwrite', function (st) { return st.delete('audio'); }).catch(function () {}); renderStep(false); return; }
+      if (e.target.closest('#mu-x')) { stopListen(); state.audio = null; save(); idbDo('readwrite', function (st) { return st.delete('audio'); }).catch(function () {}); renderStep(false); return; }
+      if (e.target.closest('#mu-listen')) { listen(); return; }
+      if (e.target.closest('#pl-pick')) { pickingLoc = true; renderStep(false); }
+      else if (e.target.closest('#pl-here')) useHere();
+      else if (e.target.closest('#pl-loc-x')) { setPlace({ loc: null }); placeWarn = ''; pickingLoc = false; renderStep(false); }
+      else if (e.target.closest('#pl-img-x')) { setPlace({ kind: null, imgs: [] }); placeWarn = ''; renderStep(false); }
+    });
+    wBody.addEventListener('change', function (e) {
+      if (e.target.id === 'mu-file' || e.target.id === 'mu-redo') {
+        var af = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (af) takeAudio(af, function (t) { var n = $(step.kind === 'share' ? 'w-share-note' : 'mu-note'); if (n) n.textContent = t; });
+        return;
+      }
+      if (e.target.id === 'pl-paste') {
+        var loc = locFromText(e.target.value);
+        if (loc) { setPlace({ loc: loc }); placeWarn = ''; renderStep(false); }
+        else $('pl-note').textContent = 'Could not read that. Paste coordinates, like 51.5007, -0.1246.';
+        return;
+      }
+      if (e.target.id === 'pl-photo' || e.target.id === 'pl-video' || e.target.id === 'pl-redo') {
+        var f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) takePlace(f, step.kind === 'share' ? $('w-share-note') : $('pl-note'));
+      }
+    });
     wBody.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && e.target.id === 'w-input' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); goNext(); }
+      if (e.key === 'Enter' && (e.target.id === 'w-input' || e.target.id === 'w-greet') && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); goNext(); }
       if (e.key === 'Enter' && e.target.classList.contains('c-input')) { e.preventDefault(); e.target.blur(); }
     });
     wBody.addEventListener('click', function (e) {
       var oc = e.target.closest('.w-occ-btn');
       if (oc) {
+        if (state.occ !== oc.dataset.occ) state.greet = '';
         state.occ = oc.dataset.occ; save();
-        Array.prototype.forEach.call(wBody.querySelectorAll('.w-occ-btn'), function (b) { b.setAttribute('aria-pressed', b === oc ? 'true' : 'false'); });
+        renderStep(false);
+        // Something else has no greeting of its own yet, so the box is ready to type in.
+        if (!OCC[state.occ].title) $('w-greet').focus();
         return;
       }
       if (e.target.closest('#w-dl')) { saveOffline($('w-dl-note')); return; }
@@ -576,7 +906,7 @@
   function startPlay(demo) {
     lastDemo = demo === true;
     var src = lastDemo ? DEMO : state;
-    fin = { to: src.to.trim() || 'you', from: src.from.trim() || 'me', last: src.last.trim() || 'You\'re my Universe.', occ: state.occ };
+    fin = { to: src.to.trim() || 'you', from: src.from.trim() || 'me', last: src.last.trim() || 'You\'re my Universe.', occ: state.occ, greet: greeting() };
     compList = (lastDemo ? COMPLIMENTS.slice(0, 12) : state.comps.slice(0, state.compN))
       .map(function (c) { return c.trim(); }).filter(Boolean);
     run++; entered = false; finaleDone = false; progress = 0; opened = 0;
@@ -589,15 +919,21 @@
     coverEl.innerHTML = orn(OCC[fin.occ].orn, 'big-orn') +
       '<div class="eyebrow">For</div>' +
       '<h1>' + to + '</h1>' + rule() +
-      '<p>With love from ' + from + '.</p>' +
-      '<button type="button" class="btn primary open-btn" id="enter">Open</button>';
+      '<p>From ' + from + '</p>';
     coverEl.classList.remove('gone');
+    // It opens by itself: a moment on who it is for, then straight into the lights and music.
+    var mineRun = run;
+    setTimeout(function () { if (mineRun === run && playing) enterCard(); }, reduced ? 0 : 1800);
     msgEl.className = 'message';
-    msgEl.innerHTML = '<h1 class="merry">' + OCC[fin.occ].title + '</h1><p class="to-name">' + to + '</p>' +
+    msgEl.innerHTML = '<h1 class="merry">' + esc(fin.greet) + '</h1><p class="to-name">' + to + '</p>' +
       '<div class="sub">' +
       '<div class="end"><p class="uni">' + esc(fin.last) + '</p><p class="from">' + from + '</p></div></div>';
     builderEl.hidden = true; playEl.hidden = false; playing = true;
     window.scrollTo(0, 0);
+    setLock(lastDemo ? null : state.place);
+    stopOwn();
+    own.on = !lastDemo && !!(BAKED ? BAKED.audio && (BAKED.audio.data || BAKED.audio.url) : state.audio);
+    if (!own.on) own.buf = null;
     if (AC) fade(0.0001);
     $('dl-btn').hidden = true;
     if (!lastDemo && canKeep()) downloadsReady().then(function (d) { if (d && playing && !lastDemo) $('dl-btn').hidden = false; });
@@ -605,25 +941,281 @@
   }
   function stopPlay() {
     run++; playing = false; playEl.hidden = true; builderEl.hidden = false;
+    stopCam(); stopGeo(); stopOwn();
     clearTimeout(compTimer); clearTimeout(swapTimer); clearTimeout(endTimer); clearTimeout(againTimer);
     if (AC) fade(0.0001);
   }
 
   // The line at the foot says what to do next.
+  // ---------- The special place: the lights stay hidden until the camera finds the maker's picture ----------
+  // The picture-recognition library (MindAR, MIT licence) is loaded only for cards that have a place.
+  // A saved file carries it inside; on the website it comes from mindar.js beside the page.
+  var locked = false, lockPlace = null, lockEl = $('lock'), camEl = $('cam'), camV = $('cam-v');
+  var cam = { stream: null, ctrl: null, run: 0, slow: 0 }, arP = null, arData = null, bloomAt = 0;
+  var AR_URL = (window.NL_SHOP && window.NL_SHOP.ar) || 'mindar.js';
+  // How a locked card opens: far away, nothing; getting close, the lights fade in one by one (glimpse 0 to 1);
+  // at the place, the camera looks for the exact spot, or, with no picture, the lights simply open.
+  var glimpse = 0, arrived = false, geo = { watch: null, run: 0 };
+  var FAR = 400, NEAR = 35; // metres
+  function setLock(place) {
+    stopCam(); stopGeo();
+    lockPlace = place; locked = !!place; arData = null; bloomAt = 0;
+    arrived = !(place && place.loc); glimpse = arrived ? 0 : 0;
+    playEl.classList.toggle('locked', locked);
+    lockEl.hidden = !locked;
+    if (!locked) { lockEl.innerHTML = ''; return; }
+    var imgs = place.imgs.length > 0;
+    lockEl.innerHTML =
+      '<p class="hint" id="lock-hint">' + (arrived ? 'The lights appear when your camera sees the special place.' : 'The lights appear as you get close to the special place.') + '</p>' +
+      (place.clue ? '<p class="clue">\u201c' + esc(place.clue) + '\u201d</p>' : '') +
+      '<button type="button" class="btn primary" id="cam-go" hidden>Try again</button>' +
+      '<p class="w-note" id="cam-note" aria-live="polite"></p>' +
+      // While previewing, the maker can act out arriving, test the picture, or step past it all. Whoever receives it cannot.
+      (BAKED ? '' :
+        (place.loc ? '<button type="button" class="w-link" id="geo-sim">Pretend I am there (preview)</button>' : '') +
+        (imgs ? '<label class="w-link" for="cam-test">Test with a photo (preview)<input type="file" id="cam-test" accept="image/*" class="sr"></label>' : '') +
+        '<button type="button" class="w-link" id="cam-skip">Skip (preview)</button>');
+  }
+  function lockHint(t) { var el = $('lock-hint'); if (el) el.textContent = t; }
+  function startLock() { if (!locked) return; if (arrived) startCam(); else startGeo(); }
+  // Metres between two points on the globe.
+  function metres(a, b) {
+    var R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function far(m) { return m < 1000 ? 'About ' + Math.max(10, Math.round(m / 10) * 10) + ' m away' : 'About ' + (m < 10000 ? (m / 1000).toFixed(1) : Math.round(m / 1000)) + ' km away'; }
+  function startGeo() {
+    if (geo.watch != null || arrived) return;
+    var mine = ++geo.run, go = $('cam-go');
+    if (go) go.hidden = true;
+    if (!navigator.geolocation) { camNote('No location here. Open it on a phone.'); return; }
+    camNote('Finding you…');
+    geo.watch = navigator.geolocation.watchPosition(function (pos) {
+      if (mine !== geo.run || !locked || arrived) return;
+      // A rough fix counts in their favour, a little, so being at the door is enough.
+      var d = Math.max(0, metres({ lat: pos.coords.latitude, lng: pos.coords.longitude }, lockPlace.loc) - Math.min(pos.coords.accuracy || 0, 40));
+      glimpse = Math.max(glimpse, unit((FAR - d) / (FAR - NEAR)));
+      if (d <= NEAR) arrive();
+      else camNote(far(d));
+    }, function (err) {
+      if (mine !== geo.run) return;
+      // A missed reading is normal on the move, so it keeps listening. Only a refusal stops it.
+      if (!err || err.code !== 1) { if (!glimpse) camNote('Finding you…'); return; }
+      stopGeo();
+      if (window.claude && !BAKED) { camNote('No location in this preview. Pretend you are there instead.'); return; }
+      if (go) { go.hidden = false; go.dataset.retry = 'geo'; }
+      camNote('Allow location to find the lights.');
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  }
+  function stopGeo() {
+    geo.run++;
+    if (geo.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(geo.watch);
+    geo.watch = null;
+  }
+  // At the place: every light is there, glowing softly; the exact spot (if there is one) opens them.
+  function arrive() {
+    if (arrived || !locked) return;
+    arrived = true; glimpse = 1;
+    stopGeo();
+    dustUp(W / 2, H / 2);
+    if (!lockPlace.imgs.length) { unlock(); return; }
+    lockHint('Find the special spot.');
+    camNote('');
+    var sim = $('geo-sim'); if (sim) sim.hidden = true;
+    startCam();
+  }
+  // Acts out the walk up to the door, for the maker's preview.
+  function simulateArrive() {
+    stopGeo();
+    var t0 = performance.now(), mine = ++geo.run;
+    (function step() {
+      if (mine !== geo.run || !locked || arrived) return;
+      var k = Math.min((performance.now() - t0) / 4000, 1);
+      glimpse = k;
+      camNote(far(FAR * (1 - k) + NEAR * k));
+      if (k < 1) requestAnimationFrame(step); else arrive();
+    })();
+  }
+  function camNote(t) { var el = $('cam-note'); if (el) el.textContent = t; }
+  lockEl.addEventListener('change', function (e) {
+    if (e.target.id !== 'cam-test') return;
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    camNote('Checking…');
+    photoMatches(f).then(function (yes) {
+      if (!locked) return;
+      if (yes) unlock();
+      else camNote('No match. Try a clearer, closer photo.');
+    }).catch(function () { camNote('That photo could not be read.'); });
+  });
+  // The same check the camera makes, on one still photo instead of the live view.
+  function photoMatches(file) {
+    var img = new Promise(function (ok, no) {
+      var im = new Image(), url = URL.createObjectURL(file);
+      im.onload = function () { URL.revokeObjectURL(url); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); no(new Error('photo')); };
+      im.src = url;
+    });
+    return Promise.all([prepare(lockPlace), img]).then(function (r) {
+      var im = r[1], W0 = 640, H0 = 480, c = document.createElement('canvas');
+      c.width = W0; c.height = H0;
+      var k = Math.min(W0 / im.naturalWidth, H0 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k, g = c.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, W0, H0);
+      g.drawImage(im, (W0 - w) / 2, (H0 - h) / 2, w, h);
+      var ctrl = new window.MINDAR.IMAGE.Controller({ inputWidth: W0, inputHeight: H0, maxTrack: 1 });
+      ctrl.addImageTargetsFromBuffer(r[0]);
+      return ctrl.detect(c).then(function (d) {
+        var n = lockPlace.imgs.length, i = 0;
+        function next() {
+          if (i >= n) return false;
+          return ctrl.match(d.featurePoints, i++).then(function (m) { return m.modelViewTransform ? true : next(); });
+        }
+        return next();
+      });
+    });
+  }
+  lockEl.addEventListener('click', function (e) {
+    var go = e.target.closest('#cam-go');
+    if (go) { if (go.dataset.retry === 'geo') startGeo(); else startCam(); }
+    else if (e.target.closest('#geo-sim')) simulateArrive();
+    else if (e.target.closest('#cam-skip')) unlock();
+  });
+  function loadAR() {
+    if (window.MINDAR && window.MINDAR.IMAGE) return Promise.resolve(window.MINDAR.IMAGE);
+    if (!arP) arP = new Promise(function (ok, no) {
+      var sc = document.createElement('script');
+      sc.src = AR_URL; sc.async = true;
+      sc.onload = function () { window.MINDAR && window.MINDAR.IMAGE ? ok(window.MINDAR.IMAGE) : no(new Error('ar')); };
+      sc.onerror = function () { arP = null; no(new Error('ar')); };
+      document.head.appendChild(sc);
+    });
+    return arP;
+  }
+  // The library's own text, so a saved file can carry it.
+  function arText() {
+    var el = document.getElementById('nl-ar');
+    if (el) return Promise.resolve(el.textContent);
+    return fetch(AR_URL).then(function (r) { if (!r.ok) throw new Error('ar'); return r.text(); });
+  }
+  // Turns the maker's pictures into something the camera can look for. Done on this device, once per opening.
+  function prepare(place) {
+    if (arData) return Promise.resolve(arData);
+    return loadAR().then(function (AR) {
+      return Promise.all(place.imgs.map(function (u) {
+        return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = u; });
+      })).then(function (ims) {
+        var comp = new AR.Compiler();
+        return comp.compileImageTargets(ims, function () {}).then(function () { arData = comp.exportData(); return arData; });
+      });
+    });
+  }
+  function startCam() {
+    if (cam.stream) return;
+    var mine = ++cam.run, go = $('cam-go');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camNote(location.protocol === 'file:' ? 'No camera here. Open the link instead.' : 'No camera here. Open it on a phone.');
+      return;
+    }
+    if (go) go.disabled = true;
+    camNote('Getting ready…');
+    var ready = prepare(lockPlace);
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } } }).then(function (stream) {
+      if (mine !== cam.run || !locked) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      cam.stream = stream;
+      camV.srcObject = stream;
+      camEl.hidden = false; playEl.classList.add('camming');
+      requestAnimationFrame(function () { camEl.classList.add('on'); });
+      if (go) go.hidden = true;
+      return Promise.all([ready, new Promise(function (ok) {
+        if (camV.readyState >= 2) ok(); else camV.onloadeddata = function () { ok(); };
+      })]).then(function (r) {
+        if (mine !== cam.run || !locked) return;
+        return camV.play().catch(function () {}).then(function () { return look(r[0], mine); });
+      });
+    }).catch(function (err) {
+      if (mine !== cam.run) return;
+      stopCam();
+      var n = err && err.name;
+      if (window.claude && !BAKED) { camNote('No camera in this preview. Test with a photo instead.'); return; }
+      if (go) { go.disabled = false; go.hidden = false; go.textContent = 'Try again'; }
+      camNote(n === 'NotAllowedError' || n === 'SecurityError' ? 'Allow the camera to find the lights.'
+        : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No camera found. Open it on a phone.'
+        : err && err.message === 'ar' ? 'Could not load. Check your internet.'
+        : 'The camera could not start.');
+    });
+  }
+  function look(data, mine) {
+    var AR = window.MINDAR.IMAGE;
+    camNote('Looking…');
+    // The finder reads the video at its width and height attributes, so they must match the camera.
+    camV.width = camV.videoWidth; camV.height = camV.videoHeight;
+    var ctrl = new AR.Controller({
+      inputWidth: camV.videoWidth, inputHeight: camV.videoHeight, maxTrack: 1, filterMinCF: 0.001, filterBeta: 1000,
+      onUpdate: function (d) {
+        if (d.type === 'updateMatrix' && d.worldMatrix && mine === cam.run && locked) unlock();
+      }
+    });
+    cam.ctrl = ctrl;
+    return Promise.resolve(ctrl.addImageTargetsFromBuffer(data)).then(function () {
+      if (mine !== cam.run) return;
+      ctrl.dummyRun(camV);
+      ctrl.processVideo(camV);
+      clearTimeout(cam.slow);
+      cam.slow = setTimeout(function () {
+        if (mine === cam.run && locked) camNote('Try closer, straight on, in good light.');
+      }, 20000);
+    });
+  }
+  function stopCam() {
+    cam.run++;
+    clearTimeout(cam.slow);
+    if (cam.ctrl) { try { cam.ctrl.stopProcessVideo(); } catch (err) {} cam.ctrl = null; }
+    if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
+    camEl.classList.remove('on'); playEl.classList.remove('camming');
+    var mine = cam.run;
+    setTimeout(function () { if (mine === cam.run && !cam.stream) { camEl.hidden = true; camV.srcObject = null; } }, 1500);
+  }
+  // Found: the camera fades away and the lights bloom out from the middle of the screen.
+  function unlock() {
+    if (!locked) return;
+    locked = false;
+    stopCam();
+    lockEl.hidden = true;
+    playEl.classList.remove('locked');
+    stopGeo();
+    bloomAt = glimpse > 0 ? 0 : performance.now();
+    glimpse = 0;
+    dustUp(W / 2, H / 2);
+    foot();
+  }
+
   function foot() {
-    countEl.textContent = opened ? opened + ' of ' + toOpen + ' opened' : '';
-    if (!opened) hintEl.textContent = 'Each glowing light holds a kind word. Touch one to open it.';
-    else if (opened < toOpen) hintEl.textContent = toOpen - opened === 1 ? 'One light is still waiting.' : 'Touch another glowing light.';
+    countEl.textContent = opened ? opened + ' / ' + toOpen : '';
+    if (!opened) hintEl.textContent = 'Touch a light.';
+    else if (opened < toOpen) hintEl.textContent = toOpen - opened === 1 ? 'One left.' : '';
     else hintEl.textContent = '';
   }
 
-  coverEl.addEventListener('click', function (e) {
-    if (!e.target.closest('#enter')) return;
+  function enterCard() {
+    if (entered) return;
     entered = true;
     coverEl.classList.add('gone');
     setSong(fin.occ);
     if (soundOn && !AC) startAudio(); else if (AC && soundOn) { if (AC.state === 'suspended') AC.resume(); fade(VOLUME); }
-  });
+    startOwn();
+    // A card with a special place starts looking for it straight away.
+    startLock();
+  }
+  // Browsers keep a page silent until it is first touched, so the music joins in at the first touch or key.
+  function wakeSound() {
+    if (!playing || !entered || !soundOn) return;
+    if (!AC) { startAudio(); startOwn(); }
+    else if (AC.state !== 'running') { AC.resume(); fade(VOLUME); }
+  }
+  document.addEventListener('pointerdown', wakeSound, true);
+  document.addEventListener('keydown', wakeSound, true);
 
   // A compliment appears under the name and stays a while.
   // The kind word appears just above the light that was touched and stays until another is touched.
@@ -653,12 +1245,17 @@
     if (!b || !bubbleL) return;
     var bw = b.offsetWidth, bh = b.offsetHeight, l = bubbleL, gap = 26, m = middleRect();
     var top = 58, bottom = H - 92 - bh;
-    var x = Math.min(Math.max(l.x - bw / 2, 16), Math.max(16, W - 16 - bw));
-    function clear(y) { return y >= top && y <= bottom && !(m && x < m.right + 10 && x + bw > m.left - 10 && y < m.bottom + 10 && y + bh > m.top - 10); }
-    var above = l.y - gap - bh, below = l.y + gap, y;
-    if (clear(above)) y = above;
-    else if (clear(below)) y = below;
-    else y = above < top ? below : above;
+    function fitX(v) { return Math.min(Math.max(v, 16), Math.max(16, W - 16 - bw)); }
+    function clear(x, y) { return y >= top && y <= bottom && !(m && x < m.right + 10 && x + bw > m.left - 10 && y < m.bottom + 10 && y + bh > m.top - 10); }
+    var x0 = fitX(l.x - bw / 2), above = l.y - gap - bh, below = l.y + gap;
+    // Just above the light, else just below; failing both, slid sideways off the greeting, or past its top or foot.
+    var tries = [[x0, above], [x0, below]];
+    if (m) {
+      var side = l.x < (m.left + m.right) / 2 ? fitX(m.left - 12 - bw) : fitX(m.right + 12);
+      tries.push([side, above], [side, below], [side, l.y - bh / 2], [x0, m.top - 12 - bh], [x0, m.bottom + 12]);
+    }
+    var x = x0, y = above < top ? below : above;
+    for (var i = 0; i < tries.length; i++) if (clear(tries[i][0], tries[i][1])) { x = tries[i][0]; y = tries[i][1]; break; }
     y = Math.min(Math.max(y, top), Math.max(top, bottom));
     b.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
   }
@@ -674,7 +1271,7 @@
     if (opened === toOpen) endTimer = setTimeout(function () { if (mine === run) finale(); }, 6200);
   }
   playEl.addEventListener('pointerdown', function (e) {
-    if (!entered || e.target.closest('button')) return;
+    if (!entered || locked || e.target.closest('button')) return;
     var best = null, bd = 1e9;
     for (var i = 0; i < lights.length; i++) {
       var l = lights[i], d = Math.sqrt(Math.pow(e.clientX - l.x, 2) + Math.pow(e.clientY - l.y, 2));
@@ -712,7 +1309,7 @@
   // Without it (as in the Claude preview), none of this runs.
   var shared = null;
   function draft() {
-    return { occ: state.occ, to: state.to, from: state.from, theme: state.theme, last: state.last, comps: state.comps.slice(0, state.compN) };
+    return { occ: state.occ, greet: greeting(), to: state.to, from: state.from, theme: state.theme, last: state.last, comps: state.comps.slice(0, state.compN) };
   }
   function api(path, body) {
     return fetch(SHOP.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -726,7 +1323,7 @@
   function payNote(t) { var el = $('w-pay-note'); if (el) el.textContent = t; }
   function startCheckout() {
     save();
-    payNote('Taking you to a secure payment page…');
+    payNote('One moment…');
     wNext.disabled = true;
     api('/checkout', { draft: draft() }).then(function (j) {
       if (j.url) { location.href = j.url; return; }
@@ -735,14 +1332,39 @@
     }).catch(function (err) { wNext.disabled = false; payNote(err.message); });
   }
   function makeLink(sessionId) {
-    return api('/link', { draft: draft(), session_id: sessionId }).then(function (j) {
-      shared = { url: j.url, title: j.title, from: j.from, draft: JSON.stringify(draft()) };
+    return api('/link', { draft: draft(), session_id: sessionId, place: state.place }).then(function (j) {
+      shared = { url: j.url, title: j.title, from: j.from, draft: JSON.stringify(draft()), placeId: j.placeId, placeKey: j.placeKey };
       try { localStorage.setItem('nice-list-shared', JSON.stringify(shared)); } catch (err) {}
-      go('share');
+      // The maker's own audio goes up on its own, straight after: too big to travel with the card's words.
+      return (state.audio ? sendAudio() : Promise.resolve()).then(function () { go('share'); });
     }).catch(function (err) {
       go('done');
       payNote(err.message);
     });
+  }
+  // A new photo or video for a card already paid for. The link stays the same.
+  function replacePlace(note) {
+    if (shared && shared.demo) { note('Updated.'); return; }
+    if (!shared || !shared.placeId) { note('Make the card again to add one.'); return; }
+    note('Updating…');
+    api('/place', { id: shared.placeId, key: shared.placeKey, place: state.place }).then(function () {
+      renderStep(false);
+      shareNote('Updated. Same link.');
+    }).catch(function (err) { note(err.message); });
+  }
+  function sendAudio() {
+    return audioBlob().then(function (b) {
+      var q = '?id=' + encodeURIComponent(shared.placeId) + '&key=' + encodeURIComponent(shared.placeKey);
+      return fetch(SHOP.api + '/audio' + q, { method: b ? 'POST' : 'DELETE', headers: b ? { 'Content-Type': b.type || 'application/octet-stream' } : {}, body: b || undefined })
+        .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || 'The music could not be saved. Please try again.'); }); });
+    });
+  }
+  // New music for a card already paid for. The link stays the same.
+  function replaceAudio(note) {
+    if (shared && shared.demo) { note('Updated.'); return; }
+    if (!shared || !shared.placeId) { note('Make the card again to add it.'); return; }
+    note('Updating…');
+    sendAudio().then(function () { renderStep(false); shareNote('Updated. Same link.'); }).catch(function (err) { note(err.message); });
   }
   function shareNote(t) { var el = $('w-share-note'); if (el) el.textContent = t; }
   function sendLink() {
@@ -754,10 +1376,10 @@
   // Copies the link as a titled hyperlink where the app accepts one, and as the plain address everywhere else.
   function copyLink() {
     var html = '<a href="' + esc(shared.url) + '">' + esc(shared.title) + '</a>';
-    var done = function () { shareNote('Link copied. Paste it into a message.'); };
+    var done = function () { shareNote('Copied.'); };
     var plain = function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shared.url).then(done, function () { shareNote('Press and hold the card above to copy the link.'); });
-      else shareNote('Press and hold the card above to copy the link.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shared.url).then(done, function () { shareNote('Press and hold the link to copy it.'); });
+      else shareNote('Press and hold the link to copy it.');
     };
     try {
       if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
@@ -771,8 +1393,9 @@
   function makeAnother() {
     shared = null;
     try { localStorage.removeItem('nice-list-shared'); } catch (err) {}
-    state.to = ''; state.from = ''; state.last = DEFAULT_LAST; state.compN = 12; state.comps = COMPLIMENTS.slice();
-    save(); go('occ');
+    state.to = ''; state.from = ''; state.last = DEFAULT_LAST; state.compN = 12; state.comps = COMPLIMENTS.slice(); state.place = null; state.audio = null;
+    idbDo('readwrite', function (st) { return st.delete('audio'); }).catch(function () {});
+    save(); savePlace(); go('occ');
   }
   // Back from the payment page, or a reload after paying.
   function resumeShop() {
@@ -785,7 +1408,7 @@
     }
     if (/[?&]cancelled=1/.test(location.search)) {
       history.replaceState(null, '', location.pathname);
-      go('done'); payNote('Payment was cancelled. Your card is still here.');
+      go('done'); payNote('Payment cancelled.');
       return;
     }
     try {
@@ -815,13 +1438,31 @@
     }
     return Promise.resolve(browserSaver());
   }
+  // The card's own audio as a data URL, for a saved file to carry inside it.
+  function audioData() {
+    var get = BAKED ? (BAKED.audio && (BAKED.audio.data ? Promise.resolve(null).then(function () { return BAKED.audio.data; })
+      : BAKED.audio.url ? fetch(BAKED.audio.url).then(function (r) { if (!r.ok) throw new Error('audio'); return r.blob(); }) : null)) : (state.audio ? audioBlob() : null);
+    if (!get) return Promise.resolve('');
+    return get.then(function (b) {
+      if (!b || typeof b === 'string') return b || '';
+      return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsDataURL(b); });
+    });
+  }
+  // A card with a special place carries its pictures and the camera finder inside the file too.
   function offlineFile() {
     var occ = OCC[state.occ];
-    var cfg = { occ: state.occ, to: state.to, from: state.from, theme: state.theme, last: state.last, comps: state.comps.slice(0, state.compN) };
-    var json = JSON.stringify(cfg).replace(/</g, '\\u003c');
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<title>' + esc((occ.title + ' ' + state.to.trim()).trim()) + '</title>\n' + SRC.fonts + '\n' + SRC.style + '\n</head>\n<body>\n' + SRC.body + '\n' +
-      '<script>window.NL_BAKED = ' + json + ';<\/script>\n' + SRC.script + '\n</body>\n</html>\n';
+    var cfg = { occ: state.occ, greet: greeting(), to: state.to, from: state.from, theme: state.theme, last: state.last, comps: state.comps.slice(0, state.compN) };
+    if (state.place) cfg.place = state.place;
+    return Promise.all([state.place ? arText() : Promise.resolve(''), audioData()]).then(function (r) {
+      var ar = r[0];
+      if (r[1]) cfg.audio = { name: (state.audio && state.audio.name) || (BAKED && BAKED.audio && BAKED.audio.name) || 'Audio', data: r[1] };
+      var json = JSON.stringify(cfg).replace(/</g, '\\u003c');
+      return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+        '<title>' + esc((greeting() + ' ' + state.to.trim()).trim()) + '</title>\n' + SRC.fonts + '\n' + SRC.style + '\n</head>\n<body>\n' + SRC.body + '\n' +
+        '<script>window.NL_BAKED = ' + json + ';<\/script>\n' +
+        (ar ? '<script id="nl-ar">' + ar.replace(/<\/script/gi, '<\\/script') + '<\/script>\n' : '') +
+        SRC.script + '\n</body>\n</html>\n';
+    });
   }
   function saveOffline(noteEl) {
     function note(t) {
@@ -829,11 +1470,14 @@
       noteEl.textContent = t;
       if (noteEl.id === 'dl-note') { noteEl.classList.add('on'); setTimeout(function () { noteEl.classList.remove('on'); }, 5000); }
     }
-    var name = (OCC[state.occ].title + ' ' + state.to.trim()).trim().replace(/[\\/:*?"<>|]+/g, '') || 'Keepsake';
+    var name = (greeting() + ' ' + state.to.trim()).trim().replace(/[\\/:*?"<>|]+/g, '') || 'Keepsake';
     downloadsReady().then(function (d) {
-      if (!d) { note('Saving is not available here. Open this page in a browser to save it.'); return; }
-      return d.save({ filename: name + '.html', data: offlineFile() }).then(function () {
-        note('Saved. Open the file any time, even with no internet.');
+      if (!d) { note('Open this in a browser to save it.'); return; }
+      note('Preparing…');
+      return offlineFile().then(function (file) {
+        return d.save({ filename: name + '.html', data: file });
+      }).then(function () {
+        note('Saved. Works offline.');
       }, function (err) {
         var c = err && err.code;
         note(c === 'declined' ? 'Not saved.'
@@ -845,6 +1489,43 @@
   }
   $('dl-btn').addEventListener('click', function () { saveOffline($('dl-note')); });
 
+  // ---------- Keeping it on the phone: a card's own link can be added to the Home Screen ----------
+  // It then opens from its own icon, full screen, and keeps working with no internet: the page,
+  // and the camera finder if it needs one, are stored on the phone the first time it opens.
+  var CACHE = 'nice-list-1', installAsk = null;
+  var onLink = !!(BAKED && SHOP && /^https?:$/.test(location.protocol) && location.pathname.indexOf('/k/') === 0);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (onLink && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    if (window.caches) caches.open(CACHE).then(function (c) {
+      var keep = [location.href.split('#')[0], '/icon-192.png'];
+      if (BAKED.place && BAKED.place.imgs && BAKED.place.imgs.length) keep.push(AR_URL);
+      if (BAKED.audio && BAKED.audio.url) keep.push(BAKED.audio.url);
+      return c.addAll(keep);
+    }).catch(function () {});
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installAsk = e; });
+  function showKeep() { $('keep-btn').hidden = !(onLink && !standalone); }
+  $('keep-btn').addEventListener('click', function () {
+    if (installAsk) {
+      var ask = installAsk; installAsk = null;
+      ask.prompt();
+      ask.userChoice.then(function (c) { if (c && c.outcome === 'accepted') $('keep-btn').hidden = true; }).catch(function () {});
+      return;
+    }
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var a = $('about');
+    a.innerHTML = '<div class="about-in">' +
+      '<div class="about-top"><span class="eyebrow">Keep</span><button type="button" class="btn small" id="about-close">Close</button></div>' +
+      '<h2>Keep it on your phone</h2>' +
+      (ios ? '<p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>'
+           : '<p>In your browser menu, tap <b>Add to Home screen</b> or <b>Install</b>.</p>') +
+      '<p>It opens from its own icon, even with no internet.</p>' +
+      '</div>';
+    a.hidden = false; a.scrollTop = 0; $('about-close').focus({ preventScroll: true });
+  });
+  showKeep();
+
   // The file comes with payment: on the paid link, or once this card has been paid for.
   function canKeep() {
     return !!BAKED || !!(shared && shared.draft === JSON.stringify(draft()));
@@ -854,26 +1535,16 @@
   function aboutHtml() {
     return '<div class="about-in">' +
       '<div class="about-top"><span class="eyebrow">About</span><button type="button" class="btn small" id="about-close">Close</button></div>' +
-      '<h2>How it works</h2>' +
-      '<ol>' +
-      '<li><b>Make your card.</b> Six short steps: the occasion, two names, a shade, the kind words and your final words. Making it and previewing it are free.</li>' +
-      '<li><b>Unlock it for ' + esc(PRICE) + '.</b> One payment, through a secure payment page.</li>' +
-      '<li><b>Send it and keep it.</b> As soon as you have paid, you get both of the things below.</li>' +
-      '</ol>' +
-      '<h3>What you get</h3>' +
-      '<ul>' +
-      '<li><b>A link to send.</b> It shows up in messages and email with its own title, like "Merry Christmas, Zain", and opens straight onto the card on any phone or computer.</li>' +
-      '<li><b>The card as a file.</b> One small file that opens in a web browser and works with no internet, lights and music included. Keep it for ever.</li>' +
-      '</ul>' +
-      '<p>Whoever receives the link can also save the file from the card itself.</p>' +
-      '<h3>Opening it on each device</h3>' +
-      '<ul>' +
-      '<li><b>iPhone and iPad.</b> The link works in any app, and is the best way to open the card. The file can open without its animation in the Files app.</li>' +
-      '<li><b>Android.</b> The link and the file both work. The file opens in your browser from Downloads.</li>' +
-      '<li><b>Computer.</b> Both work. Double-click the file to open it in your browser, with or without internet.</li>' +
-      '</ul>' +
+      '<h2>The Nice List</h2>' +
+      '<p>Kind words hidden in golden lights. Make it and preview it free. ' + esc(PRICE) + ' for a link to send and a file to keep.</p>' +
+      '<h3>Music</h3>' +
+      '<p>Each occasion has its own soft tune, or add your own song or voice note. The lights glint along with it.</p>' +
+      '<h3>A special place</h3>' +
+      '<p>Optional. Set where it is, and photograph the exact spot. The lights appear as they get near, and open when their camera sees the spot. Change it any time; the link stays the same.</p>' +
+      '<h3>Opening it</h3>' +
+      '<p>The link works on any phone or computer. Tap Keep to put it on the Home Screen, where it works offline. The file works offline on Android and computers.</p>' +
       '<h3>Privacy</h3>' +
-      '<p>Your card is not kept in a database: it travels inside its own link. Payments are handled by Stripe, and the card details go no further than that.</p>' +
+      '<p>Words travel inside the link. Place photos are stored privately. Payments by Stripe.</p>' +
       '</div>';
   }
   function openAbout() { var a = $('about'); a.innerHTML = aboutHtml(); a.hidden = false; a.scrollTop = 0; $('about-close').focus({ preventScroll: true }); }
@@ -915,6 +1586,13 @@
             'A2 A1 A1 b2 A1 G1 A2 A1 A1 b2 A1 G1 F2 F1 F1 G2 F1 G1 A8 ' +
             'A2 A1 A1 b2 A1 G1 A2 A1 A1 b2 A1 G1 F2 F1 F1 G2 F1 E1 D4 R3 D1',
       changes: 'dgdadggddagdddaddgdgdadddgdgdadd', every: 4, bar: 8, kicks: [0, 5], backs: [2, 6], start: 127
+    },
+    // Twinkle, Twinkle, Little Star (traditional), in G, for any other occasion: fitting for a card of lights.
+    other: {
+      bpm: 80, notes: { G: 67, A: 69, B: 71, c: 72, d: 74, e: 76 },
+      tune: 'G2 G2 d2 d2 e2 e2 d4 c2 c2 B2 B2 A2 A2 G4 d2 d2 c2 c2 B2 B2 A4 d2 d2 c2 c2 B2 B2 A4 ' +
+            'G2 G2 d2 d2 e2 e2 d4 c2 c2 B2 B2 A2 A2 G8',
+      changes: 'GGCGCGDGGCGDGCGDGGCGCGDG', every: 4, bar: 8, kicks: [0, 5], backs: [2, 6], start: 0
     },
     // In three: it starts on the two pick-up notes at the end of the loop, so the first thing heard is "Hap-py".
     birthday: {
@@ -978,7 +1656,7 @@
     // Only the tune itself: no chords, bass, bells or crackle underneath.
   }
   function schedule() {
-    if (!AC || !playing) return;
+    if (!AC || !playing || own.on) return;
     while (true) {
       var t = loopStart + (seqStep - seqBase) * STEP + (seqStep % 2 ? STEP * 0.16 : 0);
       if (t > AC.currentTime + 0.3) break;
@@ -1030,6 +1708,68 @@
       setInterval(schedule, 80);
     } catch (err) { AC = null; }
   }
+  // ---------- The maker's own audio ----------
+  // It plays on a loop in place of the tune, and the moments where it suddenly gets louder are found
+  // once, as it loads, so the lights can flare with them just as they do with the tune's notes.
+  var own = { on: false, buf: null, hits: [], node: null, t0: 0, run: 0 };
+  function ownBytes() {
+    if (lastDemo) return Promise.resolve(null);
+    if (BAKED) {
+      var a = BAKED.audio;
+      if (!a || !(a.data || a.url)) return Promise.resolve(null);
+      return fetch(a.data || a.url).then(function (r) { if (!r.ok) throw new Error('audio'); return r.arrayBuffer(); });
+    }
+    return audioBlob().then(function (b) { return b ? b.arrayBuffer() : null; });
+  }
+  function onsets(buf) {
+    var sr = buf.sampleRate, hop = Math.round(sr / 86), n = Math.floor(buf.length / hop), ch = [], c, i, j;
+    for (c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
+    var e = new Float32Array(n), peak = 0;
+    for (i = 0; i < n; i++) {
+      var sum = 0, s0 = i * hop;
+      for (j = 1; j < hop; j++) {
+        var x = 0, y = 0;
+        for (c = 0; c < ch.length; c++) { x += ch[c][s0 + j]; y += ch[c][s0 + j - 1]; }
+        var d = x - y; sum += d * d;
+      }
+      e[i] = Math.sqrt(sum / hop);
+    }
+    var flux = new Float32Array(n);
+    for (i = 1; i < n; i++) flux[i] = Math.max(0, e[i] - e[i - 1]);
+    for (i = 0; i < n; i++) peak = Math.max(peak, flux[i]);
+    var hits = [], lastT = -1, W8 = 20;
+    for (i = 1; i < n - 1; i++) {
+      var m = 0, k = 0;
+      for (j = Math.max(0, i - W8); j <= Math.min(n - 1, i + W8); j++) { m += flux[j]; k++; }
+      m /= k;
+      var t = i * hop / sr;
+      if (flux[i] > m * 1.6 + peak * 0.06 && flux[i] >= flux[i - 1] && flux[i] >= flux[i + 1] && t - lastT > 0.22) { hits.push(t); lastT = t; }
+    }
+    return hits;
+  }
+  function startOwn() {
+    if (!own.on || !AC || own.node) return;
+    var mine = ++own.run;
+    (own.buf ? Promise.resolve(own.buf) : ownBytes().then(function (ab) {
+      if (!ab) throw new Error('none');
+      return new Promise(function (ok, no) { AC.decodeAudioData(ab, ok, no); });
+    })).then(function (buf) {
+      if (mine !== own.run || !playing || own.node) return;
+      if (!own.buf) { own.buf = buf; own.hits = onsets(buf); }
+      // Gently evened out, so a quiet voice note and a loud song both sit at a kind level.
+      var d = buf.getChannelData(0), pk = 0;
+      for (var i = 0; i < d.length; i += 64) pk = Math.max(pk, Math.abs(d[i]));
+      var g = AC.createGain(); g.gain.value = Math.min(0.9 / Math.max(pk, 0.05), 3);
+      var src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+      src.connect(g); g.connect(out);
+      own.t0 = AC.currentTime + 0.05; src.start(own.t0); own.node = src;
+    }).catch(function () { own.on = false; }); // if it cannot play, the tune plays instead
+  }
+  function stopOwn() {
+    own.run++;
+    if (own.node) { try { own.node.stop(); } catch (err) {} own.node = null; }
+    own.t0 = 0;
+  }
   function catchUp() {
     var s = seqBase + Math.ceil((AC.currentTime + 0.1 - loopStart) / STEP);
     if (s > seqStep) seqStep = s;
@@ -1038,7 +1778,7 @@
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
     soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    if (soundOn && !AC && entered) startAudio();
+    if (soundOn && !AC && entered) { startAudio(); startOwn(); }
     else if (AC) {
       if (soundOn && AC.state === 'suspended') AC.resume();
       fade(soundOn && entered ? VOLUME : 0.0001);
@@ -1066,8 +1806,9 @@
   }
   function mote(top) {
     var near = Math.random();
-    return { x: Math.random() * W, y: top ? -20 : Math.random() * H, r: 1.4 + near * 3.4, b: 0.36 + near * 0.62,
-      soft: Math.random() < 0.3, v: 0.04 + near * 0.14, p: Math.random() * 6.28, k: 0.4 + Math.random() * 0.6 };
+    var soft = near > 0.72;
+    return { x: Math.random() * W, y: top ? -40 : Math.random() * H, r: soft ? 4 + near * 6 : 0.9 + near * 2.2, b: soft ? 0.5 : 0.3 + near * 0.6,
+      soft: soft, v: 0.04 + near * 0.16, p: Math.random() * 6.28, k: 0.4 + Math.random() * 0.6 };
   }
   function unit(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function rgbOf(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
@@ -1079,13 +1820,21 @@
   function palette() {
     var light = THEMES[state.theme].scheme === 'light';
     return light
-      ? { light: true, glow: [210, 150, 44], core: [222, 168, 62], hot: [214, 120, 40], white: [244, 196, 96], ray: [180, 122, 28] }
+      ? { light: true, glow: [212, 148, 40], core: [244, 200, 110], hot: [214, 120, 40], white: [255, 250, 232], ray: [190, 130, 36] }
       : { light: false, glow: [255, 206, 112], core: [255, 236, 186], hot: [255, 150, 70], white: [255, 253, 242], ray: [255, 228, 160] };
   }
   // How strongly the lights swell right now: 1 on each note of Jingle Bells, easing away before the next.
   function beatPulse(now) {
     if (!playing || !entered || reduced) return 0;
     var since;
+    if (own.on) {
+      // The maker's own audio: the lights flare on each strong moment found in it (a beat, a word, a note).
+      if (!own.t0 || !AC || AC.state !== 'running' || !own.hits.length) return 0;
+      var dur = own.buf.duration, pos = ((AC.currentTime - own.t0) % dur + dur) % dur, lo = 0, hi = own.hits.length - 1, last = -1;
+      while (lo <= hi) { var mid = (lo + hi) >> 1; if (own.hits[mid] <= pos) { last = mid; lo = mid + 1; } else hi = mid - 1; }
+      since = last < 0 ? pos + dur - own.hits[own.hits.length - 1] : pos - own.hits[last];
+      return Math.exp(-since * 3);
+    }
     if (AC && AC.state === 'running' && beats.length) {
       var ta = AC.currentTime, tb = -1;
       for (var i = beats.length - 1; i >= 0; i--) if (beats[i] <= ta) { tb = beats[i]; break; }
@@ -1100,62 +1849,99 @@
     var ex = (x - W / 2) / Math.min(W * 0.47, 225), ey = (y - H * 0.47) / (finaleDone ? 140 : 128);
     return Math.min(unit((y - 52) / 36), unit((H - 84 - y) / 34), unit((Math.sqrt(ex * ex + ey * ey) - 0.85) / 0.35));
   }
-  function drawBall(x, y, r, a, soft, beat, P) {
-    var R = r * (soft ? 2.3 : 3.8) * (1 + 0.85 * beat), A = a * (1 + 1.3 * beat);
-    var g = cx.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, rgba(P.glow, (soft ? 0.36 : 0.72) * A));
-    g.addColorStop(soft ? 0.62 : 0.3, rgba(P.glow, (soft ? 0.2 : 0.24) * A));
-    g.addColorStop(1, rgba(P.glow, 0));
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, R, 0, 6.28); cx.fill();
-    if (!soft) {
-      var c = [0, 1, 2].map(function (i) { return Math.round(P.core[i] + (P.white[i] - P.core[i]) * beat); });
-      cx.fillStyle = rgba(c, A); cx.beginPath(); cx.arc(x, y, r * (1 + 0.2 * beat), 0, 6.28); cx.fill();
-      // On each note the larger lights catch a fine four-pointed glint, like light on gold.
-      if (beat > 0.06 && r > 2.6) {
-        var gl = r * (2.6 + 4.2 * beat), ga = 0.85 * beat * Math.min(a, 1);
-        for (var q = 0; q < 4; q++) ray(x, y, q * Math.PI / 2, r * 0.5, gl, 1.1, ga, P);
-        for (q = 0; q < 4; q++) ray(x, y, Math.PI / 4 + q * Math.PI / 2, r * 0.5, gl * 0.42, 0.8, ga * 0.7, P);
-      }
+  // ---------- Light, drawn the way a camera sees it ----------
+  // Each light is a few pre-drawn layers added together: a wide soft halo, a bloom, a white-hot core,
+  // and the fine cross of a star filter. Far lights in the background are out-of-focus discs (bokeh).
+  var SPR = null, SPRkey = '', NOW = 0;
+  function sprites(P) {
+    var key = P.light ? 'l' : 'd';
+    if (SPR && SPRkey === key) return SPR;
+    function can(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+    function radial(stops) {
+      return can(128, 128, function (g) {
+        var gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        stops.forEach(function (st) { gr.addColorStop(st[0], rgba(st[1], st[2])); });
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      });
     }
+    // A smooth bell-shaped glow, as light spreads in the air and the lens.
+    function gauss(c, k, peak) { var st = []; for (var i = 0; i <= 16; i++) { var t = i / 16; st.push([t, c, peak * Math.exp(-Math.pow(t * k, 2)) * (1 - t * t)]); } return radial(st); }
+    SPR = {
+      halo: gauss(P.glow, 2.1, 1),
+      bloom: gauss(P.core, 3.2, 1),
+      core: radial([[0, P.white, 1], [0.3, P.white, 0.92], [0.55, P.core, 0.55], [0.8, P.glow, 0.12], [1, P.glow, 0]]),
+      // An out-of-focus light: an even disc, a touch brighter at the rim, with a soft edge.
+      bokeh: radial([[0, P.glow, 0.26], [0.62, P.glow, 0.3], [0.84, P.core, 0.46], [0.93, P.glow, 0.2], [1, P.glow, 0]]),
+      // One arm of a star-filter cross: thin, brightest in the middle, fading to nothing at the tips.
+      spike: can(256, 12, function (g, w, h) {
+        var d = g.createImageData(w, h), c = P.ray;
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+          var dx = Math.abs(x + 0.5 - w / 2) / (w / 2), dy = Math.abs(y + 0.5 - h / 2) / (h / 2);
+          var i = (y * w + x) * 4;
+          d.data[i] = c[0]; d.data[i + 1] = c[1]; d.data[i + 2] = c[2];
+          d.data[i + 3] = Math.round(255 * Math.pow(1 - dx, 2.6) * Math.exp(-dy * dy * 7));
+        }
+        g.putImageData(d, 0, 0);
+      })
+    };
+    SPRkey = key;
+    return SPR;
   }
-  function ray(x, y, an, from, len, w, a, P) {
-    var x1 = x + Math.cos(an) * from, y1 = y + Math.sin(an) * from, x2 = x + Math.cos(an) * (from + len), y2 = y + Math.sin(an) * (from + len);
-    var g = cx.createLinearGradient(x1, y1, x2, y2);
-    g.addColorStop(0, rgba(P.ray, a)); g.addColorStop(1, rgba(P.ray, 0));
-    cx.strokeStyle = g; cx.lineWidth = w;
-    cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+  function blit(img, x, y, w, h, a, rot) {
+    if (a <= 0.004 || w < 0.5) return;
+    cx.globalAlpha = Math.min(a, 1);
+    if (rot) { cx.save(); cx.translate(x, y); cx.rotate(rot); cx.drawImage(img, -w / 2, -h / 2, w, h); cx.restore(); }
+    else cx.drawImage(img, x - w / 2, y - h / 2, w, h);
   }
-  // An opened light: a small star that keeps pulsing gently, and with the music.
+  // A star-filter cross: two thin streaks at right angles through the light.
+  function cross(x, y, len, a, rot, thick, S) {
+    blit(S.spike, x, y, len * 2, thick, a, rot || 0.0001);
+    blit(S.spike, x, y, len * 2, thick, a, (rot || 0) + Math.PI / 2);
+  }
+  // A light: twinkling slightly as real points of light do, swelling and catching a glint on each note.
+  function drawBall(x, y, r, a, soft, beat, P) {
+    var S = sprites(P), A = Math.min(a, 1.2);
+    if (soft) { var d = r * 5.4 * (1 + 0.25 * beat); blit(S.bokeh, x, y, d, d, 0.6 * A * (1 + 0.5 * beat)); return; }
+    var tw = reduced ? 1 : 0.84 + 0.16 * Math.sin(NOW / (230 + r * 37) + x * 0.13) * Math.sin(NOW / 690 + y * 0.07);
+    A *= tw;
+    var h = r * 12 * (1 + 0.55 * beat), b = r * 4.4 * (1 + 0.35 * beat), c = r * 1.6 * (1 + 0.15 * beat);
+    blit(S.halo, x, y, h, h, 0.2 * A * (1 + 1.4 * beat));
+    blit(S.bloom, x, y, b, b, 0.7 * A * (1 + 0.6 * beat));
+    blit(S.core, x, y, c, c, A);
+    if (r > 2.4) cross(x, y, r * (2.6 + 12 * beat), (0.22 + 0.7 * beat) * Math.min(a, 1) * tw, 0, Math.max(1.4, r * 0.42), S);
+  }
+  // An opened light: a small, steady star with a fine cross, breathing gently and with the music.
   function drawStar(x, y, s, a, rot, P) {
     if (a <= 0.01) return;
-    var g = cx.createRadialGradient(x, y, 0, x, y, s * 1.9);
-    g.addColorStop(0, rgba(P.white, 0.9 * a)); g.addColorStop(0.18, rgba(P.glow, 0.5 * a)); g.addColorStop(1, rgba(P.glow, 0));
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, s * 1.9, 0, 6.28); cx.fill();
-    for (var i = 0; i < 8; i++) ray(x, y, rot + i * Math.PI / 4, s * 0.12, s * (i % 2 ? 0.55 : 1.25), i % 2 ? 1 : 1.6, 0.95 * a, P);
-    cx.fillStyle = rgba(P.white, a); cx.beginPath(); cx.arc(x, y, Math.max(1.6, s * 0.16), 0, 6.28); cx.fill();
+    var S = sprites(P), tilt = Math.sin(rot) * 0.06;
+    blit(S.halo, x, y, s * 9, s * 9, 0.34 * a);
+    blit(S.bloom, x, y, s * 3.4, s * 3.4, 0.9 * a);
+    blit(S.core, x, y, s * 1.35, s * 1.35, a);
+    cross(x, y, s * 4.2, 0.9 * a, tilt, Math.max(2, s * 0.2), S);
+    cross(x, y, s * 1.7, 0.42 * a, tilt + Math.PI / 4, 1.4, S);
   }
-  // Opening: a hot core and long rays that blaze out, flicker and pulse like a burning star, then settle.
+  // Opening: a white-hot burst that swells, flickers and throws long streaks like a burning star, then settles.
   function drawFlare(l, now, P, beat) {
     var lit = 14 * (0.9 + 0.12 * Math.sin(now / 800 + l.p) + 0.5 * beat), rot = l.p + now * 0.00012;
     if (now < l.t0) { drawStar(l.x, l.y, lit, 0.95, rot, P); return; }
     var u = (now - l.t0) / 3000;
     if (u >= 1) { l.state = 2; drawStar(l.x, l.y, lit, 0.95, rot, P); return; }
+    var S = sprites(P);
     var grow = 1 - Math.pow(1 - Math.min(u * 1.7, 1), 3), fade = Math.pow(1 - u, 1.25);
     var flick = 1 + 0.13 * Math.sin(now / 62 + l.p) + 0.07 * Math.sin(now / 29 + l.p * 3);
     var throb = 1 + 0.22 * Math.sin(u * Math.PI * 6);
-    var sc = l.fs || 1, near = 0.3 + 0.7 * l.a;
-    fade *= near;
-    var R = (18 + 96 * grow) * flick * throb * sc;
-    var g = cx.createRadialGradient(l.x, l.y, 0, l.x, l.y, R);
-    g.addColorStop(0, rgba(P.white, fade));
-    g.addColorStop(0.12, rgba(P.glow, 0.85 * fade));
-    g.addColorStop(0.42, rgba(P.hot, 0.28 * fade));
-    g.addColorStop(1, rgba(P.hot, 0));
-    cx.fillStyle = g; cx.beginPath(); cx.arc(l.x, l.y, R, 0, 6.28); cx.fill();
-    for (var i = 0; i < 16; i++) {
-      var len = (22 + 118 * grow) * (i % 2 ? 0.42 : 1) * flick * (0.55 + 0.45 * fade) * sc;
-      ray(l.x, l.y, l.p + i * Math.PI / 8 + u * 0.7, R * 0.08, len, i % 2 ? 1 : 2, 0.9 * fade, P);
-    }
+    var sc = l.fs || 1;
+    fade *= 0.3 + 0.7 * l.a;
+    var R = (18 + 96 * grow) * flick * throb * sc, tilt = Math.sin(rot) * 0.06;
+    blit(S.halo, l.x, l.y, R * 3.2, R * 3.2, 0.5 * fade);
+    blit(S.bloom, l.x, l.y, R * 1.25, R * 1.25, 0.95 * fade);
+    blit(S.core, l.x, l.y, 10 + R * 0.4, 10 + R * 0.4, fade);
+    var len = (34 + 190 * grow) * flick * (0.6 + 0.4 * fade) * sc;
+    cross(l.x, l.y, len, 0.95 * fade, tilt, 2.4 * sc + 1, S);
+    cross(l.x, l.y, len * 0.45, 0.5 * fade, tilt + Math.PI / 4, 1.6 * sc, S);
+    // The faint ring a bright light leaves in a lens.
+    cx.globalAlpha = 0.14 * fade * grow; cx.strokeStyle = rgba(P.glow, 1); cx.lineWidth = 1.2;
+    cx.beginPath(); cx.arc(l.x, l.y, R * 0.95, 0, 6.28); cx.stroke();
     drawStar(l.x, l.y, lit, unit(u * 1.6 - 0.4), rot, P);
   }
   // Gold dust that drifts upward and fades.
@@ -1169,18 +1955,42 @@
   }
   function drawSnow(now) {
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     cx.clearRect(0, 0, W, H);
     var P = palette(), beat = beatPulse(now), i, n = playing ? 0 : 30;
+    NOW = now;
+    // On the deep shades light adds up, as it does in a photograph; on the pastels it is laid on top.
+    cx.globalCompositeOperation = P.light ? 'source-over' : 'lighter';
     for (i = 0; i < n; i++) {
       var m = motes[i];
       if (!reduced) { m.y += m.v; m.x += Math.sin(now / 2200 + m.p) * 0.12; }
-      if (m.y > H + 24) { motes[i] = m = mote(true); }
+      if (m.y > H + 40) { motes[i] = m = mote(true); }
       var tw = 0.78 + 0.22 * Math.sin(now / 1300 + m.p);
       drawBall(m.x, m.y, m.r, m.b * tw * zone(m.x, m.y) * (playing ? 1 : 0.7), m.soft, beat, P);
     }
-    if (playing) {
+    var bloom = bloomAt ? Math.min((now - bloomAt) / 1800, 1) : 1;
+    bloom = reduced ? 1 : 1 - Math.pow(1 - bloom, 3);
+    if (playing && (!locked || glimpse > 0)) {
+      var shown = locked ? Math.ceil(glimpse * lights.length) : lights.length, dim = locked ? 0.45 + 0.4 * glimpse : 1;
       for (i = 0; i < lights.length; i++) {
         var l = lights[i];
+        if (locked) {
+          if (i >= shown) continue;
+          if (!reduced) { l.y += l.v; l.x += Math.sin(now / 2600 + l.p) * 0.1; }
+          if (l.y > H + 30) { l.y = -30; l.x = 24 + Math.random() * Math.max(W - 48, 1); }
+          l.a = zone(l.x, l.y);
+          // Each newly shown light fades in rather than popping on.
+          l.g = Math.min((l.g || 0) + 0.012, 1);
+          drawBall(l.x, l.y, l.r, l.a * dim * l.g * (0.82 + 0.18 * Math.sin(now / 1100 + l.p)), false, beat * glimpse, P);
+          continue;
+        }
+        if (bloom < 1) {
+          var hx = l.x, hy = l.y;
+          l.x = W / 2 + (hx - W / 2) * bloom; l.y = H / 2 + (hy - H / 2) * bloom;
+          drawBall(l.x, l.y, l.r, Math.max(zone(l.x, l.y), 0.35) * bloom, false, beat, P);
+          l.x = hx; l.y = hy; l.a = 0;
+          continue;
+        }
         if (!reduced && l.state === 0) { l.y += l.v * (l.a < 0.5 ? 4 : 1); l.x += Math.sin(now / 2600 + l.p) * 0.1; }
         if (l.y > H + 30) { l.y = -30; l.x = 24 + Math.random() * Math.max(W - 48, 1); }
         var vis = zone(l.x, l.y);
@@ -1196,19 +2006,21 @@
       var b = bits[j];
       b.vy -= 0.004; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.life -= 0.007;
       if (b.life <= 0) { bits.splice(j, 1); continue; }
-      cx.fillStyle = rgba(b.c, Math.min(b.life * 1.4, 1));
-      cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 6.28); cx.fill();
+      blit(sprites(P).bloom, b.x, b.y, b.r * 3, b.r * 3, 0.7 * Math.min(b.life * 1.4, 1));
     }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(drawSnow);
   }
 
   window.addEventListener('resize', sizeSnow);
   if (BAKED) {
     if (OCC[BAKED.occ]) state.occ = BAKED.occ;
+    if (typeof BAKED.greet === 'string') state.greet = BAKED.greet.slice(0, 28);
     if (THEMES[BAKED.theme]) state.theme = BAKED.theme;
     ['to', 'from', 'last'].forEach(function (k) { if (typeof BAKED[k] === 'string') state[k] = BAKED[k]; });
     var bc = (BAKED.comps || []).filter(function (c) { return typeof c === 'string' && c.trim(); }).slice(0, 30);
     if (bc.length) { state.comps = bc; state.compN = bc.length; }
+    state.place = goodPlace(BAKED.place);
     applyTheme();
     sizeSnow();
     builderEl.hidden = true;

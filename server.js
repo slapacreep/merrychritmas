@@ -7,14 +7,19 @@ const path = require('path');
 
 const routes = {
   '/api/checkout': require('./api/checkout'),
-  '/api/link': require('./api/link')
+  '/api/link': require('./api/link'),
+  '/api/place': require('./api/place'),
+  '/api/audio': require('./api/audio')
 };
 const keepsake = require('./api/keepsake');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain' };
+const manifest = require('./api/manifest');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.js': 'text/javascript; charset=utf-8' };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (routes[url.pathname]) return routes[url.pathname](req, res);
+  const app = url.pathname.match(/^\/k\/([^/]+)\/app\.webmanifest$/);
+  if (app) { req.query = { t: decodeURIComponent(app[1]) }; return manifest(req, res); }
   if (url.pathname.startsWith('/k/')) {
     req.query = { t: decodeURIComponent(url.pathname.slice(3)) };
     return keepsake(req, res);

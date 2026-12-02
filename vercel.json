@@ -1,9 +1,33 @@
 {
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/k/:t", "destination": "/api/keepsake?t=:t" }
+    {
+      "source": "/k/:t/app.webmanifest",
+      "destination": "/api/manifest?t=:t"
+    },
+    {
+      "source": "/k/:t",
+      "destination": "/api/keepsake?t=:t"
+    }
   ],
   "functions": {
-    "api/keepsake.js": { "includeFiles": "public/index.html" }
-  }
+    "api/keepsake.js": {
+      "includeFiles": "public/index.html"
+    }
+  },
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    }
+  ]
 }
