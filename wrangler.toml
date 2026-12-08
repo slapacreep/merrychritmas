@@ -1,0 +1,45 @@
+# The Nice List on Cloudflare: one Worker, the files in public/, and one R2 bucket.
+name = "nice-list"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# The card page, camera finder, icons and offline helper, served straight from Cloudflare's network.
+# Anything that is not a file (/api/... and /k/...) goes to the Worker.
+# No request logs: the card is never in a request anyway, but nothing about visitors is kept either.
+[observability]
+enabled = false
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+# Locked special-place photos and buyers' own music, deleted after 90 days. Create it once (see README):
+#   npx wrangler r2 bucket create nice-list
+#   npx wrangler r2 bucket lifecycle add nice-list delete-after-90-days files/ --expire-days 90 -y
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "nice-list"
+
+# Affiliates, payouts and contact messages (never cards). Create it once (see README):
+#   npx wrangler d1 create nice-list          then paste the database_id it prints below
+#   npx wrangler d1 migrations apply nice-list --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "nice-list"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Settings that are not secret. The secrets (SIGNING_KEY, LINK_SECRET, STRIPE_SECRET_KEY) are set with
+#   npx wrangler secret put LINK_SECRET
+# and, for testing on your own computer, in a file called .dev.vars (see .dev.vars.example).
+# Reply reminders for invitations: every quarter of an hour, guests who asked to be reminded and are due are sent one.
+# They need two more secrets, made once with  node scripts/vapid.mjs  (VAPID_PUBLIC and VAPID_PRIVATE).
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+PRICE_PENCE = "3000"
+CURRENCY = "gbp"
+PRODUCT_NAME = "Always Yours keepsake"
+# The affiliate's share of what the customer pays (0.5 = 50%).
+AFFILIATE_SHARE = "0.5"

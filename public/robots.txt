@@ -1,0 +1,8 @@
+# Everyone is welcome to read the public pages, search engines and AI assistants alike.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+Sitemap: https://alwaysyours.io/sitemap.xml

@@ -1,16 +1,24 @@
 {
   "name": "the-nice-list",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "A Christmas or birthday keepsake: drifting gold lights, each holding a kind word, sold as a link to send and a file to keep.",
+  "type": "module",
+  "description": "A keepsake card of drifting gold lights, each holding a kind word, sent as a private link that can be kept on the phone. Runs on Cloudflare Workers + R2.",
   "scripts": {
-    "start": "node server.js",
-    "test": "node scripts/check.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs",
+    "keys": "node scripts/keys.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "build": "node scripts/scramble.mjs"
   },
   "engines": {
     "node": ">=18"
   },
-  "dependencies": {
-    "@vercel/blob": "^2.9.0"
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "playwright": "^1.63.0",
+    "terser": "^5.51.4",
+    "wrangler": "^4.170.0"
   }
 }

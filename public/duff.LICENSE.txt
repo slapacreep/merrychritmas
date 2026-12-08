@@ -1,0 +1,8 @@
+duff.js holds seven recorded strokes of a frame drum played by hand: two deep strokes and one soft one on a large drum,
+two open strokes and two muted taps on a small one. Each was trimmed, levelled and stored as text.
+
+Source: the Versilian Community Sample Library by Versilian Studios (https://github.com/sgossner/VCSL,
+Membranophones/Struck Membranophones/Frame Drum).
+
+Licence: Creative Commons Zero 1.0 Universal, public domain (https://creativecommons.org/publicdomain/zero/1.0/).
+No credit is required; it is given gladly.

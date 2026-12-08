@@ -1,0 +1,268 @@
+// The Nice List on Cloudflare: one Worker. Files in public/ are served straight from Cloudflare's network;
+// this code only runs for:
+//   POST /api/checkout       { fp, occ }          start a Stripe payment for a card's fingerprint
+//   POST /api/link           { session_id, fp, id } once paid: a signature for that fingerprint, and the edit key
+//                            (or { fp, id, owner }: the site's owner, sending free with the OWNER_CODE secret)
+//   POST /api/owner          { code }             checks an owner code, so the owner's device can switch on owner mode
+//   POST /api/owner/overview { code }             the owner's dashboard: every affiliate and what they are owed, and messages
+//   POST /api/owner/paid     { code, aff, amount }  records a payout made by hand
+//   POST /api/aff/join       { name, email, password, agree } a new affiliate: their link code and a dashboard key
+//   POST /api/aff/login      { email, password }  signs in on this device: a dashboard key
+//   POST /api/aff/logout     { key }              signs this device out
+//   POST /api/aff/bank       { key, holder, sort, account } their payout details (stored locked with BANK_KEY)
+//   POST /api/owner/open     { code, aff }      opens an affiliate's dashboard, or makes a log-in link to send them
+//   POST /api/aff/password   { key, password }  sets a new password from inside the dashboard
+//   POST /api/owner/report   { code }             the payments report (CSV): everyone owed, with their bank details
+//   POST /api/aff/me         { key }              an affiliate's own dashboard
+//   POST /api/aff/visit      { code }             counts a visit to an affiliate link (a number, nothing about the visitor)
+//   POST /api/contact        { kind, name, email, body }  a message or suggestion for the owner
+//   POST /api/stripe/webhook                      Stripe confirms a payment: records an affiliate's sale
+//   GET|PUT|DELETE /api/file?id=&n=place|audio|voices|end   the card's locked photos, music, voices or final photo (PUT and DELETE need the edit key)
+//   GET  /k/<occasion>       the card page; the card itself is after the # and never reaches this server
+//   GET  /k/app.webmanifest  what an Android phone needs to keep a card on its Home Screen
+//
+// Privacy: the words, names and location never reach this server, in any form. Photos and music arrive locked with a key
+// that only the link holds, and are deleted 90 days after upload by the bucket's lifecycle rule.
+import { OCCASIONS, httpError, isOccasion, isFingerprint } from './card.js';
+import { signFingerprint, publicKeys } from './signing.js';
+import { createCheckout, paidSession, fromSession } from './payments.js';
+import * as aff from './affiliates.js';
+import * as rsvp from './rsvp.js';
+import { fontResponse } from './fonts.js';
+import * as free from './free.js';
+import * as chase from './chase.js';
+import { validId, validName, editKey, keyMatches, putFile, getFile, MAX_FILE } from './files.js';
+import { secure } from './security.js';
+import { sameText } from './token.js';
+import { STUDIO, STUDIO_CARD } from '../studio/pages.js';
+
+function money(pence, cur) {
+  const c = (cur || 'gbp').toUpperCase();
+  try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: c }).format(pence / 100); } catch (e) { return (pence / 100).toFixed(2) + ' ' + c; }
+}
+
+// The owner's code: a long random secret (npm run keys -- --owner). Too short, or not set, and owner mode is off.
+function ownerMatches(env, code) {
+  const real = env.OWNER_CODE || '';
+  return real.length >= 24 && typeof code === 'string' && sameText(code, real);
+}
+
+const json = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...extra } });
+const html = (status, body, extra) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...extra } });
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// The site's own address, for payment return pages.
+const origin = (env, url) => (env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
+
+async function readJson(request) {
+  const text = await request.text();
+  if (text.length > 64 * 1024) throw httpError(413, 'That request is too large.');
+  try { return JSON.parse(text || '{}'); } catch (err) { throw httpError(400, 'That could not be read. Please try again.'); }
+}
+
+// ---------- The card page: the same page for every card of an occasion ----------
+let template = null;
+async function page(env, url) {
+  if (!template) {
+    const r = await env.ASSETS.fetch(new Request(new URL('/', url)));
+    // The home page's own description and preview tags make way for the card's.
+    template = (await r.text()).replace(/\n?<meta (name="description"|property="og:[a-z:]+")[^>]*>/g, '');
+  }
+  return template;
+}
+
+async function cardPage(env, url, occ) {
+  const o = OCCASIONS[occ], site = origin(env, url);
+  const desc = 'Tap to open.';
+  const t = url.searchParams.get('t'), shade = Object.prototype.hasOwnProperty.call(SHADES, t) ? t : 'black';
+  const meta = [
+    '<title>' + attr(o.preview) + '</title>',
+    '<meta name="description" content="' + attr(desc) + '">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:title" content="' + attr(o.preview) + '">',
+    '<meta property="og:description" content="' + attr(desc) + '">',
+    // The preview is the card's own shade with one star: the link says which shade (?t=), and nothing else about the card.
+    '<meta property="og:image" content="' + attr(site + '/star-' + shade + '.png') + '">',
+    '<meta name="theme-color" content="' + SHADES[shade] + '">',
+    '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="robots" content="noindex">',
+    '<meta name="referrer" content="no-referrer">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<meta name="apple-mobile-web-app-capable" content="yes">',
+    '<meta name="mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+    '<meta name="apple-mobile-web-app-title" content="' + attr(o.greeting) + '">'
+  ].join('\n');
+  // The public halves of the signing keys, so the phone can check the link is genuine, even offline.
+  const cfg = '<script>window.NL_PUB = ' + JSON.stringify(await publicKeys(env)).replace(/</g, '\\u003c') + ';</script>\n';
+  const body = (await page(env, url))
+    .replace(/<title>[^<]*<\/title>/, () => meta)
+    .replace('<script id="nl-main">', () => cfg + '<script id="nl-main">');
+  return html(200, body, { 'Cache-Control': 'public, max-age=300', 'Referrer-Policy': 'no-referrer' });
+}
+
+// The background of each shade, so a kept card opens on its own colour.
+const SHADES = {
+  deep: '#12291f', forest: '#173a2b', pine: '#1f4a37', berry: '#5a0f28', wine: '#350914',
+  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#ffffff',
+  purple: '#14021f', gold: '#d4af37', lemon: '#f8efc4', lilac: '#e4dbf3'
+};
+// Only the occasion, the shade and a short local id: nothing that says who the card is for.
+function manifest(url) {
+  const occ = url.searchParams.get('o'), id = url.searchParams.get('i') || '';
+  if (!isOccasion(occ) || !/^[0-9a-f]{16}$/.test(id)) return json(404, { error: 'Unknown card.' });
+  const bg = SHADES[url.searchParams.get('t')] || SHADES.black, start = '/k/' + occ + '?i=' + id;
+  return new Response(JSON.stringify({
+    name: OCCASIONS[occ].greeting, short_name: OCCASIONS[occ].greeting.slice(0, 15),
+    id: start, start_url: start, scope: '/k/', display: 'standalone', background_color: bg, theme_color: bg,
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  }), { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=86400' } });
+}
+
+// ---------- The API ----------
+async function api(env, request, url) {
+  const route = url.pathname.slice(5), method = request.method;
+  if (route === 'checkout' && method === 'POST') {
+    const body = await readJson(request);
+    if (!isFingerprint(body.fp)) throw httpError(400, 'Your card could not be read. Please try again.');
+    const occ = isOccasion(body.occ) ? body.occ : 'other';
+    // A sale through an affiliate's link carries their code to Stripe, with their share, so it can be counted.
+    const ref = aff.validCode(body.ref) && await aff.exists(env, body.ref) ? body.ref : undefined;
+    const pence = parseInt(env.PRICE_PENCE || '3000', 10);
+    const commission = ref ? money(Math.round(pence * aff.share(env)), env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
+    return json(200, await createCheckout(env, { fingerprint: body.fp, title: OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission }));
+  }
+  if (route === 'link' && method === 'POST') {
+    const body = await readJson(request);
+    if (!isFingerprint(body.fp) || !validId(body.id)) throw httpError(400, 'Your card could not be read. Please try again.');
+    // A free keepsake: signed as free, with no key to store files and none to collect replies.
+    if (body.free === true) { await free.allow(env, request); return json(200, { sig: await free.signFree(env, body.fp), free: true }); }
+    if (body.owner !== undefined) {
+      if (!ownerMatches(env, body.owner)) throw httpError(403, 'That owner code is not right.');
+    } else {
+      const paid = await paidSession(env, { sessionId: body.session_id, fingerprint: body.fp });
+      if (!paid) throw httpError(402, 'We could not confirm the payment for this card. If you were charged, reply to your receipt and we will sort it out.');
+      // The affiliate's sale, if the webhook has not already counted it. In test mode the page says who referred it;
+      // on the live site only Stripe's record counts.
+      const code = paid.test ? body.ref : paid.affiliate;
+      if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
+    }
+    return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp) });
+  }
+  if (route === 'rsvp' && method === 'POST') {
+    const body = await readJson(request), done = await rsvp.reply(env, body);
+    await chase.forget(env, body.fp, body.gid); // they have replied: no more reminders
+    return json(200, done);
+  }
+  if (route === 'push/key' && method === 'GET') return json(200, chase.publicKey(env));
+  if (route === 'push/sub' && method === 'POST') return json(200, await chase.subscribe(env, await readJson(request)));
+  if (route === 'push/stop' && method === 'POST') return json(200, await chase.stop(env, await readJson(request)));
+  if (route === 'rsvp/list' && method === 'POST') return json(200, await rsvp.list(env, await readJson(request)));
+  if (route === 'stripe/webhook' && method === 'POST') {
+    const event = await aff.stripeEvent(env, request);
+    const s = event.data && event.data.object;
+    if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && s && s.payment_status === 'paid') {
+      const p = fromSession(s);
+      if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.amount, currency: p.currency });
+    }
+    return json(200, { received: true });
+  }
+  if (route === 'aff/join' && method === 'POST') return json(200, await aff.join(env, await readJson(request)));
+  if (route === 'aff/me' && method === 'POST') return json(200, await aff.dashboard(env, (await readJson(request)).key));
+  if (route === 'aff/login' && method === 'POST') return json(200, await aff.login(env, await readJson(request)));
+  if (route === 'aff/logout' && method === 'POST') { await aff.logout(env, (await readJson(request)).key); return json(200, { ok: true }); }
+  if (route === 'aff/password' && method === 'POST') return json(200, await aff.setPassword(env, await readJson(request)));
+  if (route === 'aff/bank' && method === 'POST') return json(200, await aff.setBank(env, await readJson(request)));
+  if (route === 'aff/visit' && method === 'POST') { await aff.visit(env, (await readJson(request)).code).catch(() => {}); return json(200, { ok: true }); }
+  if (route === 'contact' && method === 'POST') { await aff.saveMessage(env, await readJson(request)); return json(200, { ok: true }); }
+  if (route.startsWith('owner/') && method === 'POST') {
+    const body = await readJson(request);
+    if (!ownerMatches(env, body.code)) throw httpError(403, 'That code is not right.');
+    if (route === 'owner/overview') return json(200, await aff.overview(env));
+    if (route === 'owner/report') return new Response(await aff.report(env), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="affiliate-payments.csv"', 'Cache-Control': 'no-store' } });
+    if (route === 'owner/open') return json(200, await aff.ownerOpen(env, body.aff));
+    if (route === 'owner/paid') return json(200, await aff.markPaid(env, { code: body.aff, amount: body.amount, note: body.note }));
+    if (route === 'owner/delete-message') { await aff.deleteMessage(env, body.id); return json(200, { ok: true }); }
+  }
+  if (route === 'owner' && method === 'POST') {
+    const body = await readJson(request);
+    if (!ownerMatches(env, body.code)) throw httpError(403, 'That code is not right.');
+    return json(200, { ok: true });
+  }
+  if (route === 'file') {
+    const id = url.searchParams.get('id'), name = url.searchParams.get('n');
+    if (!validId(id) || !validName(name)) return json(404, { error: 'No file.' });
+    if (method === 'GET') {
+      const obj = await getFile(env, id, name);
+      if (!obj) return json(404, { error: 'No file.' }, { 'Cache-Control': 'no-store' });
+      return new Response(obj.body, { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-cache' } });
+    }
+    if (method !== 'PUT' && method !== 'DELETE') return json(405, { error: 'Use GET, PUT or DELETE.' });
+    if (!(await keyMatches(env, id, url.searchParams.get('key')))) throw httpError(403, "Only the buyer's browser can change this.");
+    if (method === 'DELETE') { await putFile(env, id, name, null); return json(200, { ok: true }); }
+    if (+request.headers.get('content-length') > MAX_FILE) throw httpError(413, 'That file is too big. Try a shorter clip.');
+    await putFile(env, id, name, await request.arrayBuffer());
+    return json(200, { ok: true });
+  }
+  return json(404, { error: 'Not found.' });
+}
+
+function notFound() {
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>This card could not be opened</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12291f;color:#f6ecd2;' +
+    'font-family:Georgia,serif;text-align:center;padding:24px}h1{font-weight:500;font-style:italic;font-size:2rem;margin:0 0 12px}p{font-family:system-ui,sans-serif;opacity:.85;max-width:30ch;margin:0 auto}</style>' +
+    '</head><body><div><h1>This card could not be opened</h1><p>The link may have been cut short when it was copied. Ask the sender to send it again.</p></div></body></html>';
+}
+
+// The trailer studio: the owner's private page for recording trailers. The browser asks for a password
+// (any user name, and the OWNER_CODE secret as the password). Without OWNER_CODE set, it does not exist.
+function studio(env, request, url) {
+  if (url.pathname === '/studio') return new Response(null, { status: 301, headers: { Location: '/studio/' } });
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/.exec(request.headers.get('Authorization') || '');
+  let pass = '';
+  try { if (m) pass = atob(m[1]).split(':').slice(1).join(':'); } catch (e) {}
+  if (!ownerMatches(env, pass)) {
+    return new Response('Owner only.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Always Yours studio", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  const page = url.pathname === '/studio/card.html' ? STUDIO_CARD : STUDIO;
+  return new Response(page, { headers: {
+    'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow',
+    // The studio shows the card in a frame of its own and records this tab, so it relaxes just those two rules.
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob:; worker-src 'self' blob: data:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=(), display-capture=(self), autoplay=(self)'
+  } });
+}
+
+export default {
+  async fetch(request, env) {
+    return secure(await route(request, env));
+  },
+  // The timer (see [triggers] in wrangler.toml): reminds guests who asked to be reminded and have not yet replied.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(chase.run(env));
+  }
+};
+
+async function route(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname.startsWith('/api/')) return await api(env, request, url);
+      if (url.pathname === '/studio' || url.pathname === '/studio/' || url.pathname === '/studio/card.html') return studio(env, request, url);
+      const fnt = url.pathname.match(/^\/font\/([a-z0-9-]{1,60})\.woff2$/);
+      if (fnt && request.method === 'GET') return await fontResponse(request, fnt[1]);
+      if (url.pathname === '/k/app.webmanifest') return manifest(url);
+      const k = url.pathname.match(/^\/k\/([a-z]+)\/?$/);
+      if (k && isOccasion(k[1])) return await cardPage(env, url, k[1]);
+      if (url.pathname.startsWith('/k/')) return html(404, notFound());
+      return env.ASSETS.fetch(request);
+    } catch (err) {
+      const status = err.status || 500;
+      if (status >= 500) console.error(err && err.stack || err);
+      return json(status, { error: status >= 500 && !err.status ? 'Something went wrong. Please try again.' : err.message });
+    }
+}

@@ -1,0 +1,6 @@
+piano.js holds seven recorded notes of a grand piano (C2, F2, B flat 2, E flat 3, E4, A flat 4, C5), used unmodified apart from being stored as text.
+
+Source: the FluidR3 GM soundfont by Frank Wen, as prepared for the web in midi-js-soundfonts by Benjamin Gleitzman
+(https://github.com/gleitz/midi-js-soundfonts, FluidR3_GM/acoustic_grand_piano-mp3).
+
+Licence: Creative Commons Attribution 3.0 United States (https://creativecommons.org/licenses/by/3.0/us/).

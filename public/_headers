@@ -1,0 +1,12 @@
+# Security headers for files served straight from Cloudflare. Keep in step with src/security.js (npm test checks).
+/sw.js
+  Cache-Control: no-cache
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob: data:; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

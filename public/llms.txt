@@ -1,0 +1,58 @@
+# Always Yours,
+
+> Always Yours, (alwaysyours.io) makes digital keepsakes and invitations. A keepsake is a sky of stars made for one person: each star holds a line the sender wrote, music plays, and the recipient can open it again for years. An invitation holds the date, place, map, music and reminders in one link; guests reply with a tap and can ask to be reminded until they do.
+
+Made in minutes in the browser and sent as a link by text, WhatsApp or email. No app or account is needed to open one. Available in English, Arabic, Bengali, Spanish, French, Hindi, Indonesian, Portuguese, Russian, Turkish, Urdu and Chinese.
+
+## Keepsakes
+
+- [Birthday keepsake](https://alwaysyours.io/keepsake/birthday/): A birthday card is read once. This is opened every year: twenty lines about who they are, each behind a star, with Happy Birthday playing.
+- [Christmas keepsake](https://alwaysyours.io/keepsake/christmas/): For the person who has everything, or lives too far away to hug. Jingle Bells or Silent Night plays while they find each line you left for them.
+- [Congratulations keepsake](https://alwaysyours.io/keepsake/congratulations/): For the exam passed, the job won, the business opened, the race finished. Tell them what it took and how proud you are, with the Ode to Joy playing.
+- [Diwali keepsake](https://alwaysyours.io/keepsake/diwali/): A Diwali greeting made of light: every star is a diya holding a wish. Send it to family at home and abroad on the same evening.
+- [Eid keepsake](https://alwaysyours.io/keepsake/eid/): An Eid gift that arrives the moment the moon is sighted, wherever they are. Your duas and kind words open one star at a time, to the sound of the duff.
+- [Father's Day keepsake](https://alwaysyours.io/keepsake/fathers-day/): Many fathers are hard to buy for and rarely hear it said. Say it here, line by line, and it stays on their phone for years.
+- [Gift keepsake](https://alwaysyours.io/keepsake/gift/): Money or a voucher feels warmer with words around it. Add a gift link to the keepsake and the present arrives wrapped in what you wanted to say.
+- [Hanukkah keepsake](https://alwaysyours.io/keepsake/hanukkah/): Eight nights, and a sky of lights to match. Leave a blessing or a memory behind each star, with Oh Hanukkah playing.
+- [Good morning keepsake](https://alwaysyours.io/keepsake/good-morning/): A good morning message that is more than a text: a few bright lines to start their day, set to Grieg's Morning Mood.
+- [Mother's Day keepsake](https://alwaysyours.io/keepsake/mothers-day/): Flowers last a week. This holds the things you have never quite said to her, and she can open it whenever she misses you.
+- [Good night keepsake](https://alwaysyours.io/keepsake/good-night/): For the nights you are apart. Calm lines to end the day, behind stars, with Brahms' Lullaby playing softly.
+- [Sorry keepsake](https://alwaysyours.io/keepsake/sorry/): A sincere apology says what was wrong and what will change. Write it properly, once, and let them open it when they are ready.
+- [Thank you keepsake](https://alwaysyours.io/keepsake/thank-you/): For the teacher, the nurse, the friend who turned up. A thank-you they can keep says more than a message that scrolls away.
+
+## Invitations
+
+- [Birthday invitation](https://alwaysyours.io/invitation/birthday/): Send one link instead of chasing a group chat. Guests see the date and place, reply with a tap, and you see the numbers.
+- [Christening invitation](https://alwaysyours.io/invitation/christening/): A gentle invitation for family and godparents, with the time of the service, the place and what follows.
+- [Christmas invitation](https://alwaysyours.io/invitation/christmas/): Christmas at yours: the date, the address, what to bring, and who is coming, in one festive link.
+- [Date invitation](https://alwaysyours.io/invitation/date/): Ask properly. A small, beautiful invitation with a time and a place says you made an effort.
+- [Dinner invitation](https://alwaysyours.io/invitation/dinner/): The date, the table, the address and any dietary notes, with replies collected for you.
+- [Diwali invitation](https://alwaysyours.io/invitation/diwali/): Invite family and friends to celebrate Diwali with a tune of its own and a map to your door.
+- [Eid invitation](https://alwaysyours.io/invitation/eid/): Eid at yours: the time, the address and a duff to welcome them. Guests reply with a tap.
+- [Funeral invitation](https://alwaysyours.io/invitation/funeral/): A quiet, respectful notice with the time and place of the service, and a way for people to say they will attend.
+- [Interview invitation](https://alwaysyours.io/invitation/interview/): A clear, professional invitation with the time, the place and what to bring, under your name or your company's.
+- [Party invitation](https://alwaysyours.io/invitation/party/): Everything guests need in one link, and a head count you can trust.
+- [Picnic invitation](https://alwaysyours.io/invitation/picnic/): The park, the time, what to bring and what happens if it rains, with a map pin so nobody gets lost.
+- [Save the date invitation](https://alwaysyours.io/invitation/save-the-date/): Tell them early. The date goes in their diary now; the full invitation can follow.
+- [Wedding invitation](https://alwaysyours.io/invitation/wedding/): An invitation worthy of the day: names, date, venue, map, music and dress code, with every reply in one table you can download.
+
+## Guides
+
+- [How to say sorry and mean it](https://alwaysyours.io/guides/how-to-say-sorry/): How to apologise sincerely: what to say, what to avoid, and twenty lines you can use.
+- [What to write in a thank-you card](https://alwaysyours.io/guides/what-to-write-in-a-thank-you-card/): What to write in a thank-you card or message: a simple formula and twenty ready lines.
+- [Eid gift ideas that mean something](https://alwaysyours.io/guides/eid-gift-ideas/): Thoughtful Eid gift ideas for family and friends near and far, including one you can send in minutes.
+- [Diwali gift ideas for family and friends](https://alwaysyours.io/guides/diwali-gift-ideas/): Diwali gift ideas that feel personal, for family at home and abroad.
+- [What to write in a birthday card](https://alwaysyours.io/guides/what-to-write-in-a-birthday-card/): What to write in a birthday card: an easy structure and twenty lines to borrow.
+- [Mother's Day gift ideas she will keep](https://alwaysyours.io/guides/mothers-day-gift-ideas/): Mother's Day gift ideas beyond flowers, and what to write to your mum.
+- [What to write to your dad on Father's Day](https://alwaysyours.io/guides/fathers-day-messages/): Father's Day messages: what to say to your dad, with twenty lines you can use.
+- [What to write in a Christmas card](https://alwaysyours.io/guides/christmas-card-messages/): What to write in a Christmas card for family, friends and those far away.
+- [Good night messages for someone you love](https://alwaysyours.io/guides/good-night-messages/): Good night messages that calm and comfort, for a partner, a child or a friend.
+- [Good morning messages to start their day](https://alwaysyours.io/guides/good-morning-messages/): Good morning messages that encourage, for a partner, a friend or family.
+- [Hanukkah greetings and what to write](https://alwaysyours.io/guides/hanukkah-greetings/): Hanukkah greetings and wishes to write in a card or message.
+- [How to word a wedding invitation](https://alwaysyours.io/guides/how-to-word-a-wedding-invitation/): How to word a wedding invitation: what to include, in what order, with examples.
+- [How to get guests to RSVP](https://alwaysyours.io/guides/how-to-get-guests-to-rsvp/): How to get guests to reply to an invitation, politely and on time.
+- [Last-minute gift ideas that still feel thoughtful](https://alwaysyours.io/guides/last-minute-gift-ideas/): Last-minute gift ideas you can send today that do not feel last-minute.
+
+## Contact
+
+- WhatsApp or phone: +44 7759 437091
