@@ -1,5 +1,6 @@
 # The Nice List on Cloudflare: one Worker, the files in public/, and one R2 bucket.
-name = "nice-list"
+name = "always-yours"
+routes = [{ pattern = "alwaysyours.io", custom_domain = true }, { pattern = "www.alwaysyours.io", custom_domain = true }]
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
@@ -14,19 +15,19 @@ directory = "public"
 binding = "ASSETS"
 
 # Locked special-place photos and buyers' own music, deleted after 90 days. Create it once (see README):
-#   npx wrangler r2 bucket create nice-list
-#   npx wrangler r2 bucket lifecycle add nice-list delete-after-90-days files/ --expire-days 90 -y
+#   npx wrangler r2 bucket create always-yours
+#   npx wrangler r2 bucket lifecycle add always-yours delete-after-90-days files/ --expire-days 90 -y
 [[r2_buckets]]
 binding = "BUCKET"
-bucket_name = "nice-list"
+bucket_name = "always-yours"
 
 # Affiliates, payouts and contact messages (never cards). Create it once (see README):
-#   npx wrangler d1 create nice-list          then paste the database_id it prints below
-#   npx wrangler d1 migrations apply nice-list --remote
+#   npx wrangler d1 create always-yours          then paste the database_id it prints below
+#   npx wrangler d1 migrations apply always-yours --remote
 [[d1_databases]]
 binding = "DB"
-database_name = "nice-list"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "always-yours"
+database_id = "d9c9aa82-db32-4828-817a-6f0e12816ad8"
 migrations_dir = "migrations"
 
 # Settings that are not secret. The secrets (SIGNING_KEY, LINK_SECRET, STRIPE_SECRET_KEY) are set with
