@@ -4,6 +4,7 @@
 
 export const OCCASIONS = {
   christmas: { greeting: 'For you', preview: 'For you ✨', item: 'Christmas keepsake' },
+  anniversary: { greeting: 'For you', preview: 'For you ✨', item: 'Anniversary keepsake' },
   birthday: { greeting: 'For you', preview: 'For you ✨', item: 'Birthday keepsake' },
   diwali: { greeting: 'For you', preview: 'For you ✨', item: 'Diwali keepsake' },
   eid: { greeting: 'For you', preview: 'For you ✨', item: 'Eid keepsake' },

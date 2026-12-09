@@ -28,6 +28,11 @@ import { signFingerprint, publicKeys } from './signing.js';
 import { createCheckout, paidSession, fromSession } from './payments.js';
 import * as aff from './affiliates.js';
 import * as rsvp from './rsvp.js';
+import * as note from './note.js';
+import * as short from './short.js';
+import * as subs from './subs.js';
+import * as plans from './plans.js';
+import * as stars from './stars.js';
 import { fontResponse } from './fonts.js';
 import * as free from './free.js';
 import * as chase from './chase.js';
@@ -71,10 +76,11 @@ async function page(env, url) {
   return template;
 }
 
-async function cardPage(env, url, occ) {
-  const o = OCCASIONS[occ], site = origin(env, url);
+// A short link's page is the same page; its preview shows the title the maker chose for the link.
+async function cardPage(env, url, occ, named) {
+  const o = named && named.title ? { ...OCCASIONS[occ], preview: named.title } : OCCASIONS[occ], site = origin(env, url);
   const desc = 'Tap to open.';
-  const t = url.searchParams.get('t'), shade = Object.prototype.hasOwnProperty.call(SHADES, t) ? t : 'black';
+  const t = named ? named.shade : url.searchParams.get('t'), shade = Object.prototype.hasOwnProperty.call(SHADES, t) ? t : 'black';
   const meta = [
     '<title>' + attr(o.preview) + '</title>',
     '<meta name="description" content="' + attr(desc) + '">',
@@ -106,7 +112,7 @@ async function cardPage(env, url, occ) {
 const SHADES = {
   deep: '#12291f', forest: '#173a2b', pine: '#1f4a37', berry: '#5a0f28', wine: '#350914',
   midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#ffffff',
-  purple: '#14021f', gold: '#d4af37', lemon: '#f8efc4', lilac: '#e4dbf3'
+  purple: '#14021f', gold: '#d2b440', lemon: '#f8efc4', lilac: '#e4dbf3'
 };
 // Only the occasion, the shade and a short local id: nothing that says who the card is for.
 function manifest(url) {
@@ -132,27 +138,69 @@ async function api(env, request, url) {
     const occ = isOccasion(body.occ) ? body.occ : 'other';
     // A sale through an affiliate's link carries their code to Stripe, with their share, so it can be counted.
     const ref = aff.validCode(body.ref) && await aff.exists(env, body.ref) ? body.ref : undefined;
-    const pence = parseInt(env.PRICE_PENCE || '3000', 10);
+    const pence = parseInt(env.PRICE_PENCE || '499', 10);
     const commission = ref ? money(Math.round(pence * aff.share(env)), env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
-    return json(200, await createCheckout(env, { fingerprint: body.fp, title: OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission }));
+    if (!validId(body.pid)) throw httpError(400, 'Your card could not be read. Please try again.');
+    return json(200, await createCheckout(env, { fingerprint: body.fp, title: OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid }));
   }
+  if (route === 'free' && method === 'GET') return json(200, { on: await free.open(env) });
   if (route === 'link' && method === 'POST') {
     const body = await readJson(request);
     if (!isFingerprint(body.fp) || !validId(body.id)) throw httpError(400, 'Your card could not be read. Please try again.');
     // A free keepsake: signed as free, with no key to store files and none to collect replies.
     if (body.free === true) { await free.allow(env, request); return json(200, { sig: await free.signFree(env, body.fp), free: true }); }
+    let plan;
     if (body.owner !== undefined) {
       if (!ownerMatches(env, body.owner)) throw httpError(403, 'That owner code is not right.');
+    } else if (body.pkey !== undefined) {
+      // A send on a plan this phone already holds.
+      if (!await plans.holds(env, body.pid, body.pkey)) throw httpError(403, 'This plan could not be found on this phone.');
+      plan = await plans.use(env, body.pid, body.id);
     } else {
+      if (!validId(body.pid)) throw httpError(400, 'Your card could not be read. Please try again.');
       const paid = await paidSession(env, { sessionId: body.session_id, fingerprint: body.fp });
-      if (!paid) throw httpError(402, 'We could not confirm the payment for this card. If you were charged, reply to your receipt and we will sort it out.');
+      if (!paid || (!paid.test && paid.pid !== body.pid)) throw httpError(402, 'We could not confirm the payment for this card. If you were charged, reply to your receipt and we will sort it out.');
       // The affiliate's sale, if the webhook has not already counted it. In test mode the page says who referred it;
       // on the live site only Stripe's record counts.
       const code = paid.test ? body.ref : paid.affiliate;
       if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
+      // The first payment opens the plan; this keepsake is its first send.
+      await plans.open(env, body.pid, paid.sub);
+      plan = await plans.use(env, body.pid, body.id);
     }
-    return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp) });
+    return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp), plan });
   }
+  // The plan held on this phone: whether it runs, and how many sends are left this year.
+  if (route === 'plan' && method === 'POST') {
+    const body = await readJson(request);
+    if (!await plans.holds(env, body.pid, body.key)) throw httpError(403, 'This plan could not be found on this phone.');
+    return json(200, await plans.status(env, body.pid));
+  }
+  if (route === 'plan/manage' && method === 'POST') {
+    const body = await readJson(request);
+    if (!await plans.holds(env, body.pid, body.key)) throw httpError(403, 'This plan could not be found on this phone.');
+    return json(200, await plans.portal(env, body.pid, origin(env, url) + '/'));
+  }
+  // A keepsake sent on a plan, changed: a signature for its new fingerprint, given only to whoever holds its
+  // edit key and only while the subscription runs.
+  if (route === 'update' && method === 'POST') {
+    const body = await readJson(request);
+    if (!isFingerprint(body.fp) || !validId(body.id) || typeof body.key !== 'string' || !sameText(body.key, await editKey(env, body.id))) throw httpError(403, 'This keepsake cannot be changed from here.');
+    if (!await subs.active(env, body.id)) throw httpError(402, 'Your plan has ended. What you have sent stays as it is.');
+    return json(200, { sig: await signFingerprint(env, body.fp), rk: await rsvp.hostKey(env, body.fp) });
+  }
+  if (route === 'short/update' && method === 'POST') {
+    const body = await readJson(request);
+    if (!validId(body.card) || typeof body.key !== 'string' || !sameText(body.key, await editKey(env, body.card))) throw httpError(403, 'This keepsake cannot be changed from here.');
+    if (!await subs.active(env, body.card)) throw httpError(402, 'Your plan has ended. What you have sent stays as it is.');
+    const done = await short.update(env, body);
+    // Those who asked to be told of new stars hear of it now.
+    await stars.changed(env, body.sid).catch(err => console.error(err));
+    return json(200, done);
+  }
+  if (route === 'star/sub' && method === 'POST') return json(200, await stars.subscribe(env, await readJson(request)));
+  if (route === 'star/stop' && method === 'POST') return json(200, await stars.stop(env, await readJson(request)));
+  if (route === 'short/ver' && method === 'POST') return json(200, await short.ver(env, await readJson(request)));
   if (route === 'rsvp' && method === 'POST') {
     const body = await readJson(request), done = await rsvp.reply(env, body);
     await chase.forget(env, body.fp, body.gid); // they have replied: no more reminders
@@ -162,9 +210,19 @@ async function api(env, request, url) {
   if (route === 'push/sub' && method === 'POST') return json(200, await chase.subscribe(env, await readJson(request)));
   if (route === 'push/stop' && method === 'POST') return json(200, await chase.stop(env, await readJson(request)));
   if (route === 'rsvp/list' && method === 'POST') return json(200, await rsvp.list(env, await readJson(request)));
+  if (route === 'note' && method === 'POST') return json(200, await note.post(env, await readJson(request)));
+  if (route === 'note/get' && method === 'POST') return json(200, await note.get(env, await readJson(request)));
+  if (route === 'short' && method === 'POST') {
+    const body = await readJson(request);
+    // A keepsake that can be changed later ties its short link to itself, proved by its edit key.
+    const card = validId(body.card) && typeof body.key === 'string' && sameText(body.key, await editKey(env, body.card)) ? body.card : '';
+    return json(200, await short.create(env, body, card));
+  }
+  if (route === 'short/get' && method === 'POST') return json(200, await short.get(env, await readJson(request)));
   if (route === 'stripe/webhook' && method === 'POST') {
     const event = await aff.stripeEvent(env, request);
     const s = event.data && event.data.object;
+    if ((event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') && s) await plans.fromStripe(env, s);
     if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && s && s.payment_status === 'paid') {
       const p = fromSession(s);
       if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.amount, currency: p.currency });
@@ -245,6 +303,8 @@ export default {
   // The timer (see [triggers] in wrangler.toml): reminds guests who asked to be reminded and have not yet replied.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(chase.run(env));
+    // And tells those who asked when a new star has arrived, or when the day is coming round.
+    ctx.waitUntil(stars.run(env));
   }
 };
 
@@ -259,6 +319,9 @@ async function route(request, env) {
       const k = url.pathname.match(/^\/k\/([a-z]+)\/?$/);
       if (k && isOccasion(k[1])) return await cardPage(env, url, k[1]);
       if (url.pathname.startsWith('/k/')) return html(404, notFound());
+      // A short link:  /<words-of-the-title>/<id> . Anything else of that shape is an ordinary page.
+      const sl = request.method === 'GET' && url.pathname.match(/^\/[a-z0-9-]{1,60}\/([A-Za-z0-9]{8})$/);
+      if (sl) { const row = await short.meta(env, sl[1]); if (row && isOccasion(row.occ)) return await cardPage(env, url, row.occ, row); }
       return env.ASSETS.fetch(request);
     } catch (err) {
       const status = err.status || 500;

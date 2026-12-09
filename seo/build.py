@@ -18,11 +18,11 @@ def iurl(l, slug): return home(l) + 'invitation/%s/' % slug
 def app(l, q=''): return '/?' + '&'.join(([] if l == 'en' else ['lg=' + l]) + ([q] if q else [])) if (l != 'en' or q) else '/'
 CSS = """*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#f4ecd8;font:18px/1.65 Georgia,'Times New Roman','Noto Serif',serif}
 .plain{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans',sans-serif}.tall{line-height:2.2}
-a{color:#e0b94a}main,header,footer{max-width:680px;margin:0 auto;padding:0 22px}header{padding-top:22px}
+a{color:#dcc04e}main,header,footer{max-width:680px;margin:0 auto;padding:0 22px}header{padding-top:22px}
 .brand{font-style:italic;font-size:1.3rem;text-decoration:none;color:#f4ecd8}h1{font-weight:500;font-size:2.3rem;line-height:1.15;margin:44px 0 6px}
-.sub{color:#e0b94a;letter-spacing:.04em;margin:0 0 26px}h2{font-weight:500;font-size:1.35rem;margin:38px 0 8px;color:#e0b94a}
+.sub{color:#dcc04e;letter-spacing:.04em;margin:0 0 26px}h2{font-weight:500;font-size:1.35rem;margin:38px 0 8px;color:#dcc04e}
 p{margin:0 0 14px}ul,ol{margin:0 0 14px;padding-inline-start:22px}li{margin:0 0 6px}.lines{list-style:none;padding:0}.lines li{font-style:italic;padding:7px 0;border-bottom:1px solid rgba(220,184,114,.18)}
-.cta{display:inline-block;margin:26px 0 8px;padding:13px 34px;border:1px solid #e0b94a;border-radius:999px;text-decoration:none;color:#0b0b0d;background:#e0b94a;font-family:system-ui,sans-serif;font-weight:600;font-size:1rem}
+.cta{display:inline-block;margin:26px 0 8px;padding:13px 34px;border:1px solid #dcc04e;border-radius:999px;text-decoration:none;color:#0b0b0d;background:#dcc04e;font-family:system-ui,sans-serif;font-weight:600;font-size:1rem}
 .grid{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.grid a{display:block;padding:7px 15px;border:1px solid rgba(220,184,114,.4);border-radius:999px;text-decoration:none;font-size:.95rem}
 footer{margin-top:60px;padding-bottom:50px;border-top:1px solid rgba(220,184,114,.18);font-size:.9rem;color:#b9b09c}footer p{margin:16px 0 8px}
 .answer{font-size:1.15rem}dt{font-weight:600;margin-top:16px}dd{margin:4px 0 0}"""

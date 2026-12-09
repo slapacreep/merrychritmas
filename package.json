@@ -7,9 +7,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs",
+    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs && node tests/free.mjs && node tests/starsub.mjs",
     "keys": "node scripts/keys.mjs",
-    "test:e2e": "node tests/e2e.mjs",
+    "test:e2e": "node tests/e2e.mjs && node tests/sub.mjs && node tests/stars.mjs",
     "build": "node scripts/scramble.mjs"
   },
   "engines": {

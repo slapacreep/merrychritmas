@@ -3,7 +3,7 @@
 //
 // Once a card has been opened, it is served from the phone and never asks the server again: so reopening it,
 // for example at the special place itself, sends nothing anywhere, not even an internet address that would
-// hint at where the recipient is. (A photo or music the buyer changes after that is not fetched.)
+// hint at where the recipient is. (A keepsake on the monthly plan is the exception: it asks whether it has changed.)
 const CACHE = 'nice-list-2', CHASE = 'nl-chase';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
@@ -24,10 +24,28 @@ self.addEventListener('fetch', e => {
 // Reply reminders for invitations. The push arrives empty: what it says, and the link it opens, were stored on this
 // phone when the guest asked to be reminded, and are removed when they reply. Nothing about the invitation is sent here.
 const waiting = () => caches.open(CHASE).then(c => c.keys().then(ks => Promise.all(ks.map(k => c.match(k).then(r => r.json()).then(v => ({ id: new URL(k.url).pathname, v })).catch(() => null))))).then(a => a.filter(x => x && x.v && typeof x.v.url === 'string'));
+// New stars work the same way. A keepsake that can grow leaves a note here: the moments its waiting stars appear
+// (or, for its sender, the moments to be reminded the day is coming), and the version last seen. When a push arrives,
+// a note whose moment has come is shown; so is one whose keepsake has changed since. Nothing else is.
+const SOON = 20 * 60 * 1000;
+const starDue = x => {
+  const v = x.v, now = Date.now(), when = Array.isArray(v.when) ? v.when : [];
+  const due = when.some(t => t <= now + SOON), left = when.filter(t => t > now + SOON);
+  const keep = ver => caches.open(CHASE).then(c => c.put(x.id, new Response(JSON.stringify({ ...v, when: left, ver: ver || v.ver }), { headers: { 'Content-Type': 'application/json' } })));
+  if (due || v.who === 's' || !v.sid) return (due ? keep() : Promise.resolve()).then(() => due);
+  return fetch('/api/short/ver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.sid }) }).then(r => r.json())
+    .then(j => (j && j.ver > (v.ver || 1) ? keep(j.ver).then(() => true) : false)).catch(() => false);
+};
+const notice = x => self.registration.showNotification(String(x.v.title || 'Always Yours,').slice(0, 60), { body: String(x.v.body || '').slice(0, 80), tag: x.id, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: x.v.url } });
 self.addEventListener('push', e => e.waitUntil(waiting().then(list => {
   // A phone with nothing waiting no longer wants these: stop them at the source, having shown the one notice a push must show.
   if (!list.length) return self.registration.showNotification('Always Yours,', { tag: 'nl-chase', icon: '/icon-192.png' }).then(() => self.registration.pushManager.getSubscription()).then(s => s && s.unsubscribe());
-  return Promise.all(list.map(x => self.registration.showNotification(String(x.v.title || 'Always Yours,').slice(0, 60), { body: String(x.v.body || '').slice(0, 80), tag: x.id, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: x.v.url } })));
+  const chases = list.filter(x => x.v.kind !== 'star'), starry = list.filter(x => x.v.kind === 'star');
+  return Promise.all(starry.map(x => starDue(x).then(due => (due ? x : null)))).then(due => {
+    const show = chases.concat(due.filter(Boolean));
+    // A push must show something: if no moment has quite come, the nearest keepsake is named.
+    return Promise.all((show.length ? show : starry.slice(0, 1)).map(notice));
+  });
 })));
 self.addEventListener('notificationclick', e => {
   e.notification.close();

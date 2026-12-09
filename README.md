@@ -129,7 +129,7 @@ You need a Cloudflare account and a Stripe account. Run these from this folder.
 **Change the price in two places:** in `wrangler.toml` (`PRICE_PENCE`, or set a `STRIPE_PRICE_ID` secret), and the label buyers see, in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£30', api: '/api', ar: '/mindar.js', pixel: '' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£4.99', api: '/api', ar: '/mindar.js', pixel: '' };</script>
 ```
 
 ## How long a card lasts
@@ -171,7 +171,7 @@ As the owner, you can make cards without paying. Run `npm run keys -- --owner`, 
 
 **About → Affiliates**, at the top: anyone can type a name and get a link like `https://yoursite.com/?r=sam-x7k2`. Their dashboard (same place, on that device; they can save its private address to open it elsewhere) shows visits, sales, what they've earned, what's been paid and what they're owed.
 
-- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. A £30 card earns them £15.
+- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. A £4.99 plan earns them £2.50, on the first payment only.
 - **How a sale is counted:** the code travels with the checkout in Stripe's metadata, and is recorded once per Stripe payment (by the webhook, and by the page as a backup). The amount owed is stored with each sale, so changing the share later doesn't change past sales.
 - **The referral is remembered** for that visit; with the visitor's Accept on the cookie bar, for 30 days on that device. It never goes into a card, a link or a download, so what the recipient gets is unchanged.
 - **You pay them yourself:** open `#owner`, then **About → Owner dashboard**. Each affiliate shows what they're owed. Pay them (bank transfer, PayPal), then tap **Mark paid** twice; it records the amount and date. Refunds: if you refund a sale in Stripe, subtract it from the next payout (the dashboard doesn't take it off on its own).
@@ -225,7 +225,7 @@ Your privacy page should say this in plain words: payments by Stripe, the locked
 Add your Pixel ID (from Meta Events Manager → Data sources → your Pixel) in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£30', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£4.99', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
 ```
 
 Then deploy. With no ID it stays off. What it does:
@@ -337,5 +337,75 @@ The wording lives in `seo/` (`content.py` for English, `strings.py` for the othe
 After deploying, three things only you can do:
 
 1. Add the site to Google Search Console and Bing Webmaster Tools, and submit `https://alwaysyours.io/sitemap.xml` in each. Bing also feeds ChatGPT and Copilot.
-2. If the price changes, change it in the front page's structured data too (it says £30).
+2. If the price changes, change it in the front page's structured data too (it says £4.99).
 3. Earn links: being mentioned by other sites is what moves a new site up, and no page can do that for itself.
+
+## Replies: a reply-by date, questions, and updates from the host
+
+The invitation maker has a **Replies** step, all optional: a day to reply by, and up to three questions (meal, dietary needs, a song) asked of a guest who says yes. Answers travel inside the locked reply, so this server cannot read them; the host sees them under each name and in the downloaded file.
+
+From their private link the host can **Send an update** ("the venue has moved"). It is locked in the host's browser with the invitation's own key and guests see "Update from the host" at the top of the invitation when they open it. The host is offered a button to share the same words in their chat.
+
+**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0007_notes.sql`).
+
+## Short links with a title
+
+Once a keepsake or invitation is made, the page asks the server for a short link such as `/merry-christmas/x7Kq2mPa#key`. The words come from the **Link title** on the last step (the occasion's greeting unless the maker writes their own), and that title is what a message preview shows. The long link's own text is stored locked with a key that lives only after the `#`, so the server cannot read the keepsake; it does see the title, the occasion and the shade. If a short link cannot be made, the long one is used as before.
+
+**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0008_shorts.sql`).
+
+## The first page, and what is being made
+
+The first page never arrives with Keepsake or Invitation already chosen, on a first visit or on coming back to it; Next
+waits for a choice. What is being made lasts for the visit: going back (or tapping the logo) keeps it, and a fresh load
+of the page starts anew. It is brought back only on returning from the payment page, or when a keepsake has already
+been sent (so it can be changed). The language chosen is always remembered.
+
+## The plan
+
+One thing is sold to people: **£4.99 a month** (`PRICE_PENCE`, default 499) for **50 sends a year** (`SENDS_PER_YEAR`).
+A small keepsake (six kind words, no extras) stays free. Anything more asks to subscribe.
+
+- **No accounts.** The plan is a random id made on the sender's phone; after the first payment the server hands that
+  phone a key. Whoever holds both may send on the plan (`plans` table: Stripe subscription, status, sends this year).
+  "Use it on another phone" on the pricing page copies a link that carries the plan across.
+- **Paying.** Stripe Checkout in subscription mode, monthly. Affiliates earn their share of the first payment only.
+- **Sends.** Each new keepsake or invitation is one send. The count starts again each year from the day the plan began.
+- **Changing after sending.** Every keepsake sent on a plan can be changed: "Change it" on the share step reopens
+  the maker, "Update" signs the new version (`/api/update`), replaces the locked files, and puts the new version
+  behind the same short link (`/api/short/update`). The link the recipient was sent never changes.
+- **Staying up to date.** Opening the link always gives the newest. A copy already kept (in the browser or on the
+  Home Screen) asks `/api/short/ver` each time it opens with a connection and becomes the newest by itself; it also
+  refreshes the stored page, so it runs the newest site. Recipients are asked at the ending to keep it on their
+  Home Screen.
+- **Cancelling.** "Manage your plan" opens Stripe's customer portal (switch it on in Stripe: Settings, Billing,
+  Customer portal). When a plan ends, everything sent still opens for everyone, frozen as it was; nothing new can be
+  sent or changed.
+- The server still cannot read any of it: versions are stored locked with a key that is only in the link.
+
+Set-up: run migrations `0009_subs.sql` and `0010_plans.sql`, and add `customer.subscription.updated` and
+`customer.subscription.deleted` to the Stripe webhook's events. Test with `node tests/sub.mjs`.
+
+## A keepsake that grows
+
+- **Stars to come.** On the words step a sender can choose a rhythm (one a day, a month, a year) or give any star its
+  own day. Each star's day travels inside the keepsake (`sd`), and a star stays out of sight on the recipient's phone
+  until its day: no server is involved, so it arrives with no signal and even if the plan has ended. Days are fixed
+  when the keepsake is sent, so later changes never move a star that has arrived.
+- **The day comes round.** A Birthday or Anniversary keepsake can say which day it is (`yd`) and the number it marks
+  (`yn`). Each year the greeting counts by itself ("Happy 31st Birthday"; in English only, other languages keep the
+  plain greeting), and "One each year" places a star on each coming day.
+- **What the recipient sees.** Stars read before are dimmer, so a new one stands out; the cover says "1 new star", or
+  "More stars are on their way." Nothing says what or when.
+- **Being told.** At the ending a recipient can ask to be told ("Keep it close?"). Their phone leaves its push address
+  and the moments (9am on their own clock) beside the short link (`star_subs`); each push is empty and the notice is
+  worded on the phone. They are also told when the sender taps "Update". On an iPhone this needs the keepsake on the
+  Home Screen first.
+- **Reminding the sender.** "Remind me a week before the day" on the share step does the same for the sender's phone.
+
+Set-up: run migration `0011_star_subs.sql`. Uses the same `VAPID_PUBLIC` / `VAPID_PRIVATE` and timer as reply reminders.
+Test with `node tests/stars.mjs` and `node tests/starsub.mjs`.
+
+Business prices shown on the pricing page (Team £49.99 a month for 500 sends a month, Business £99.99 a month for 1,500 a month,
+two months free when paid yearly, Enterprise by arrangement) are quoted and agreed by message; they are not charged
+by the site.

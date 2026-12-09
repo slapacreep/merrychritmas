@@ -9,7 +9,7 @@ import { verifyFingerprint } from './signing.js';
 
 const MAX_GUESTS = 1000;
 const isGid = g => typeof g === 'string' && /^[0-9a-f]{16}$/.test(g);
-const isData = d => typeof d === 'string' && d.length >= 40 && d.length <= 600 && /^[A-Za-z0-9_-]+$/.test(d);
+const isData = d => typeof d === 'string' && d.length >= 40 && d.length <= 1600 && /^[A-Za-z0-9_-]+$/.test(d);
 
 function db(env) {
   if (!env.DB) throw httpError(503, 'Replies are not switched on yet.');

@@ -38,7 +38,8 @@ migrations_dir = "migrations"
 crons = ["*/15 * * * *"]
 
 [vars]
-PRICE_PENCE = "3000"
+PRICE_PENCE = "499"
+SENDS_PER_YEAR = "50"
 CURRENCY = "gbp"
 PRODUCT_NAME = "Always Yours keepsake"
 # The affiliate's share of what the customer pays (0.5 = 50%).

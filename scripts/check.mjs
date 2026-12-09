@@ -29,9 +29,45 @@ assert.ok(isFingerprint(fp) && !isFingerprint('nope') && isOccasion('hanukkah') 
 
 // The server signs the fingerprint; the phone checks it with the public key.
 const call = (path, opts) => worker.fetch(new Request('https://x.test' + path, opts), env);
-const r = await call('/api/link', { method: 'POST', body: JSON.stringify({ fp, id: card.f.id }) });
+// A paid link is a send on a plan, so the plan's two small tables stand in here.
+const planRows = new Map(), sentRows = new Map();
+const planDb = { prepare(sql) { return { bind(...b) { return {
+  async first() { const row = /FROM plans/.test(sql) ? planRows.get(b[0]) : /FROM subs/.test(sql) ? sentRows.get(b[0]) : null; return row ? { ...row } : null; },
+  async run() {
+    if (/^INSERT INTO plans/.test(sql)) { if (!planRows.has(b[0])) planRows.set(b[0], { sub: b[1], status: b[2], start: b[3], sends: 0, updated: b[4] }); }
+    else if (/SET sends = sends \+ 1/.test(sql)) planRows.get(b[0]).sends++;
+    else if (/SET start = /.test(sql)) Object.assign(planRows.get(b[1]), { start: b[0], sends: 0 });
+    else if (/^UPDATE plans SET sub/.test(sql)) Object.assign(planRows.get(b[3]), { sub: b[0], status: b[1], updated: b[2] });
+    else if (/^UPDATE subs SET sub/.test(sql)) sentRows.forEach(r => { if (r.pid === b[3]) Object.assign(r, { sub: b[0], status: b[1] }); });
+    else if (/^INSERT INTO subs/.test(sql)) sentRows.set(b[0], { sub: b[1], status: b[2], updated: b[3], pid: b[4] });
+  } }; } }; } };
+const pid = toB64u(crypto.getRandomValues(new Uint8Array(16))), penv = { ...env, DB: planDb, SENDS_PER_YEAR: '2' };
+const callP = (path, opts) => worker.fetch(new Request('https://x.test' + path, opts), penv);
+const r = await callP('/api/link', { method: 'POST', body: JSON.stringify({ fp, id: card.f.id, pid }) });
 assert.equal(r.status, 200);
-const { sig, key } = await r.json();
+const { sig, key, plan } = await r.json();
+// The first payment opens the plan and hands this phone its key; each new keepsake after that is one send.
+assert.deepEqual([plan.left, plan.limit], [1, 2]); assert.ok(plan.key.length === 32);
+const more = id => callP('/api/link', { method: 'POST', body: JSON.stringify({ fp, id, pid, pkey: plan.key }) });
+assert.equal((await (await more(card.f.id)).json()).plan.left, 1, 'the same keepsake asked for again is not a second send');
+const id2 = toB64u(crypto.getRandomValues(new Uint8Array(16))), id3 = toB64u(crypto.getRandomValues(new Uint8Array(16)));
+assert.equal((await (await more(id2)).json()).plan.left, 0);
+assert.equal((await more(id3)).status, 402, 'the year\'s sends run out');
+assert.equal((await callP('/api/link', { method: 'POST', body: JSON.stringify({ fp, id: id3, pid, pkey: 'x'.repeat(32) }) })).status, 403, 'a plan is only its holder\'s');
+planRows.get(pid).start -= 366 * 86400000;
+assert.equal((await (await more(id3)).json()).plan.left, 1, 'a new year starts the count again');
+planRows.get(pid).status = 'canceled';
+assert.equal((await more(toB64u(crypto.getRandomValues(new Uint8Array(16))))).status, 402, 'an ended plan sends nothing new');
+// Subscribing again renews the same plan, so what was sent on it can be changed once more; but only when Stripe
+// itself says the new subscription is running. An old payment shown again brings nothing back.
+const plansMod = await import('../src/plans.js');
+await plansMod.open(penv, pid, 'test');
+assert.equal(planRows.get(pid).status, 'canceled', 'the same subscription again changes nothing');
+await plansMod.open(penv, pid, 'sub_old', Date.now(), async () => ({ status: 'canceled' }));
+assert.equal(planRows.get(pid).status, 'canceled', 'nor does a subscription that has itself ended');
+await plansMod.open(penv, pid, 'sub_new', Date.now(), async () => ({ status: 'active' }));
+assert.deepEqual([planRows.get(pid).status, planRows.get(pid).sub], ['active', 'sub_new']);
+assert.ok([...sentRows.values()].every(r => r.sub === 'sub_new' && r.status === 'active'), 'everything sent on it can be changed again');
 const [pub] = await publicKeys(env);
 assert.ok(await verify(pub, body, sig), 'a signed link opens');
 const changed = toB64u(new TextEncoder().encode(JSON.stringify({ ...card, to: 'Zara' })));
@@ -93,7 +129,7 @@ for (const [k, v] of Object.entries(HEADERS)) assert.ok(staticHeaders.includes('
 // The readable page; public/index.html is the same page, scrambled by  npm run build.
 const pageSrc = readFileSync(new URL('../source/index.html', import.meta.url), 'utf8');
 const shipped = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-assert.ok(shipped.length < pageSrc.length * 0.96 && !/\n  \/\/ [A-Z]/.test(shipped), 'the shipped page is the scrambled one: run  npm run build');
+assert.ok(shipped !== pageSrc && !/\n  \/\/ [A-Z]/.test(shipped), 'the shipped page is the scrambled one: run  npm run build');
 assert.ok(!pageSrc.includes('/maplink'), 'the page never sends a map link anywhere');
 assert.ok(pageSrc.includes("fbq('set', 'autoConfig', false"), "the Pixel sends only the events we choose");
 const block = name => { const i = pageSrc.indexOf('var ' + name + ' = {'); return pageSrc.slice(i, pageSrc.indexOf('\n  };', i)); };

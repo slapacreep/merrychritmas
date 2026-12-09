@@ -66,31 +66,43 @@ try {
   watch(maker, 'maker');
   await maker.goto(BASE + '/');
   await maker.evaluate(() => localStorage.clear()); await maker.reload();
-  await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('#w-next'); await maker.fill('#w-input', 'Zain'); await maker.click('#w-next');
-  await maker.fill('#w-input', 'Sam'); await maker.click('#w-next');
-  await maker.fill('#c-0', 'You light up every room.');
-  // The sender says the first one in their own voice (a test microphone here).
-  await maker.click('[data-vrec="0"]'); await maker.waitForTimeout(1500); await maker.click('[data-vstop="0"]'); await maker.waitForSelector('[data-vplay="0"]', { timeout: 20000 });
-  await maker.click('#w-next');
-  // The final photo, seen after the final words fade.
-  await maker.setInputFiles('#ep-file', FIX + 'place.jpg'); await maker.waitForSelector('#ep-img');
-  await maker.click('#w-next');
-  await maker.setInputFiles('#mu-file', FIX + 'song.mp3'); await maker.waitForSelector('#mu-listen');
-  await maker.click('#w-next');
+  await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('[data-occ="christmas"]'); await maker.click('#w-next'); await maker.fill('#w-input', 'Zain'); await maker.click('#w-next');
+  // The steps follow what the recipient will see: how it opens, the words in the stars, the music, the gift, the sign-off, the final photo.
   await maker.click('[data-op="where"]'); await maker.click('#pl-pick'); await maker.fill('#pl-paste', '51.50070, -0.12460'); await maker.waitForSelector('#pl-loc-x');
   await maker.click('[data-op="how"]'); await maker.setInputFiles('#pl-photo', FIX + 'place.jpg'); await maker.waitForSelector('.pl-thumbs img');
   await maker.fill('#w-input', 'Our corner');
   await maker.click('#w-next');
+  await maker.fill('#c-0', 'You light up every room.');
+  // The sender says the first one in their own voice (a test microphone here).
+  await maker.click('[data-vrec="0"]'); await maker.waitForTimeout(1500); await maker.click('[data-vstop="0"]'); await maker.waitForSelector('[data-vplay="0"]', { timeout: 20000 });
+  await maker.click('#w-next');
+  await maker.setInputFiles('#mu-file', FIX + 'song.mp3'); await maker.waitForSelector('#mu-listen');
+  await maker.click('#w-next');
   // A gift is its own step: none unless chosen.
   assert.match(await maker.textContent('#w-body h1'), /Choose to add a gift/); assert.equal(await maker.getAttribute('[data-gift="n"]', 'aria-pressed'), 'true');
+  await maker.click('#w-next');
+  // "Always yours," and who it is from come at the end, just before the photo.
+  assert.match(await maker.textContent('#w-body h1'), /Always yours,/); await maker.fill('#w-input', 'Sam'); await maker.click('#w-next');
+  // The final photo, seen after the final words fade, is asked for last.
+  await maker.setInputFiles('#ep-file', FIX + 'place.jpg'); await maker.waitForSelector('#ep-img');
   await maker.click('#w-next'); await maker.click('#w-next');
   await maker.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const link = await maker.getAttribute('#w-linkcard', 'href');
+  const link = await maker.getAttribute('#w-linkcard', 'data-long');
+  // What is shown and sent is a short link, named after the title; it opens the same keepsake.
+  const shortLink = await maker.getAttribute('#w-linkcard', 'href');
+  assert.match(shortLink, /\/merry-christmas\/[A-Za-z0-9]{8}#[A-Za-z0-9_-]{20,}$/, 'the link is short and carries the title'); assert.ok(shortLink.length < 90);
+  assert.equal((await maker.textContent('#w-linkcard b')).trim(), 'Merry Christmas', 'the title is the occasion\'s greeting unless changed');
+  const shortHtml = await (await fetch(shortLink.split('#')[0])).text(); assert.match(shortHtml, /<meta property="og:title" content="Merry Christmas">/, 'a message preview shows the title');
+  const sid = shortLink.split('#')[0].split('/').pop(), srow = await (await fetch(BASE + '/api/short/get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sid }) })).json();
+  assert.ok(srow.data && !Buffer.from(srow.data, 'base64url').toString('latin1').includes('Zain'), 'the server holds the long link locked');
+  const viaShort = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(viaShort, 'short link');
+  await viaShort.goto(shortLink); await viaShort.waitForURL(u => u.pathname.startsWith('/k/christmas'), { timeout: 20000 }); await viaShort.waitForSelector('#cover', { timeout: 20000 });
+  assert.equal(viaShort.url().split('#')[1], link.split('#')[1], 'the short link opens the very same keepsake'); await viaShort.close();
   // Sending is the maker's own: three links that open their email, messages and WhatsApp with the link ready.
   const sends = await maker.$$eval('.w-send a', l => l.map(i => [i.textContent, i.getAttribute('href')]));
   assert.deepEqual(sends.map(s => s[0]), ['Email', 'Text', 'WhatsApp'], 'email, text and WhatsApp, in order');
   assert.ok(sends[0][1].startsWith('mailto:?subject=') && sends[1][1].startsWith('sms:?&body=') && sends[2][1].startsWith('https://wa.me/?text='), 'each opens the right app');
-  assert.ok(sends.every(s => decodeURIComponent(s[1]).includes(link)), 'each carries the whole link');
+  assert.ok(sends.every(s => decodeURIComponent(s[1]).includes(shortLink)), 'each carries the whole link');
   const id = (await maker.evaluate(() => JSON.parse(localStorage.getItem('nice-list-shared')))).id;
   step(1, 'card made and paid for (test mode): a link of ' + link.length + ' characters');
 
@@ -98,7 +110,7 @@ try {
   const leaks = seen.filter(s => SECRETS.some(x => (decodeURIComponent(s.url) + s.body).includes(x)));
   assert.deepEqual(leaks, [], 'no request may carry a name, kind word, clue or location');
   const checkout = JSON.parse(seen.find(s => s.url.endsWith('/api/checkout')).body);
-  assert.deepEqual(Object.keys(checkout).sort(), ['fp', 'occ'], 'checkout gets only a fingerprint and the occasion');
+  assert.deepEqual(Object.keys(checkout).sort(), ['fp', 'occ', 'pid'], 'checkout gets only a fingerprint, the occasion and a random id for the plan');
   step(2, seen.length + ' requests to the site, none carrying the card');
 
   // 3. The stored files are locked
@@ -165,7 +177,7 @@ try {
     from: "</script><script>window.__pwned='from'</script>", last: X('last'), comps: [X('comp'), 'x'.repeat(5000), 7, {}],
     place: { loc: null, clue: X('clue') }, when: { d: X('when'), t: '25:99', r: '__proto__' }, f: { id: hid, k: hk } };
   const ebody = b64u(JSON.stringify(evil)), efp = createHash('sha256').update(ebody).digest('hex');
-  const signed = await (await fetch(BASE + '/api/link', { method: 'POST', body: JSON.stringify({ fp: efp, id: hid }) })).json();
+  const signed = await (await fetch(BASE + '/api/link', { method: 'POST', body: JSON.stringify({ fp: efp, id: hid, pid: 'P'.repeat(22) }) })).json();
   const lockIt = async bytes => {
     const key = await webcrypto.subtle.importKey('raw', Buffer.from(hk, 'base64url'), 'AES-GCM', false, ['encrypt']);
     const iv = webcrypto.getRandomValues(new Uint8Array(12));
@@ -212,12 +224,11 @@ try {
   // 7. A card that opens at a time
   const tm = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); watch(tm, 'timed');
   await tm.goto(BASE + '/'); await tm.evaluate(() => localStorage.clear()); await tm.reload();
-  await tm.click('[data-type="card"]'); await tm.click('#w-next'); await tm.click('#w-next'); await tm.fill('#w-input', 'Zain'); await tm.click('#w-next'); await tm.fill('#w-input', 'Sam');
-  for (let k = 0; k < 4; k++) await tm.click('#w-next');
+  await tm.click('[data-type="card"]'); await tm.click('#w-next'); await tm.click('[data-occ="christmas"]'); await tm.click('#w-next'); await tm.fill('#w-input', 'Zain'); await tm.click('#w-next');
   await tm.click('[data-op="when"]'); await tm.click('#t-pick'); await tm.fill('#t-date', '2030-12-25'); await tm.fill('#t-time', '07:00');
   assert.match(await tm.textContent('#w-summary'), /25 December|December 25/, 'the summary says when');
-  await tm.click('#w-next'); await tm.click('#w-next'); await tm.click('#w-next'); await tm.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const timed = await tm.getAttribute('#w-linkcard', 'href');
+  for (let k = 0; k < 4; k++) await tm.click('#w-next'); await tm.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await tm.click('#w-next'); await tm.waitForSelector('#w-linkcard', { timeout: 20000 });
+  const timed = await tm.getAttribute('#w-linkcard', 'data-long');
   const seal = p => p.evaluate(() => ({ ready: document.getElementById('seal').classList.contains('ready'), gone: document.getElementById('cover').classList.contains('gone') }));
   const at = async (tz, iso) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: tz }); const pg = await c.newPage(); watch(pg, 'timed ' + tz);
@@ -258,27 +269,27 @@ try {
   const buyer = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); watch(buyer, 'affiliate buyer');
   await buyer.addInitScript(() => { try { localStorage.setItem('nice-list-ads-consent', 'no'); } catch (e) {} });
   await buyer.goto(BASE + '/?r=' + joined.code);
-  await buyer.click('[data-type="card"]'); await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Zain'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Sam');
+  await buyer.click('[data-type="card"]'); await buyer.click('#w-next'); await buyer.click('[data-occ="christmas"]'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Zain');
   // Seven kind words: one more than the free tier holds, so this one is paid for.
-  await buyer.click('#w-next'); await buyer.waitForSelector('#c-plus'); await buyer.click('#c-plus');
-  for (let k = 0; k < 6; k++) await buyer.click('#w-next');
+  await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.waitForSelector('#c-plus'); await buyer.click('#c-plus');
+  for (let k = 0; k < 3; k++) await buyer.click('#w-next'); await buyer.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await buyer.click('#w-next');
   await buyer.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const boughtLink = await buyer.getAttribute('#w-linkcard', 'href');
+  const boughtLink = await buyer.getAttribute('#w-linkcard', 'data-long');
   assert.ok(!boughtLink.includes(joined.code) && !Buffer.from(boughtLink.split('#')[1].split('.')[0], 'base64url').toString().includes(joined.code), 'the card knows nothing of the affiliate');
   const me = await post('aff/me', { key: joined.key });
-  assert.equal(me.sales, 1); assert.equal(me.earned, 1500); assert.equal(me.owed, 1500); assert.equal(me.visits30, 1);
+  assert.equal(me.sales, 1); assert.equal(me.earned, 250); assert.equal(me.owed, 250); assert.equal(me.visits30, 1);
   assert.ok(me.bankReady && me.bank.account.endsWith('5678') && !JSON.stringify(me).includes('12345678'), 'bank details shown only in part');
-  assert.equal((await post('aff/me', { key: session.key })).owed, 1500, 'a log-in sees the same live dashboard');
+  assert.equal((await post('aff/me', { key: session.key })).owed, 250, 'a log-in sees the same live dashboard');
   const ov = await post('owner/overview', { code: 'e2e-owner-code-0123456789abcdefghij' });
-  assert.equal(ov.affiliates.find(x => x.code === joined.code).owed, 1500);
+  assert.equal(ov.affiliates.find(x => x.code === joined.code).owed, 250);
   assert.equal(ov.affiliates.find(x => x.code === joined.code).hasBank, true);
   const rep = await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'e2e-owner-code-0123456789abcdefghij' }) });
   const csv = await rep.text();
   assert.ok(rep.status === 200 && /attachment/.test(rep.headers.get('content-disposition')), 'the report downloads');
-  assert.ok(csv.includes('Priya Shah') && csv.includes('12-34-56') && csv.includes('12345678') && csv.includes('15.00'), 'the report has who to pay, where and how much');
+  assert.ok(csv.includes('Priya Shah') && csv.includes('12-34-56') && csv.includes('12345678') && csv.includes('2.50'), 'the report has who to pay, where and how much');
   assert.equal((await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'nope' }) })).status, 403);
   assert.equal((await post('owner/overview', { code: 'nope' })).status, 403);
-  await post('owner/paid', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code, amount: 1500 });
+  await post('owner/paid', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code, amount: 250 });
   assert.equal((await post('aff/me', { key: joined.key })).owed, 0);
   assert.ok(!(await (await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'e2e-owner-code-0123456789abcdefghij' }) })).text()).includes('Priya'), 'once paid, off the report');
   const opened = await post('owner/open', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code });
@@ -298,7 +309,7 @@ try {
   await post('aff/logout', { key: session.key });
   assert.equal((await post('aff/me', { key: session.key })).status, 403);
   assert.equal((await post('aff/me', { key: 'x'.repeat(32) })).status, 403);
-  step(9, 'affiliates: log in, add bank details, owner opens their dashboard, new password signs other devices out, old links expire; a £30 sale shows £15 owed live and on the payments report, is paid off, and never reaches the card');
+  step(9, 'affiliates: log in, add bank details, owner opens their dashboard, new password signs other devices out, old links expire; a £4.99 plan shows £2.50 owed live and on the payments report, is paid off, and never reaches the card');
 
   // 10. The trailer studio: owner only, and it plays a full take.
   assert.equal((await fetch(BASE + '/studio/', { redirect: 'manual' })).status, 401);
@@ -320,25 +331,34 @@ try {
   assert.match(await host.textContent('#w-body h1'), /Always Yours,/, 'choosing Keepsake or Invitation does not move on by itself'); assert.equal(await host.getAttribute('[data-type="invite"]', 'aria-pressed'), 'true');
   await host.click('#w-next'); await host.click('[data-kind="wedding"]'); await host.click('#w-next');
   await host.fill('#w-input', 'Amira & Yusuf\'s Wedding'); await host.click('#w-next');
-  // An invitation can carry a small photo under the name.
-  await host.setInputFiles('#ep-file', FIX + 'place.jpg'); await host.waitForSelector('#ep-img'); await host.click('#w-next');
   await host.fill('#iv-date', '2027-06-12'); await host.fill('#iv-time', '14:00'); await host.fill('#iv-venue', 'Kew Gardens, London');
   await host.fill('#iv-map', 'https://www.google.com/maps/place/Kew/@51.4787198,-0.2955827,17z');
   assert.equal(await host.$('[data-gift]'), null, 'the gift is not among the event\'s details'); await host.click('#w-next');
-  await host.fill('#w-input', 'The Khan family');
-  for (let k = 0; k < 2; k++) await host.click('#w-next');
+  await host.click('#w-next');
   await host.click('.mu-tune[data-tune="d"]'); await host.click('#w-next');
-  // Reminders to reply: daily unless the host says otherwise.
+  // Replies: a day to reply by (none unless chosen: an open invitation) and up to three questions, all optional.
+  assert.match(await host.textContent('#w-body h1'), /Replies/); assert.equal(await host.$$eval('[id^="iv-q"]', l => l.length), 3);
+  assert.equal(await host.getAttribute('[data-by="n"]', 'aria-pressed'), 'true'); assert.equal(await host.$('#iv-by'), null, 'no day to reply by unless one is chosen');
+  await host.click('[data-by="c"]'); await host.fill('#iv-by', '2027-05-01'); await host.fill('#iv-q0', 'Meal choice?'); await host.click('#w-next');
+  // Reminders to reply come after it: daily unless the host says otherwise.
   assert.match(await host.textContent('#w-body h1'), /Remind guests to reply/); assert.equal(await host.getAttribute('[data-chase="24"]', 'aria-pressed'), 'true');
   await host.click('[data-chase="1"]'); await host.click('#w-next');
   assert.match(await host.textContent('#w-body h1'), /Choose to add a gift/);
   // A gift: the host's own payment link and details. A link that is not plain https is dropped.
   assert.equal(await host.getAttribute('[data-gift="n"]', 'aria-pressed'), 'true', 'no gift is asked for unless the host chooses');
-  await host.click('[data-gift="Honeymoon fund"]'); await host.fill('#iv-gl', 'javascript:alert(1)'); await host.fill('#iv-gd', 'A & Y Khan, 12-34-56, 12345678');
+  await host.click('[data-gift="Honeymoon fund"]'); assert.equal(await host.$('[data-gs]'), null, 'nothing is asked for until a link or details are added');
+  await host.click('#gs-add-l'); await host.fill('[data-gs="0"]', 'javascript:alert(1)');
+  await host.click('#gs-add-d'); await host.fill('[data-gs="1"]', 'A & Y Khan, 12-34-56, 12345678'); await host.fill('[data-gsi="1"]', 'Use your name as the reference.');
+  await host.click('#gs-add-l'); await host.click('[data-gsx="2"]'); assert.equal(await host.$$eval('[data-gs]', l => l.length), 2, 'any of them can be taken away');
   assert.equal(await host.evaluate(() => window.__pwn), undefined);
-  await host.fill('#iv-gl', 'https://paypal.me/amirayusuf'); await host.click('#w-next'); await host.click('#w-next');
+  await host.fill('[data-gs="0"]', 'https://paypal.me/amirayusuf'); await host.click('#w-next');
+  // Who is inviting, and the sign-off, come at the end, just before the photo.
+  await host.fill('#w-input', 'The Khan family'); await host.click('#w-next');
+  // An invitation can carry a small photo under the name; it is asked for last.
+  await host.setInputFiles('#ep-file', FIX + 'place.jpg'); await host.waitForSelector('#ep-img'); await host.click('#w-next'); await host.click('#w-next');
   await host.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const invLink = await host.getAttribute('#w-linkcard', 'href');
+  const invLink = await host.getAttribute('#w-linkcard', 'data-long');
+  const invShort = await host.getAttribute('#w-linkcard', 'href'); assert.match(invShort, /\/you-are-invited\/[A-Za-z0-9]{8}#/, 'an invitation\'s short link is named for what it is');
   assert.ok(invLink.includes('/k/invite?t=black#'), 'an invitation has its own kind of link, which names its shade');
   const pv = await (await fetch(BASE + '/k/mothers?t=wine')).text();
   assert.ok(pv.includes('/star-wine.png"'), 'the link preview is the card\'s shade with a star');
@@ -384,7 +404,7 @@ try {
   assert.equal(new Date(pushed[0][1].until).getFullYear(), 2027, 'and only until the event');
   const kept = await later.evaluate(async () => { const c = await caches.open('nl-chase'), ks = await c.keys(); return ks.length === 1 ? (await c.match(ks[0])).json() : null; });
   assert.ok(kept && kept.title === 'Amira & Yusuf\'s Wedding' && kept.body === 'Will you be there?' && kept.url.split('#')[1] === saraLink.split('#')[1] && new URL(kept.url).origin === BASE, 'what the reminder says and opens is kept on the phone: ' + JSON.stringify([kept.title, kept.body, kept.url.slice(-60), saraLink.slice(-60), kept.url.split('#')[1] === saraLink.split('#')[1]]) + ' // says and opens is kept on the phone');
-  await later.click('#inv-rsvp'); assert.equal(await later.textContent('#rsvp-later'), 'Stop reminding me'); await later.click('#rsvp-y');
+  await later.click('#inv-rsvp'); assert.equal(await later.textContent('#rsvp-later'), 'Stop reminding me'); await later.click('#rsvp-y'); await later.waitForSelector('#rsvp-qsend'); await later.click('#rsvp-qsend');
   await later.waitForFunction(() => !Object.keys(localStorage).some(k => /^nl-chase-/.test(k)), null, { timeout: 15000 });
   await later.waitForFunction(async () => !(await (await caches.open('nl-chase')).keys()).length, null, { timeout: 8000 });
   const after = await (await fetch(BASE + '/api/push/sub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pushed[0][1]) })).json();
@@ -392,23 +412,23 @@ try {
   await lctx.close();
   // ---- The free tier: six kind words and a tune, with no payment; whatever a free link claims, only that much shows.
   // Opens one star, wherever the stars happen to be: taps across the sky until the counter appears.
-  const tapAny = async pg => { await pg.waitForTimeout(4600); for (let pass = 0; pass < 12; pass++) { for (let y = 130; y < 760; y += 42) for (const x of [46, 344, 30, 72, 114, 156, 198, 240, 282, 324, 366]) { await pg.mouse.click(x, y); }
+  const tapAny = async pg => { await pg.waitForTimeout(4600); for (let pass = 0; pass < 30; pass++) { for (let y = 130; y < 760; y += 42) for (const x of [46, 344, 30, 72, 114, 156, 198, 240, 282, 324, 366]) { await pg.mouse.click(x, y); }
     await pg.waitForTimeout(300); if (/\/ \d+/.test(await pg.textContent('#count'))) return; } throw new Error('no star could be opened'); };
   const fctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const fr = await fctx.newPage(); watch(fr, 'free'); const sent = [];
   fr.on('request', r => { if (/\/api\/(link|checkout|file)/.test(r.url()) && r.method() !== 'GET') sent.push([r.url().split('/api/')[1].split('?')[0], r.method() === 'POST' ? r.postDataJSON() : null]); });
   await fr.goto(BASE + '/'); await fr.waitForSelector('[data-type="card"]');
-  await fr.click('[data-type="card"]'); await fr.click('#w-next'); await fr.click('[data-occ="thanks"]'); await fr.click('#w-next'); await fr.fill('#w-input', 'Noor'); await fr.click('#w-next'); await fr.fill('#w-input', 'Sam');
-  for (let k = 0; k < 9 && !(await fr.$('#w-pay-note')); k++) { await fr.click('#w-next'); await fr.waitForTimeout(150); }
-  assert.equal((await fr.textContent('#w-next')).trim(), 'Get your free link'); assert.match(await fr.textContent('#w-body'), /Free\. A photo, your voice and more are £30\./);
+  await fr.click('[data-type="card"]'); await fr.click('#w-next'); await fr.click('[data-occ="thanks"]'); await fr.click('#w-next'); await fr.fill('#w-input', 'Noor');
+  for (let k = 0; k < 9 && !(await fr.$('#w-pay-note')); k++) { await fr.click('#w-next'); await fr.waitForTimeout(150); if (/Always yours,/.test(await fr.textContent('#w-body h1'))) await fr.fill('#w-input', 'Sam'); }
+  assert.equal((await fr.textContent('#w-next')).trim(), 'Get your free link'); assert.match(await fr.textContent('#w-body'), /Free\. Music, a photo, your voice and more are £4\.99 a month\./);
   await fr.click('#w-next'); await fr.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const freeLink = await fr.getAttribute('#w-linkcard', 'href');
+  const freeLink = await fr.getAttribute('#w-linkcard', 'data-long');
   assert.deepEqual(sent.map(s => s[0]), ['link'], 'no checkout and no uploads for a free keepsake'); assert.equal(sent[0][1].free, true); assert.deepEqual(Object.keys(sent[0][1]).filter(k => sent[0][1][k] !== undefined && sent[0][1][k] !== null).sort(), ['fp', 'free', 'id'], 'only a fingerprint is sent');
   assert.equal(await fr.$('#w-dl2'), null); assert.equal(await fr.$('#mu-redo'), null);
   const fo = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(fo, 'free-open');
   await fo.goto(freeLink); await fo.waitForSelector('#seal.ready', { timeout: 20000 }); assert.match(await fo.textContent('#cover'), /Noor/);
   await fo.click('#seal'); await tapAny(fo); assert.match(await fo.textContent('#count'), /\/ 6$/);
   // The invitation to make one belongs to the ending, so every star is opened first.
-  for (let pass = 0; pass < 40 && !/^6 \/ 6/.test(await fo.textContent('#count')); pass++) { for (let y = 130; y < 760; y += 42) for (const x of [46, 344, 30, 72, 114, 156, 198, 240, 282, 324, 366]) { await fo.mouse.click(x, y); } await fo.waitForTimeout(1300); }
+  for (let pass = 0; pass < 90 && !/^6 \/ 6/.test(await fo.textContent('#count')); pass++) { for (let y = 130; y < 760; y += 42) for (const x of [46, 344, 30, 72, 114, 156, 198, 240, 282, 324, 366]) { await fo.mouse.click(x, y); } await fo.waitForTimeout(1300); }
   await fo.waitForSelector('#make-own', { timeout: 30000 });
   assert.ok(await fo.$('#make-own'), 'a free keepsake ends by inviting the recipient to make one'); assert.equal(await fo.getAttribute('#make-own', 'href'), '/');
   // A free signature on a fuller card: thirty words, a time lock and a gift are claimed; six words and nothing else are shown.
@@ -434,25 +454,32 @@ try {
   await sara.click('#inv-rsvp');
   assert.match(await sara.textContent('.inv-card h2'), /Aunt Sara, will you be there\?/);
   assert.equal(await sara.$('#rsvp-name'), null, 'a guest with their own link is not asked for a name');
-  await sara.click('#rsvp-y'); await sara.waitForFunction(() => /You are coming/.test(document.getElementById('inv-rsvp').textContent), null, { timeout: 15000 });
+  await sara.click('#rsvp-y');
+  // Saying yes brings the host's question before the reply is sent.
+  await sara.waitForSelector('#rsvp-q0'); assert.equal(await sara.textContent('label[for="rsvp-q0"]'), 'Meal choice?'); assert.equal(await sara.$('#rsvp-q1'), null, 'only the questions the host wrote are asked');
+  await sara.fill('#rsvp-q0', 'Vegetarian'); await sara.click('#rsvp-qsend'); await sara.waitForFunction(() => /You are coming/.test(document.getElementById('inv-rsvp').textContent), null, { timeout: 15000 });
   // Having replied, she is shown the gift: the host's page to open, the details to copy, and a way to say it is sent.
   await sara.waitForSelector('#gift-sent', { timeout: 8000 });
   assert.match(await sara.textContent('.inv-card h2'), /Honeymoon fund/);
   assert.equal(await sara.getAttribute('.inv-card a.inv-opt', 'href'), 'https://paypal.me/amirayusuf', 'the gift opens the host\'s own payment page');
   assert.equal(await sara.getAttribute('.inv-card a.inv-opt', 'target'), '_blank');
-  assert.match(await sara.textContent('.inv-card'), /paypal\.me/); assert.match(await sara.textContent('#gift-d'), /12-34-56/);
+  assert.match(await sara.textContent('.inv-card'), /paypal\.me/);
+  // The gift's card sits in the middle of the screen; the details are on its other side, with how to use them.
+  assert.ok(await sara.evaluate(() => { const c = document.querySelector('.inv-card').getBoundingClientRect(); return Math.abs((c.top + c.bottom) / 2 - innerHeight / 2) < 40; }), 'the gift card is in the middle');
+  await sara.click('.gift-turn'); await sara.waitForSelector('.gift-code'); assert.match(await sara.textContent('.gift-code'), /12-34-56/); assert.match(await sara.textContent('.gift-how'), /reference/);
+  await sara.click('#gift-front'); await sara.waitForSelector('#gift-sent');
   await sara.click('#gift-sent'); await sara.waitForFunction(() => Object.keys(localStorage).some(k => /"g":1/.test(localStorage.getItem(k))), null, { timeout: 15000 });
   await guest.click('#inv-x'); await guest.click('#inv-rsvp'); await guest.click('#rsvp-n');
   assert.match(await guest.textContent('#rsvp-note'), /add your name/);
   await guest.fill('#rsvp-name', 'Bilal'); await guest.click('#rsvp-n');
   await guest.waitForFunction(() => /You cannot come/.test(document.getElementById('inv-rsvp').textContent), null, { timeout: 15000 });
   await guest.waitForSelector('#gift-sent', { timeout: 8000 }); await guest.click('#inv-x'); // one who cannot come is offered the gift too, and may simply close it
-  await guest.click('#inv-rsvp'); assert.ok(await guest.$('#rsvp-gift'), 'the gift stays within reach from the reply'); await guest.click('#rsvp-y'); // a change of mind replaces the reply, it does not add one
+  await guest.click('#inv-rsvp'); assert.ok(await guest.$('#rsvp-gift'), 'the gift stays within reach from the reply'); await guest.click('#rsvp-y'); await guest.waitForSelector('#rsvp-qsend'); await guest.click('#rsvp-qsend'); // a change of mind replaces the reply, it does not add one
   await guest.waitForFunction(() => /You are coming/.test(document.getElementById('inv-rsvp').textContent), null, { timeout: 15000 });
   await host.fill('#gl-name', 'Aunt Sara'); await host.click('#gl-add'); await host.waitForSelector('[data-gcopy="0"]');
   await host.click('[data-gsend="0"]');
   const gs = await host.$$eval('.gl .w-send a', l => l.map(i => decodeURIComponent(i.getAttribute('href'))));
-  assert.ok(gs.length === 3 && gs.every(h => h.includes(invLink + '~g')), 'a guest\'s own link can be sent by email, text or WhatsApp');
+  assert.ok(gs.length === 3 && gs.every(h => h.includes(invShort + '~g')), 'a guest\'s own link can be sent by email, text or WhatsApp');
   await host.click('[data-gsend="0"]'); assert.equal(await host.$$eval('.gl .w-send', l => l.length), 0, 'and the choices fold away again');
   await host.fill('#gl-name', 'Uncle Omar'); await host.press('#gl-name', 'Enter'); await host.waitForSelector('[data-gcopy="1"]');
   await host.click('#gl-replies'); await host.waitForFunction(() => /2 coming/.test(document.getElementById('gl-note').textContent), null, { timeout: 15000 });
@@ -469,8 +496,22 @@ try {
   const hostView = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(hostView, 'host link');
   await hostView.goto(invLink + '~h' + sh.rk); await hostView.waitForSelector('#seal.ready', { timeout: 20000 }); await hostView.click('#seal'); await hostView.waitForTimeout(2500);
   await hostView.click('#inv-replies'); await hostView.waitForSelector('.rs-table td', { timeout: 15000 });
-  assert.deepEqual((await hostView.$$eval('.rs-table td:first-child', x => x.map(l => l.textContent))).sort(), ['Aunt Sara', 'Bilal']);
-  assert.deepEqual(await hostView.$$eval('.rs-table tr', x => x.slice(1).map(r => r.cells[0].textContent + ':' + r.cells[2].textContent).sort()), ['Aunt Sara:\u2713', 'Bilal:'], 'the table marks who says they have sent a gift');
+  assert.deepEqual((await hostView.$$eval('.rs-table td:first-child', x => x.map(l => l.firstChild.textContent))).sort(), ['Aunt Sara', 'Bilal']);
+  assert.deepEqual(await hostView.$$eval('.rs-table tr', x => x.slice(1).map(r => r.cells[0].firstChild.textContent + ':' + r.cells[2].textContent).sort()), ['Aunt Sara:\u2713', 'Bilal:'], 'the table marks who says they have sent a gift');
+  assert.deepEqual(await hostView.$$eval('.rs-q', x => x.map(l => l.textContent)), ['Vegetarian'], 'a guest\'s answer sits under their name');
+  // An update from the host: posted with the host's key, stored locked, shown to guests at the top of the invitation.
+  assert.equal((await rpost('/note', { fp: fpInv, key: 'x'.repeat(32), data: 'A'.repeat(60) })).status, 403, 'only the host can post an update');
+  assert.equal((await rpost('/note/get', { fp: fpInv, sig: 'AAAA' })).status, 403, 'an update needs the invitation\'s real signature');
+  await hostView.click('#inv-x'); await hostView.click('#inv-post'); await hostView.fill('#up-text', 'The venue has moved to the Orangery.'); await hostView.click('#up-post');
+  await hostView.waitForSelector('#up-share', { timeout: 15000 });
+  const sigInv = invLink.split('#')[1].split('.')[1];
+  const noteRow = await (await rpost('/note/get', { fp: fpInv, sig: sigInv })).json();
+  assert.ok(noteRow.data && !Buffer.from(noteRow.data, 'base64url').toString('latin1').includes('Orangery'), 'the update is stored locked');
+  const reader = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(reader, 'guest reading an update');
+  await reader.goto(invLink); await reader.waitForSelector('#seal.ready', { timeout: 20000 }); await reader.click('#seal');
+  await reader.waitForSelector('#inv-up:not([hidden])', { timeout: 20000 }); assert.match(await reader.textContent('.inv-by'), /Reply by .*May/);
+  await reader.click('#inv-up'); assert.match(await reader.textContent('.up-read'), /moved to the Orangery/); await reader.close();
+  await hostView.click('#inv-x'); await hostView.click('#inv-replies'); await hostView.waitForSelector('.rs-table td', { timeout: 15000 });
   // One table with the totals above it, and a file of the same rows to download.
   const sums = await hostView.$$eval('.rs-sum span', x => x.map(l => l.textContent)); assert.equal(sums.length >= 2 && /Coming/.test(sums[0]) && /Not coming/.test(sums[1]), true, 'totals of who is coming and who is not');
   assert.equal(parseInt(sums[0], 10) + parseInt(sums[1], 10), 2, 'the totals add up to the replies'); assert.ok(sums.some(t => /^1Gift$/.test(t)), 'and count the gifts guests say they have sent');
