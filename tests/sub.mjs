@@ -38,7 +38,7 @@ try {
   assert.equal(await maker.$$eval('[data-occ][aria-pressed="true"]', x => x.length), 0); assert.equal(await maker.$eval('#w-next', e => e.disabled), true);
   await maker.click('#w-back');
   const make = async (to, line) => {
-    await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('[data-occ="christmas"]'); await maker.click('#w-next'); await maker.fill('#w-input', to); await maker.click('#w-next');
+    await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('[data-occ="christmas"]'); await maker.click('#w-next'); await maker.click('#w-next'); await maker.fill('#w-input', to); await maker.click('#w-next');
     await maker.click('#w-next');                                     // how it opens
     await maker.waitForSelector('#c-plus'); await maker.click('#c-plus'); await maker.fill('#c-0', line); await maker.click('#w-next');
     await toDone(maker);

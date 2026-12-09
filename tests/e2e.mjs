@@ -66,7 +66,10 @@ try {
   watch(maker, 'maker');
   await maker.goto(BASE + '/');
   await maker.evaluate(() => localStorage.clear()); await maker.reload();
-  await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('[data-occ="christmas"]'); await maker.click('#w-next'); await maker.fill('#w-input', 'Zain'); await maker.click('#w-next');
+  await maker.click('[data-type="card"]'); await maker.click('#w-next'); await maker.click('[data-occ="christmas"]'); await maker.click('#w-next');
+  // The greeting has a page of its own: shown in the brand's hand, with the box beneath to change it.
+  assert.equal(await maker.textContent('#gr-show'), 'Merry Christmas'); assert.equal(await maker.inputValue('#w-greet'), 'Merry Christmas');
+  await maker.click('#w-next'); await maker.fill('#w-input', 'Zain'); await maker.click('#w-next');
   // The steps follow what the recipient will see: how it opens, the words in the stars, the music, the gift, the sign-off, the final photo.
   await maker.click('[data-op="where"]'); await maker.click('#pl-pick'); await maker.fill('#pl-paste', '51.50070, -0.12460'); await maker.waitForSelector('#pl-loc-x');
   await maker.click('[data-op="how"]'); await maker.setInputFiles('#pl-photo', FIX + 'place.jpg'); await maker.waitForSelector('.pl-thumbs img');
@@ -224,7 +227,7 @@ try {
   // 7. A card that opens at a time
   const tm = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); watch(tm, 'timed');
   await tm.goto(BASE + '/'); await tm.evaluate(() => localStorage.clear()); await tm.reload();
-  await tm.click('[data-type="card"]'); await tm.click('#w-next'); await tm.click('[data-occ="christmas"]'); await tm.click('#w-next'); await tm.fill('#w-input', 'Zain'); await tm.click('#w-next');
+  await tm.click('[data-type="card"]'); await tm.click('#w-next'); await tm.click('[data-occ="christmas"]'); await tm.click('#w-next'); await tm.click('#w-next'); await tm.fill('#w-input', 'Zain'); await tm.click('#w-next');
   await tm.click('[data-op="when"]'); await tm.click('#t-pick'); await tm.fill('#t-date', '2030-12-25'); await tm.fill('#t-time', '07:00');
   assert.match(await tm.textContent('#w-summary'), /25 December|December 25/, 'the summary says when');
   for (let k = 0; k < 4; k++) await tm.click('#w-next'); await tm.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await tm.click('#w-next'); await tm.waitForSelector('#w-linkcard', { timeout: 20000 });
@@ -269,7 +272,7 @@ try {
   const buyer = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage(); watch(buyer, 'affiliate buyer');
   await buyer.addInitScript(() => { try { localStorage.setItem('nice-list-ads-consent', 'no'); } catch (e) {} });
   await buyer.goto(BASE + '/?r=' + joined.code);
-  await buyer.click('[data-type="card"]'); await buyer.click('#w-next'); await buyer.click('[data-occ="christmas"]'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Zain');
+  await buyer.click('[data-type="card"]'); await buyer.click('#w-next'); await buyer.click('[data-occ="christmas"]'); await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Zain');
   // Seven kind words: one more than the free tier holds, so this one is paid for.
   await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.waitForSelector('#c-plus'); await buyer.click('#c-plus');
   for (let k = 0; k < 3; k++) await buyer.click('#w-next'); await buyer.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await buyer.click('#w-next');
@@ -417,7 +420,7 @@ try {
   const fctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const fr = await fctx.newPage(); watch(fr, 'free'); const sent = [];
   fr.on('request', r => { if (/\/api\/(link|checkout|file)/.test(r.url()) && r.method() !== 'GET') sent.push([r.url().split('/api/')[1].split('?')[0], r.method() === 'POST' ? r.postDataJSON() : null]); });
   await fr.goto(BASE + '/'); await fr.waitForSelector('[data-type="card"]');
-  await fr.click('[data-type="card"]'); await fr.click('#w-next'); await fr.click('[data-occ="thanks"]'); await fr.click('#w-next'); await fr.fill('#w-input', 'Noor');
+  await fr.click('[data-type="card"]'); await fr.click('#w-next'); await fr.click('[data-occ="thanks"]'); await fr.click('#w-next'); await fr.click('#w-next'); await fr.fill('#w-input', 'Noor');
   for (let k = 0; k < 9 && !(await fr.$('#w-pay-note')); k++) { await fr.click('#w-next'); await fr.waitForTimeout(150); if (/Always yours,/.test(await fr.textContent('#w-body h1'))) await fr.fill('#w-input', 'Sam'); }
   assert.equal((await fr.textContent('#w-next')).trim(), 'Get your free link'); assert.match(await fr.textContent('#w-body'), /Free\. Music, a photo, your voice and more are £4\.99 a month\./);
   await fr.click('#w-next'); await fr.waitForSelector('#w-linkcard', { timeout: 20000 });

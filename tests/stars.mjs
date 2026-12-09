@@ -16,7 +16,7 @@ try {
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); m.on('pageerror', e => problems.push('maker: ' + e.message));
   await m.goto(BASE + '/'); await m.evaluate(() => localStorage.clear()); await m.reload();
-  await m.click('[data-type="card"]'); await m.click('#w-next'); await m.click('[data-occ="birthday"]'); await m.click('#w-next');
+  await m.click('[data-type="card"]'); await m.click('#w-next'); await m.click('[data-occ="birthday"]'); await m.click('#w-next'); await m.click('#w-next');
   await m.fill('#w-input', 'Grace'); const next = new Date(Date.now() + 40 * 86400000), nd = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0') + '-' + String(next.getDate()).padStart(2, '0');
   await m.fill('#yd-in', nd); await m.fill('#yn-in', '31');
   await m.click('#w-next'); await m.click('#w-next'); await m.waitForSelector('[data-rh]');
