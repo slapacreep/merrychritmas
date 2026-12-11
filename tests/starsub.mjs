@@ -28,4 +28,9 @@ assert.equal(await stars.changed(env, 'Abcd1234', NOW, send), 1, 'when the sende
 await stars.run(env, NOW + 2 * DAY + 1, send);
 assert.ok(rows.has(key('Abcd1234', them)), 'a recipient stays on, to hear of later changes');
 assert.equal(await stars.changed(env, 'Abcd1234', NOW, async () => ({ status: 410 })), 0); assert.ok(!rows.has(key('Abcd1234', them)), 'a phone that no longer accepts them is forgotten');
+// A phone's own list of people: no keepsake behind it, only its own id, and it is done when its days are.
+await assert.rejects(stars.subscribe(env, { sid: 'Abcd1234', endpoint: them, who: 'p', times: [] }, NOW), /could not be told/, 'a list needs its own kind of id');
+await stars.subscribe(env, { sid: 'p_Abcdefg123', endpoint: them, who: 'p', times: [NOW + DAY] }, NOW);
+assert.equal(rows.get(key('p_Abcdefg123', them)).who, 'p');
+assert.deepEqual(await stars.run(env, NOW + DAY + 1, send), { sent: 1, ended: 1, failed: 0 }, 'a list with no more days is done');
 console.log('new-star notices: all checks passed');

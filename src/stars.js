@@ -5,27 +5,29 @@
 import { httpError } from './card.js';
 import { goodEndpoint, publicKey, vapidHeader } from './chase.js';
 
-const NEVER = 9e15, MAX_TIMES = 80, MAX_PER_LINK = 60, YEARS = 12 * 366 * 86400000;
+const NEVER = 9e15, MAX_TIMES = 80, MAX_PER_LINK = 60, MAX_PEOPLE_TIMES = 600, YEARS = 12 * 366 * 86400000;
 const isSid = s => typeof s === 'string' && /^[A-Za-z0-9]{8}$/.test(s);
+// A phone's own list of people has an id of its own, 'p_' and ten letters or digits, and no keepsake behind it.
+const isPid = s => typeof s === 'string' && /^p_[A-Za-z0-9]{10}$/.test(s);
 function db(env) { if (!env.DB) throw httpError(503, 'Reminders are not switched on yet.'); return env.DB; }
-const goodTimes = (list, now) => [...new Set((Array.isArray(list) ? list : []).filter(t => Number.isFinite(t) && t > now && t < now + YEARS).map(t => Math.round(t)))].sort((a, b) => a - b).slice(0, MAX_TIMES);
+const goodTimes = (list, now, max = MAX_TIMES) => [...new Set((Array.isArray(list) ? list : []).filter(t => Number.isFinite(t) && t > now && t < now + YEARS).map(t => Math.round(t)))].sort((a, b) => a - b).slice(0, max);
 
 export async function subscribe(env, body, now = Date.now()) {
   publicKey(env);
-  const endpoint = goodEndpoint(body.endpoint), who = body.who === 's' ? 's' : 'r';
-  if (!isSid(body.sid) || !endpoint) throw httpError(400, 'This phone could not be told about new stars.');
+  const endpoint = goodEndpoint(body.endpoint), who = body.who === 's' || body.who === 'p' ? body.who : 'r';
+  if (!(who === 'p' ? isPid(body.sid) : isSid(body.sid)) || !endpoint) throw httpError(400, 'This phone could not be told about new stars.');
   const d = db(env);
-  if (!await d.prepare('SELECT 1 AS x FROM shorts WHERE id = ?').bind(body.sid).first()) throw httpError(404, 'This link could not be found.');
+  if (who !== 'p' && !await d.prepare('SELECT 1 AS x FROM shorts WHERE id = ?').bind(body.sid).first()) throw httpError(404, 'This link could not be found.');
   const n = await d.prepare('SELECT COUNT(*) AS n FROM star_subs WHERE sid = ?').bind(body.sid).first();
   if (n && n.n >= MAX_PER_LINK) throw httpError(429, 'This keepsake is telling as many phones as it can.');
-  const times = goodTimes(body.times, now);
+  const times = goodTimes(body.times, now, who === 'p' ? MAX_PEOPLE_TIMES : MAX_TIMES);
   await d.prepare('INSERT INTO star_subs (sid, endpoint, who, times, next_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (sid, endpoint) DO UPDATE SET who = excluded.who, times = excluded.times, next_at = excluded.next_at')
     .bind(body.sid, endpoint, who, JSON.stringify(times), times.length ? times[0] : NEVER).run();
   return { ok: true };
 }
 export async function stop(env, body) {
   const endpoint = goodEndpoint(body.endpoint);
-  if (!isSid(body.sid) || !endpoint) throw httpError(400, 'That could not be read. Please try again.');
+  if (!(isSid(body.sid) || isPid(body.sid)) || !endpoint) throw httpError(400, 'That could not be read. Please try again.');
   await db(env).prepare('DELETE FROM star_subs WHERE sid = ? AND endpoint = ?').bind(body.sid, endpoint).run();
   return { ok: true };
 }
@@ -44,9 +46,9 @@ export async function run(env, now = Date.now(), send = fetch) {
     if (status === 404 || status === 410) { await d.prepare('DELETE FROM star_subs WHERE sid = ? AND endpoint = ?').bind(r.sid, r.endpoint).run(); out.ended++; continue; }
     if (status >= 200 && status < 300) out.sent++; else out.failed++;
     let times = []; try { times = JSON.parse(r.times); } catch { times = []; }
-    times = goodTimes(times, now);
-    // A sender with no more days to be reminded of is done; a recipient stays, to hear of changes.
-    if (!times.length && r.who === 's') { await d.prepare('DELETE FROM star_subs WHERE sid = ? AND endpoint = ?').bind(r.sid, r.endpoint).run(); out.ended++; continue; }
+    times = goodTimes(times, now, MAX_PEOPLE_TIMES);
+    // A sender or a list with no more days to be reminded of is done; a recipient stays, to hear of changes.
+    if (!times.length && r.who !== 'r') { await d.prepare('DELETE FROM star_subs WHERE sid = ? AND endpoint = ?').bind(r.sid, r.endpoint).run(); out.ended++; continue; }
     await d.prepare('UPDATE star_subs SET times = ?, next_at = ? WHERE sid = ? AND endpoint = ?').bind(JSON.stringify(times), times.length ? times[0] : NEVER, r.sid, r.endpoint).run();
   }
   return out;

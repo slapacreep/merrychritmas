@@ -25,7 +25,7 @@
 // that only the link holds, and are deleted 90 days after upload by the bucket's lifecycle rule.
 import { OCCASIONS, httpError, isOccasion, isFingerprint } from './card.js';
 import { signFingerprint, publicKeys } from './signing.js';
-import { createCheckout, paidSession, fromSession } from './payments.js';
+import { createCheckout, paidSession, fromSession, oncePence } from './payments.js';
 import * as aff from './affiliates.js';
 import * as rsvp from './rsvp.js';
 import * as note from './note.js';
@@ -134,22 +134,25 @@ async function api(env, request, url) {
   const route = url.pathname.slice(5), method = request.method;
   if (route === 'checkout' && method === 'POST') {
     const body = await readJson(request);
-    if (!isFingerprint(body.fp)) throw httpError(400, 'Your card could not be read. Please try again.');
+    const kind = body.kind === 'once' || body.kind === 'plan' ? body.kind : '';
+    if (kind === 'plan') body.fp = 'plan';
+    if (!isFingerprint(body.fp) && kind !== 'plan') throw httpError(400, 'Your card could not be read. Please try again.');
     const occ = isOccasion(body.occ) ? body.occ : 'other';
     // A sale through an affiliate's link carries their code to Stripe, with their share, so it can be counted.
     const ref = aff.validCode(body.ref) && await aff.exists(env, body.ref) ? body.ref : undefined;
-    const pence = parseInt(env.PRICE_PENCE || '499', 10);
+    const tier = plans.tierFor(env, body.tier), pence = kind === 'once' ? oncePence(env) : tier.pence;
     const commission = ref ? money(Math.round(pence * aff.share(env)), env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
     if (!validId(body.pid)) throw httpError(400, 'Your card could not be read. Please try again.');
-    return json(200, await createCheckout(env, { fingerprint: body.fp, title: OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid }));
+    return json(200, await createCheckout(env, { fingerprint: body.fp, title: kind === 'plan' ? 'Always Yours plan' : OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid, tier, kind }));
   }
+  if (route === 'plans' && method === 'GET') return json(200, { tiers: plans.tiers(env), once: { pence: oncePence(env) }, currency: (env.CURRENCY || 'gbp').toLowerCase() });
   if (route === 'free' && method === 'GET') return json(200, { on: await free.open(env) });
   if (route === 'link' && method === 'POST') {
     const body = await readJson(request);
     if (!isFingerprint(body.fp) || !validId(body.id)) throw httpError(400, 'Your card could not be read. Please try again.');
     // A free keepsake: signed as free, with no key to store files and none to collect replies.
     if (body.free === true) { await free.allow(env, request); return json(200, { sig: await free.signFree(env, body.fp), free: true }); }
-    let plan;
+    let plan, once = false;
     if (body.owner !== undefined) {
       if (!ownerMatches(env, body.owner)) throw httpError(403, 'That owner code is not right.');
     } else if (body.pkey !== undefined) {
@@ -165,12 +168,24 @@ async function api(env, request, url) {
       const code = paid.test ? body.ref : paid.affiliate;
       if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
       // The first payment opens the plan; this keepsake is its first send.
-      await plans.open(env, body.pid, paid.sub);
-      plan = await plans.use(env, body.pid, body.id);
+      // A one-off card is paid for by itself: it opens no plan and uses no send.
+      if (paid.kind === 'once' || (paid.test && body.once === true)) once = true;
+      else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap); plan = await plans.use(env, body.pid, body.id); }
     }
-    return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp), plan });
+    return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp), plan, once });
   }
   // The plan held on this phone: whether it runs, and how many sends are left this year.
+  // The plan bought on its own, with no card yet: claimed once paid, and held on this phone from then on.
+  if (route === 'plan/claim' && method === 'POST') {
+    const body = await readJson(request);
+    if (!validId(body.pid)) throw httpError(400, 'Your plan could not be read. Please try again.');
+    const paid = await paidSession(env, { sessionId: body.session_id, fingerprint: 'plan' });
+    if (!paid || (!paid.test && (paid.pid !== body.pid || paid.kind !== 'plan'))) throw httpError(402, 'We could not confirm the payment. If you were charged, reply to your receipt and we will sort it out.');
+    const code = paid.test ? body.ref : paid.affiliate;
+    if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
+    await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap);
+    return json(200, { plan: { key: await plans.planKey(env, body.pid), ...(await plans.status(env, body.pid)) } });
+  }
   if (route === 'plan' && method === 'POST') {
     const body = await readJson(request);
     if (!await plans.holds(env, body.pid, body.key)) throw httpError(403, 'This plan could not be found on this phone.');

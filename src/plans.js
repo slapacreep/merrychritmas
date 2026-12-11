@@ -7,7 +7,22 @@ import { validId } from './files.js';
 
 const LIVE = ['active', 'trialing', 'past_due'];
 const FRESH = 6 * 3600 * 1000, YEAR = 365 * 24 * 3600 * 1000;
-export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '50', 10); return n > 0 ? n : 50; };
+export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '100', 10); return n > 0 ? n : 100; };
+// What can be bought: the standard plan (SENDS_PER_YEAR sends for PRICE_PENCE a month, the least anyone pays), then bigger ones
+// from PLAN_TIERS, "sends:pence" separated by commas. A bigger plan is never cheaper per send than the standard one.
+const EXTRA = '300:999,600:1499,1000:2499';
+export function tiers(env) {
+  const base = { sends: limit(env), pence: Math.max(1, parseInt(env.PRICE_PENCE || '499', 10) || 499) }, out = [base];
+  String(env.PLAN_TIERS == null ? EXTRA : env.PLAN_TIERS).split(',').forEach(t => {
+    const m = /^\s*(\d{1,6}):(\d{1,7})\s*$/.exec(t); if (!m) return;
+    const sends = +m[1], pence = +m[2];
+    if (sends > base.sends && pence >= base.pence && !out.some(o => o.sends === sends)) out.push({ sends, pence });
+  });
+  return out.sort((a, b) => a.sends - b.sends);
+}
+// The plan asked for, or the standard one when it is not on offer.
+export const tierFor = (env, sends) => tiers(env).find(t => t.sends === +sends) || tiers(env)[0];
+const capOf = (env, row) => row && row.cap > 0 ? row.cap : limit(env);
 function db(env) {
   if (!env.DB) throw httpError(503, 'Plans are not switched on yet.');
   return env.DB;
@@ -16,10 +31,10 @@ export async function planKey(env, pid) { return (await hmac(env, 'plan:' + pid)
 export async function holds(env, pid, key) { return validId(pid) && typeof key === 'string' && sameText(key, await planKey(env, pid)); }
 
 // A plan begins when its first payment is confirmed. Asking twice changes nothing.
-export async function open(env, pid, sub, now = Date.now(), ask = null) {
+export async function open(env, pid, sub, now = Date.now(), ask = null, cap = 0) {
   const d = db(env); sub = String(sub || 'test');
-  const row = await d.prepare('SELECT sub, status, start, sends, updated FROM plans WHERE pid = ?').bind(pid).first();
-  if (!row) { await d.prepare('INSERT INTO plans (pid, sub, status, start, sends, updated) VALUES (?, ?, ?, ?, 0, ?)').bind(pid, sub, 'active', now, now).run(); return; }
+  const row = await d.prepare('SELECT sub, status, start, sends, updated, cap FROM plans WHERE pid = ?').bind(pid).first();
+  if (!row) { await d.prepare('INSERT INTO plans (pid, sub, status, start, sends, updated, cap) VALUES (?, ?, ?, ?, 0, ?, ?)').bind(pid, sub, 'active', now, now, tiers(env).some(t => t.sends === +cap) ? +cap : 0).run(); return; }
   // Subscribed again after it ended: the same plan carries on with the new subscription, once Stripe itself says
   // that subscription is running (an old payment shown again cannot bring a plan back).
   if (row.sub === sub || LIVE.includes(row.status)) return;
@@ -34,7 +49,7 @@ export async function open(env, pid, sub, now = Date.now(), ask = null) {
 // The plan as it stands now: Stripe's own word is asked when ours is more than a few hours old, and the count of
 // sends starts again each year from the day the plan began.
 async function current(env, pid, now, ask) {
-  const d = db(env); let row = await d.prepare('SELECT sub, status, start, sends, updated FROM plans WHERE pid = ?').bind(pid).first();
+  const d = db(env); let row = await d.prepare('SELECT sub, status, start, sends, updated, cap FROM plans WHERE pid = ?').bind(pid).first();
   if (!row) return null;
   if (row.sub !== 'test' && env.STRIPE_SECRET_KEY && now - row.updated >= FRESH) {
     try {
@@ -50,13 +65,13 @@ async function current(env, pid, now, ask) {
   return row;
 }
 export async function status(env, pid, now = Date.now(), ask = null) {
-  const row = await current(env, pid, now, ask), max = limit(env);
+  const row = await current(env, pid, now, ask), max = capOf(env, row);
   if (!row) return { active: false, left: 0, limit: max };
   return { active: LIVE.includes(row.status), left: Math.max(0, max - row.sends), limit: max };
 }
 // One send. The same keepsake asked for again (a lost connection, a second tap) is not counted twice.
 export async function use(env, pid, cid, now = Date.now(), ask = null) {
-  const d = db(env), row = await current(env, pid, now, ask), max = limit(env);
+  const d = db(env), row = await current(env, pid, now, ask), max = capOf(env, row);
   if (!row || !LIVE.includes(row.status)) throw httpError(402, 'Your plan has ended. What you have sent stays as it is.');
   const had = await d.prepare('SELECT pid FROM subs WHERE cid = ?').bind(cid).first();
   if (!(had && had.pid === pid)) {

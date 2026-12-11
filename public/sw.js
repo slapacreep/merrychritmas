@@ -32,7 +32,7 @@ const starDue = x => {
   const v = x.v, now = Date.now(), when = Array.isArray(v.when) ? v.when : [];
   const due = when.some(t => t <= now + SOON), left = when.filter(t => t > now + SOON);
   const keep = ver => caches.open(CHASE).then(c => c.put(x.id, new Response(JSON.stringify({ ...v, when: left, ver: ver || v.ver }), { headers: { 'Content-Type': 'application/json' } })));
-  if (due || v.who === 's' || !v.sid) return (due ? keep() : Promise.resolve()).then(() => due);
+  if (due || v.who !== 'r' || !v.sid) return (due ? keep() : Promise.resolve()).then(() => due);
   return fetch('/api/short/ver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.sid }) }).then(r => r.json())
     .then(j => (j && j.ver > (v.ver || 1) ? keep(j.ver).then(() => true) : false)).catch(() => false);
 };

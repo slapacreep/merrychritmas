@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 8796, BASE = 'http://127.0.0.1:' + PORT, DIR = '.wrangler/subtest';
 rmSync(ROOT + DIR, { recursive: true, force: true });
 const d1 = cmd => execFileSync('npx', ['wrangler', 'd1', ...cmd, '--local', '--persist-to', DIR], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });
-d1(['migrations', 'apply', 'nice-list']);
+d1(['migrations', 'apply', 'always-yours']);
 const sim = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', DIR,
   '--var', 'ALLOW_FREE:1', '--var', 'LINK_SECRET:sub-only-secret-0123456789abcdefghijklmnop', '--var', 'STRIPE_SECRET_KEY:', '--var', 'SENDS_PER_YEAR:3'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-sim.pid, 'SIGTERM'); } catch (e) {} };
@@ -45,8 +45,21 @@ try {
   };
   await make('Grace', 'The first words.');
   assert.match(await maker.textContent('#w-next'), /Subscribe/);
-  assert.match(await maker.textContent('#plan-tip'), /£4\.99 a month\. 50 sends a year, everything included\. Cancel any time\./);
+  assert.match(await maker.textContent('#plan-tip'), /£4\.99 a month\. 3 sends a year, everything included\. Cancel any time\./);
   assert.ok(await maker.$('#free-go'), 'the free one is still offered beside it');
+  // A test for the maker: a free link of its own, which touches neither the plan nor the real card.
+  await maker.evaluate(() => { window.__shared = null; navigator.share = u => { window.__shared = u; return Promise.resolve(); }; });
+  await maker.click('#test-go'); await maker.waitForFunction(() => window.__shared, null, { timeout: 15000 });
+  const tst = await maker.evaluate(() => window.__shared.url);
+  assert.match(tst, /\/k\/christmas\?t=.*#/, 'the test is a real link to open'); assert.match(await maker.textContent('#w-pay-note'), /Test sent/);
+  assert.match(await maker.textContent('#w-next'), /Subscribe/, 'still on the done step, nothing was sent');
+  // Bigger plans are on offer beside it; choosing one changes the price and the sends shown, and the least stays first.
+  assert.equal(await maker.locator('.w-pick[data-tier]').count(), 4, 'four plans to choose from');
+  await maker.click('.w-pick[data-tier="300"]');
+  assert.match(await maker.textContent('#plan-tip'), /£9\.99 a month\. 300 sends a year/);
+  assert.match(await maker.textContent('#once-go'), /Or just this one, £2\.99/, 'a single card can be bought by itself');
+  await maker.click('.w-pick[data-tier="3"]');
+  assert.match(await maker.textContent('#plan-tip'), /£4\.99 a month\. 3 sends a year/);
   await maker.click('#w-next');
   await maker.waitForSelector('#w-linkcard', { timeout: 20000 });
   const shortLink = await maker.getAttribute('#w-linkcard', 'href'), sid = shortLink.split('#')[0].split('/').pop();
@@ -103,7 +116,7 @@ try {
   assert.equal((await post('/link', { fp, id: id(1), pid: plan.id, pkey: plan.key })).status, 200, 'the same keepsake asked for twice is one send');
   const full = await post('/link', { fp, id: id(2), pid: plan.id, pkey: plan.key });
   assert.equal(full.status, 402); assert.match(full.json.error, /used all your sends/);
-  d1(['execute', 'nice-list', '--command', 'UPDATE plans SET start = start - 366 * 86400000']);
+  d1(['execute', 'always-yours', '--command', 'UPDATE plans SET start = start - 366 * 86400000']);
   assert.deepEqual((await post('/plan', { pid: plan.id, key: plan.key })).json, { active: true, left: 3, limit: 3 });
   console.log('5. Sends are counted by the year');
 
@@ -111,7 +124,7 @@ try {
   const sh = await maker.evaluate(() => JSON.parse(localStorage.getItem('nice-list-shared')));
   assert.equal((await post('/update', { id: sh.id, key: 'wrong', fp })).status, 403);
   assert.equal((await post('/update', { id: sh.id, key: sh.key, fp })).status, 200);
-  d1(['execute', 'nice-list', '--command', "UPDATE plans SET status = 'canceled'; UPDATE subs SET status = 'canceled'"]);
+  d1(['execute', 'always-yours', '--command', "UPDATE plans SET status = 'canceled'; UPDATE subs SET status = 'canceled'"]);
   assert.equal((await post('/update', { id: sh.id, key: sh.key, fp })).status, 402, 'a keepsake on an ended plan cannot be changed');
   assert.equal((await post('/link', { fp, id: id(3), pid: plan.id, pkey: plan.key })).status, 402, 'and nothing new can be sent');
   assert.equal((await post('/plan', { pid: plan.id, key: plan.key })).json.active, false);
@@ -119,6 +132,26 @@ try {
   await late.goto(shortLink); await late.waitForURL(u => u.pathname.startsWith('/k/'), { timeout: 20000 }); await late.waitForSelector('#cover');
   assert.equal((await words(late)).comps[0], 'Newer words.', 'frozen as it was, and still opens');
   console.log('6. An ended plan freezes what was sent');
+
+  // The plan on its own: bought from the pricing page before any card, then My people opens for real.
+  const tiersJson = await (await fetch(BASE + '/api/plans')).json();
+  assert.equal(tiersJson.tiers[0].pence, 499); assert.equal(tiersJson.once.pence, 299, 'a single card is £2.99');
+  const buyer = await (await browser.newContext({ viewport: { width: 390, height: 760 } })).newPage(); watch(buyer, 'buyer');
+  await buyer.goto(BASE + '/#'); await buyer.evaluate(() => localStorage.clear()); await buyer.reload();
+  await buyer.click('#w-people'); await buyer.waitForSelector('.pp-row'); assert.ok(await buyer.locator('.pl-tips', { hasText: 'This is an example' }).count(), 'an example, not a tracker');
+  await buyer.click('#w-next'); await buyer.waitForSelector('#pr-sub');
+  assert.equal(await buyer.locator('.w-pick[data-tier]').count(), 4, 'the plan sizes are on the subscription page');
+  await buyer.click('.w-pick[data-tier="300"]'); assert.match(await buyer.textContent('.pl-tips >> nth=0'), /£9\.99 a month\. 300 sends a year/);
+  await buyer.click('#pr-sub'); await buyer.waitForSelector('.pp-tabs', { timeout: 20000 });
+  const bplan = await buyer.evaluate(() => JSON.parse(localStorage.getItem('nl-plan')));
+  assert.equal((await post('/plan', { pid: bplan.id, key: bplan.key })).json.active, true, 'the plan is live with nothing sent');
+  assert.equal((await post('/plan', { pid: bplan.id, key: bplan.key })).json.left, 3, 'no send was used (test mode keeps the standard size)');
+  console.log('7. The plan alone, from the pricing page');
+
+  // One card on its own: no plan opens and no send is used.
+  const ofp = 'ab'.repeat(32), once = await post('/link', { fp: ofp, id: 'O'.repeat(22), pid: 'Q'.repeat(22), once: true });
+  assert.equal(once.status, 200); assert.equal(once.json.once, true); assert.equal(once.json.plan, undefined, 'a one-off card opens no plan');
+  console.log('8. A single card, paid by itself');
 
   assert.deepEqual(problems, []);
   await browser.close();

@@ -7,7 +7,7 @@ import { httpError, isFingerprint } from './card.js';
 import { hmac, sameText } from './token.js';
 import { verifyFingerprint } from './signing.js';
 
-const MAX_GUESTS = 1000;
+const MAX_GUESTS = 100;
 const isGid = g => typeof g === 'string' && /^[0-9a-f]{16}$/.test(g);
 const isData = d => typeof d === 'string' && d.length >= 40 && d.length <= 1600 && /^[A-Za-z0-9_-]+$/.test(d);
 

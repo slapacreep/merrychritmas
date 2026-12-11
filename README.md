@@ -90,8 +90,8 @@ You need a Cloudflare account and a Stripe account. Run these from this folder.
 1. **Sign in:** `npx wrangler login` (opens your browser once).
 2. **Create the storage bucket, and the 90-day auto-delete:**
    ```bash
-   npx wrangler r2 bucket create nice-list
-   npx wrangler r2 bucket lifecycle add nice-list delete-after-90-days files/ --expire-days 90 -y
+   npx wrangler r2 bucket create always-yours
+   npx wrangler r2 bucket lifecycle add always-yours delete-after-90-days files/ --expire-days 90 -y
    ```
 3. **Make your signing key:** `npm run keys`. It prints one line. Copy it, and keep a copy somewhere safe (a password manager). **If it is lost or changed, every link already sent stops opening.**
 4. **Set the secrets** (each asks you to paste the value; nothing is saved in the code):
@@ -104,14 +104,14 @@ You need a Cloudflare account and a Stripe account. Run these from this folder.
    ```
 5. **Create the database** (affiliates, sales, payouts and contact messages; nothing about cards):
    ```bash
-   npx wrangler d1 create nice-list
+   npx wrangler d1 create always-yours
    ```
    It prints a `database_id`. Paste it into `wrangler.toml` in place of `00000000-0000-0000-0000-000000000000`, then create the tables:
    ```bash
-   npx wrangler d1 migrations apply nice-list --remote
+   npx wrangler d1 migrations apply always-yours --remote
    ```
-6. **Deploy:** `npm run deploy`. It prints your address, like `https://nice-list.<you>.workers.dev`.
-7. **Your own domain:** in the Cloudflare dashboard, open **Workers & Pages → nice-list → Settings → Domains & Routes → Add → Custom domain**, and enter it. If the domain is on Cloudflare, that's all.
+6. **Deploy:** `npm run deploy`. It prints your address, like `https://always-yours.<you>.workers.dev`.
+7. **Your own domain:** in the Cloudflare dashboard, open **Workers & Pages → always-yours → Settings → Domains & Routes → Add → Custom domain**, and enter it. If the domain is on Cloudflare, that's all.
 8. **Stripe webhook** (so affiliate sales are always counted, even if a buyer closes the page straight after paying): in Stripe, **Developers → Webhooks → Add endpoint**, URL `https://yourdomain/api/stripe/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret (`whsec_…`) and run `npx wrangler secret put STRIPE_WEBHOOK_SECRET`. Do this again for live mode when you go live.
 9. **Test** with Stripe's test card `4242 4242 4242 4242`, on a real iPhone and Android: the link and its preview in WhatsApp, the save icon (Add to Home Screen, and Download on Android), opening it from the Home Screen in flight mode, a special place, and your own music.
 10. **Go live:** `npx wrangler secret put STRIPE_SECRET_KEY` again with your live key (`sk_live_…`), and the live webhook's `STRIPE_WEBHOOK_SECRET`. It takes effect straight away. Make one real purchase, then refund it in Stripe.
@@ -151,7 +151,7 @@ Alongside cards, the maker has **Invitation**: Birthday, Christening, Date, Dinn
 - **RSVP:** every invitation has an RSVP button. In **Guests** (on the "Ready to send" screen) the host can add each guest's name and copy a link just for them, so the reply carries that name; anyone using the shared link types their name. **See replies** shows who is coming, who is not, and who has not replied. **Copy replies link** gives the host a private link that shows the replies on any phone.
 - **RSVP privacy:** a reply is locked in the guest's browser with a key made from the invitation itself, so the database (`rsvps`) holds only locked text. Replying needs the invitation's real signature; reading the list needs the host's key.
 
-**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0004_rsvps.sql`).
+**After updating:** run `npx wrangler d1 migrations apply always-yours --remote` (adds `0004_rsvps.sql`).
 
 **Piano:** the funeral lament is played on recorded piano notes (`public/piano.js`, seven notes from the FluidR3 GM soundfont by Frank Wen, CC BY 3.0, credited in About and in `public/piano.LICENSE.txt`). The file is fetched only when that tune plays, and is packed into the kept file of any invitation that uses it.
 
@@ -175,7 +175,7 @@ As the owner, you can make cards without paying. Run `npm run keys -- --owner`, 
 - **How a sale is counted:** the code travels with the checkout in Stripe's metadata, and is recorded once per Stripe payment (by the webhook, and by the page as a backup). The amount owed is stored with each sale, so changing the share later doesn't change past sales.
 - **The referral is remembered** for that visit; with the visitor's Accept on the cookie bar, for 30 days on that device. It never goes into a card, a link or a download, so what the recipient gets is unchanged.
 - **You pay them yourself:** open `#owner`, then **About → Owner dashboard**. Each affiliate shows what they're owed. Pay them (bank transfer, PayPal), then tap **Mark paid** twice; it records the amount and date. Refunds: if you refund a sale in Stripe, subtract it from the next payout (the dashboard doesn't take it off on its own).
-- **Accounts:** affiliates log in with an email and password (8+ characters), and stay logged in on that device. In your owner dashboard each affiliate has **Open dashboard** (see it, or update their bank details for them) and **Copy log-in link** (send it if they forget their password; it logs them straight in, then they can set a new one under **Change password**). Passwords are stored as PBKDF2 hashes; five wrong tries lock the account for 15 minutes. Run `npx wrangler d1 migrations apply nice-list --remote` once after updating.
+- **Accounts:** affiliates log in with an email and password (8+ characters), and stay logged in on that device. In your owner dashboard each affiliate has **Open dashboard** (see it, or update their bank details for them) and **Copy log-in link** (send it if they forget their password; it logs them straight in, then they can set a new one under **Change password**). Passwords are stored as PBKDF2 hashes; five wrong tries lock the account for 15 minutes. Run `npx wrangler d1 migrations apply always-yours --remote` once after updating.
 - **Bank details:** each affiliate adds a UK name, sort code and account number in their dashboard. They are encrypted (AES-GCM, `BANK_KEY`) and shown back to them only in part.
 - **Payments report:** in your owner dashboard, **Download payments report** gives a CSV of everyone you owe: name, email, account name, sort code, account number, amount and a payment reference. Pay them, then press **Mark paid** on each so they drop off the next report.
 - **Good rules to publish:** no self-referrals, no paid ads on your brand name, pay out once a month above a small minimum (for example £20). For UK tax, affiliates are responsible for declaring their own income; keep the payout records.
@@ -201,7 +201,7 @@ On the last step, **Pick a time** offers Once, Daily, Weekly or Yearly, with the
 
 **Affiliate links you make:** an **Open dashboard** or **Copy log-in link** link works for 7 days. A new password signs out every other device. The owner dashboard and payments report show when each affiliate's bank details last changed; check a recent change with them before paying.
 
-**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0003_session_kinds.sql`).
+**After updating:** run `npx wrangler d1 migrations apply always-yours --remote` (adds `0003_session_kinds.sql`).
 
 What you, the site's owner, can and can't see:
 
@@ -312,7 +312,7 @@ A host chooses how often guests may be reminded to reply (daily, every 3 hours, 
 To switch it on:
 
 1. `node scripts/vapid.mjs` prints two values. Save them with `npx wrangler secret put VAPID_PUBLIC` and `npx wrangler secret put VAPID_PRIVATE`.
-2. `npx wrangler d1 migrations apply nice-list --remote` (adds the `push_subs` table, migration 0005).
+2. `npx wrangler d1 migrations apply always-yours --remote` (adds the `push_subs` table, migration 0005).
 3. Deploy. The timer in `wrangler.toml` (`[triggers]`) runs every 15 minutes.
 
 Worth knowing:
@@ -346,13 +346,13 @@ The invitation maker has a **Replies** step, all optional: a day to reply by, an
 
 From their private link the host can **Send an update** ("the venue has moved"). It is locked in the host's browser with the invitation's own key and guests see "Update from the host" at the top of the invitation when they open it. The host is offered a button to share the same words in their chat.
 
-**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0007_notes.sql`).
+**After updating:** run `npx wrangler d1 migrations apply always-yours --remote` (adds `0007_notes.sql`).
 
 ## Short links with a title
 
 Once a keepsake or invitation is made, the page asks the server for a short link such as `/merry-christmas/x7Kq2mPa#key`. The words come from the **Link title** on the last step (the occasion's greeting unless the maker writes their own), and that title is what a message preview shows. The long link's own text is stored locked with a key that lives only after the `#`, so the server cannot read the keepsake; it does see the title, the occasion and the shade. If a short link cannot be made, the long one is used as before.
 
-**After updating:** run `npx wrangler d1 migrations apply nice-list --remote` (adds `0008_shorts.sql`).
+**After updating:** run `npx wrangler d1 migrations apply always-yours --remote` (adds `0008_shorts.sql`).
 
 ## The first page, and what is being made
 
@@ -363,7 +363,11 @@ been sent (so it can be changed). The language chosen is always remembered.
 
 ## The plan
 
-One thing is sold to people: **£4.99 a month** (`PRICE_PENCE`, default 499) for **50 sends a year** (`SENDS_PER_YEAR`).
+One thing is sold to people: **£4.99 a month** (`PRICE_PENCE`, default 499) for **100 sends a year** (`SENDS_PER_YEAR`).
+
+People choose how much they use. The standard plan above is the least anyone pays; bigger ones come from `PLAN_TIERS`, written `sends:pence` and separated by commas (default `300:999,600:1499,1000:2499`; an empty value turns them off). Each must have more sends than the standard plan and cost at least as much. The plan bought is kept with its subscription, so a bigger plan's allowance is its own. This needs migration `0012_plan_cap.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying.
+
+A card sent on a plan from a person's day in **My people** is kept on that phone, so next year the same card can be updated (new words in the stars) from the same row, and the same link shows them.
 A small keepsake (six kind words, no extras) stays free. Anything more asks to subscribe.
 
 - **No accounts.** The plan is a random id made on the sender's phone; after the first payment the server hands that

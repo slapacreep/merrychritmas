@@ -35,17 +35,22 @@ async function stripe(env, method, path, body) {
 }
 
 // One thing is sold: the plan. Stripe takes the payment each month until it is cancelled.
-export async function createCheckout(env, { fingerprint, title, origin, affiliate, commission, pid }) {
+export const oncePence = env => { const n = parseInt(env.ONCE_PENCE || '299', 10); return n > 0 ? n : 299; };
+// kind: '' a card sent on a new plan, 'plan' the plan alone (no card yet), 'once' one card paid for by itself.
+export async function createCheckout(env, { fingerprint, title, origin, affiliate, commission, pid, tier, kind }) {
   if (testMode(env)) return { free: true };
   if (!env.STRIPE_SECRET_KEY) throw httpError(503, 'Payments are not switched on yet.');
-  const meta = affiliate ? { card: fingerprint, pid, affiliate, affiliate_share: commission } : { card: fingerprint, pid };
-  const item = env.STRIPE_PRICE_ID ? { price: env.STRIPE_PRICE_ID, quantity: 1 } : { quantity: 1, price_data: {
-    currency: (env.CURRENCY || 'gbp').toLowerCase(), unit_amount: parseInt(env.PRICE_PENCE || '499', 10), recurring: { interval: 'month' },
+  const once = kind === 'once', cap = once ? '' : tier && tier.sends ? String(tier.sends) : '', pence = once ? oncePence(env) : tier && tier.pence ? tier.pence : parseInt(env.PRICE_PENCE || '499', 10), standard = !tier || pence === parseInt(env.PRICE_PENCE || '499', 10);
+  const meta = { card: fingerprint, pid };
+  if (cap) meta.cap = cap; if (kind) meta.kind = kind; if (affiliate) { meta.affiliate = affiliate; meta.affiliate_share = commission; }
+  const item = once ? { quantity: 1, price_data: { currency: (env.CURRENCY || 'gbp').toLowerCase(), unit_amount: pence, product_data: { name: (env.PRODUCT_NAME || 'Always Yours keepsake') + ', one-off', description: title } } } : env.STRIPE_PRICE_ID && standard ? { price: env.STRIPE_PRICE_ID, quantity: 1 } : { quantity: 1, price_data: {
+    currency: (env.CURRENCY || 'gbp').toLowerCase(), unit_amount: pence, recurring: { interval: 'month' },
     product_data: { name: env.PRODUCT_NAME || 'Always Yours, monthly', description: title } } };
-  const session = await stripe(env, 'POST', '/checkout/sessions', { mode: 'subscription', line_items: [item],
-    success_url: origin + '/?paid={CHECKOUT_SESSION_ID}', cancel_url: origin + '/?cancelled=1',
+  const sub = cap ? { pid, cap } : { pid };
+  const session = await stripe(env, 'POST', '/checkout/sessions', { mode: once ? 'payment' : 'subscription', line_items: [item],
+    success_url: origin + (kind === 'plan' ? '/?plan=' : '/?paid=') + '{CHECKOUT_SESSION_ID}', cancel_url: origin + (kind === 'plan' ? '/#pricing' : '/?cancelled=1'),
     // An affiliate's code and their share show on the payment in Stripe too.
-    metadata: meta, subscription_data: { metadata: { pid } } });
+    metadata: meta, ...(once ? {} : { subscription_data: { metadata: sub } }) });
   return { url: session.url };
 }
 
@@ -59,6 +64,6 @@ export async function paidSession(env, { sessionId, fingerprint }) {
 export function fromSession(session) {
   const m = session.metadata || {};
   return { id: session.id, amount: session.amount_total, currency: session.currency, affiliate: m.affiliate || null,
-    sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null };
+    sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, kind: m.kind || '' };
 }
 export async function isPaid(env, args) { return !!(await paidSession(env, args)); }

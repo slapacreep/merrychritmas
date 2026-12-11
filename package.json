@@ -1,5 +1,5 @@
 {
-  "name": "the-always-yours",
+  "name": "always-yours",
   "version": "3.0.0",
   "private": true,
   "type": "module",
@@ -7,10 +7,11 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs && node tests/free.mjs && node tests/starsub.mjs",
+    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs && node tests/free.mjs && node tests/starsub.mjs && node tests/tiers.mjs",
     "keys": "node scripts/keys.mjs",
-    "test:e2e": "node tests/e2e.mjs && node tests/sub.mjs && node tests/stars.mjs",
-    "build": "node scripts/scramble.mjs"
+    "test:e2e": "node tests/e2e.mjs && node tests/sub.mjs && node tests/stars.mjs && node tests/pulse.mjs && node tests/people.mjs && node tests/invdemo.mjs",
+    "build": "node scripts/scramble.mjs",
+    "ship": "npm install && wrangler deploy"
   },
   "engines": {
     "node": ">=18"

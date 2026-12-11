@@ -98,6 +98,31 @@ There are no runtime dependencies: the Worker uses only Web Crypto and `fetch`, 
 ### 12. Honest by default
 Meta's Pixel loads only on the shop, only after the visitor taps Accept, and never on a card or in a downloaded file. Nothing about the recipient (where they are, what the camera sees, what they tap) is ever sent.
 
+## The page, and how to change it
+
+The whole front end is one self-contained page, `source/index.html`, because a keepsake must open from a single file, offline, with nothing else to fetch. `npm run build` shortens its names into `public/index.html`, the copy that is served. Never edit `public/`; edit `source/`.
+
+Inside the page, each job has one home, found by name:
+
+| Job | Where | Change it by |
+|---|---|---|
+| The maker's path | `FLOW` and `flow()`, drawn by `renderStep()` | adding a step name to `FLOW` and a branch in `renderStep()` |
+| The words and every translation | `I18N`, one generated line | adding a row to the translation table and regenerating the line (all eleven languages together) |
+| Occasions, shades, kinds | `OCC`, `THEMES`, `INV_KINDS` | editing the entry; `npm test` checks the Worker still agrees |
+| Tunes | `SONGS`, `setSong()`, `tryTune()` | adding a tune to `SONGS` |
+| The sky behind the maker | the `SKY` table, then `skyResize()`, `skyEase()`, `drawSpecks()`, `drawStars()` | changing a number in `SKY`; no other code holds one |
+| Light, drawn | `palette()`, `drawStar()`, `drawBall()`, `drawFlare()` | the sprites are built once per shade |
+| Plans, locking, links | `plan*()`, `lockBytes()`, `shareUrl()` | never put a secret or a card in a request; `tests/e2e.mjs` proves none leaves |
+
+House rules for changes:
+
+- **Numbers live in a table, not in the code.** If a value shapes how something looks or feels, it goes in a named table at the top of its section (`SKY`, `PULSE`, `GROWN`) with a comment saying what it does and in what unit.
+- **One rule, one place.** Anything the page and the Worker both need is checked by `npm test`, so the two cannot drift.
+- **Things that stop, stop together.** A state that depends on music (the stars pulsing, the little star under the tunes) reads one function, `heardPulse()`, which returns nothing the moment the sound stops. Do not keep a copy of "a tune is playing" anywhere else.
+- **Every new behaviour gets a test**, in `tests/` for what a person sees (`pulse.mjs`) or `scripts/check.mjs` for what can be checked without a browser.
+
+Shipping an update: copy the new files over the repository (never over `wrangler.toml`, which holds your own database id and domains), then `npm run ship`. If the update adds a migration, run `npx wrangler d1 migrations apply always-yours --remote` once.
+
 ## Trust boundaries and data inventory
 
 | Data | Where it exists | Who can read it |
@@ -176,6 +201,8 @@ Meta's Pixel loads only on the shop, only after the visitor taps Accept, and nev
   - proves the stored files are unreadable
   - opens it as the recipient, and offline from the Home Screen address
   - proves changed links and key-less pages are refused, and that nothing was blocked by the security rules
+  - `tests/pulse.mjs`: the stars pulse with a tune only while it is heard, and rest the moment it stops, in a keepsake and in an invitation
+  - `tests/people.mjs`: My people: add, list, keep across a reload, send by hand, the sent and received lists, remove
 
 Run both before every deploy.
 
@@ -200,3 +227,12 @@ What's left is outside any app's control:
 - Real-device checks: iPhone Home Screen behaviour (whether it keeps the `#`) and Android install, before launch.
 - Optional: a per-card "delete now" for buyers (a `DELETE` with the edit key already exists for each file; it needs a button).
 - If the page grows further, split it into modules with a single-file build (D5).
+
+## My people
+
+A list of people and their days, kept in the phone's `localStorage` only (`nl-people`; what was sent is `nl-sent`, what was received `nl-received`). Nothing of it is sent to the server.
+- The module in `source/index.html` is headed `My people`: date engine (`ppDays`, `ppBetween`, `ppNext`), storage (`ppLoad`, `ppSave`, `ppList`), views, handlers, reminders. Birthdays, anniversaries and other dates are fixed; Christmas is 25 Dec; Eid comes from the `islamic-umalqura` calendar (a day later can be chosen); Hanukkah from the `hebrew` calendar; Diwali from the `PP_DIWALI` table (extend it each decade).
+- A card sent on a plan from a person's day is kept as a copy of the keys the wizard uses (`nl-pcard-<person>.<kind>`, see `PPC_KEYS`). **Update** puts that copy back, reloads, and opens the card for changing through the usual change flow (`doUpdate`), so the short link stays the same. If the phone has no room, nothing is kept and the row says Send.
+- Plans: `src/plans.js` `tiers()` (standard plan from `SENDS_PER_YEAR`/`PRICE_PENCE`, more from `PLAN_TIERS`); the page asks `GET /api/plans`; the plan bought travels as `cap` in Stripe metadata and is stored in `plans.cap` (migration 0012).
+- Sending is by hand: `ppSendTo` opens the keepsake at its greeting for that person. `ppLogSent` runs after a link is made, `ppLogReceived` when a keepsake is opened and kept.
+- Reminders use the star machinery with `who = 'p'` and an id of `p_` plus ten characters. The server stores only that id, the push address and the moments; the words are made on the phone. Mass or automatic sending is not built, and would be Business only and labelled as automatic on the card.

@@ -28,7 +28,7 @@ const SECRETS = ['Zain', 'Sam', 'You light up', '51.50', 'Our corner'];
 import { execFileSync } from 'node:child_process';
 // A fresh test database every run, so a second run starts from the same place as the first.
 rmSync(ROOT + '.wrangler/e2e', { recursive: true, force: true });
-execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'nice-list', '--local', '--persist-to', '.wrangler/e2e'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });
+execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'always-yours', '--local', '--persist-to', '.wrangler/e2e'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });
 // A throwaway key pair for reply reminders.
 const vp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
 const VAPID = { pub: Buffer.from(await crypto.subtle.exportKey('raw', vp.publicKey)).toString('base64url'), priv: JSON.stringify(await crypto.subtle.exportKey('jwk', vp.privateKey)) };
@@ -306,7 +306,7 @@ try {
   assert.equal((await post('aff/login', { email: 'priya@example.com', password: 'new-pass-1' })).status, 200, 'a new password works');
   // A link the owner made stops working after a week (made to look old here).
   const old = await post('owner/open', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code });
-  execFileSync('npx', ['wrangler', 'd1', 'execute', 'nice-list', '--local', '--persist-to', '.wrangler/e2e', '--command', "UPDATE sessions SET created = 0 WHERE kind = 'owner'"], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'always-yours', '--local', '--persist-to', '.wrangler/e2e', '--command', "UPDATE sessions SET created = 0 WHERE kind = 'owner'"], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });
   const expired = await post('aff/me', { key: old.key });
   assert.ok(expired.status === 403 && /expired/.test(expired.error), 'an old owner-made link has expired');
   await post('aff/logout', { key: session.key });
