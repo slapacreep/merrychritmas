@@ -37,7 +37,7 @@ assert.ok(localPence(env, 'JP', 799).pence > 500 && localPence(env, 'JP', 799).p
 import { readFileSync } from 'node:fs';
 const split = l => { const o = []; let c = '', q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
 const csv = readFileSync(new URL('../stripe/stripe-prices.csv', import.meta.url), 'utf8').trim().split(/\r?\n/).slice(1).map(split);
-const ids = { people_200: 799, single_card: 299 };
+const ids = { people_240: 799, single_card: 299 };
 for (const [key, base] of Object.entries(ids)) for (const cc of Object.keys(COUNTRIES)) {
   const p = localPence(env, cc, base), row = csv.find(r => r[3].startsWith(key + '_' + p.currency + '_b') && r[7].split(' ').includes(cc));
   assert.ok(row && +row[5] === p.pence, key + ' ' + cc + ' is in the spreadsheet at what the site charges');

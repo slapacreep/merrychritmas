@@ -7,7 +7,7 @@ import { validId } from './files.js';
 
 const LIVE = ['active', 'trialing', 'past_due'];
 const FRESH = 6 * 3600 * 1000, YEAR = 365 * 24 * 3600 * 1000;
-export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '200', 10); return n > 0 ? n : 200; };
+export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '240', 10); return n > 0 ? n : 240; };
 // What can be bought: the standard plan (SENDS_PER_YEAR sends for PRICE_PENCE a month, the least anyone pays), then bigger ones
 // from PLAN_TIERS, "sends:pence" separated by commas. A bigger plan is never cheaper per send than the standard one.
 const EXTRA = '';   // one plan only; PLAN_TIERS can add bigger ones later

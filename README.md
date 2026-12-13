@@ -4,7 +4,7 @@ A Christmas, birthday, Hanukkah or any-occasion card made of drifting gold light
 
 Buyers make a card in eight short steps, pay, and get **a private link to send**. It shows up in WhatsApp, iMessage and email as "A Christmas card for you ✨" with a picture, and opens straight onto the card. The person who receives it can tap the **save icon** at the top to add it to their Home Screen (it sits there like an app) or download it as a file. Either way it then works with no internet, for ever, and the link keeps working too.
 
-**When it opens:** straight away, at a place, at a time (once, or every day, week or year, on the recipient's own clock), or a time *and* a place. The card arrives as a black card with one gold star above "For Zain". When it's time, the star sparkles, and a tap opens it.
+**When it opens:** straight away, at a place, at a time (once, or every day, week or year, on the recipient's own clock), or a time *and* a place. The card arrives as a black card with one gold star above "For Grace". When it's time, the star sparkles, and a tap opens it.
 
 **Private by design:** the card's names, words and location live inside the link, after the `#`, which browsers never send to any server. Your server only ever sees a fingerprint of the card. Photos, music and voices are locked in the buyer's browser before upload, so you can't open them, and they're deleted after 90 days. See [Privacy](#privacy), and [ARCHITECTURE.md](ARCHITECTURE.md) for the principles and decisions behind the design.
 
@@ -363,7 +363,7 @@ been sent (so it can be changed). The language chosen is always remembered.
 
 ## The plan
 
-Two things are sold to people, as two buttons on the last step: **£2.99 for one card** (`ONCE_PENCE`, default 299) or **£7.99 a month** (`PRICE_PENCE`, default 799) for **200 sends a year** (`SENDS_PER_YEAR`). There is no free option.
+Two things are sold to people, as two buttons on the last step: **£2.99 for one card** (`ONCE_PENCE`, default 299) or **£7.99 a month** (`PRICE_PENCE`, default 799) for **240 sends a year** (`SENDS_PER_YEAR`). There is no free option.
 
 Bigger plans can be added with `PLAN_TIERS`, written `sends:pence` and separated by commas (default empty, so there is one plan). Each must have more sends than the standard plan and cost at least as much. The plan bought is kept with its subscription, so a bigger plan's allowance is its own. This needs migration `0012_plan_cap.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying.
 
@@ -409,7 +409,7 @@ Set-up: run migrations `0009_subs.sql` and `0010_plans.sql`, and add `customer.s
 Set-up: run migration `0011_star_subs.sql`. Uses the same `VAPID_PUBLIC` / `VAPID_PRIVATE` and timer as reply reminders.
 Test with `node tests/stars.mjs` and `node tests/starsub.mjs`.
 
-Business prices shown on the pricing page (one Business plan at £99.99 a month for 1,500 sends a month, and Custom, by phone;
+Business prices shown on the pricing page (one Business plan at £99.99 a month for 2,000 sends a month, and Custom, by phone;
 two months free when paid yearly, Enterprise by arrangement) are quoted and agreed by message; they are not charged
 by the site.
 
@@ -445,7 +445,7 @@ Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudf
 
 `stripe/Always-Yours-Stripe-prices.xlsx` holds the plans, one row for every price to create in Stripe (see the sheet), and what each country sees. The same rows are in `stripe/stripe-prices.csv`. `npm run stripe:prices -- --dry` checks the file; with `STRIPE_SECRET_KEY` set (try `sk_test_...` first) `npm run stripe:prices` creates the products and prices, and running it again changes nothing. The site does not need them to take payments, because it sends each amount to Stripe as someone pays; they are there so Stripe's dashboard and reports match. `tests/region.mjs` checks the file holds exactly what the site charges.
 
-For business there is one plan, 1,500 sends a month for £99.99 (or £999.90 a year), and Custom, which has no price: the customer calls you. To change the business price, change `BIZ_RATES` in the page and the two business rows in the spreadsheet.
+For business there is one plan, 2,000 sends a month for £99.99 (or £999.90 a year), and Custom, which has no price: the customer calls you. To change the business price, change `BIZ_RATES` in the page and the two business rows in the spreadsheet.
 
 ## Company line
 
@@ -458,3 +458,16 @@ The company line ("Always Yours is a trading name of Amanstead Ltd, registered i
 ## Fault tests
 
 `tests/chaos.mjs` hammers the server (ten sends at once on a plan with two left, the same card five times at once, rubbish bodies on every route, oversized files). `tests/faults.mjs` breaks the phone side (storage off, no network, a double tap on pay, a paid card whose link failed, bad photo and music files, every language). Both run in `npm run test:e2e`.
+
+## Prices around the world
+
+Every price is made on the server from the visitor's country (`src/region.js`): the UK price (£2.99 a card, £7.99 a month) times an exchange rate times a band (1 = full price, 0.85, 0.65, 0.45, 0.3 for the lowest-income countries, 0.92 for the United States so the plan is $9.99), then rounded to a price that reads naturally (x.49 or x.99, never more than 7% under the exact figure). Exchange rates were refreshed on 13 Dec 2026; look at them every few months, or set `FX_JSON` in `wrangler.toml`. After any change run `npm run stripe:csv` to rebuild `stripe/stripe-prices.csv` so the spreadsheet matches what the site charges (the site charges with inline prices, so Stripe needs nothing loaded for it to work).
+
+Stripe costs used for checking margins: 1.5% + 20p (UK cards), 2.5% + 20p (EEA), 3.15% + 20p (other countries), plus 2% when the currency is converted. After those fees every price keeps at least 72% (one card) and 86% (the plan) of what the customer pays; after fees and a 50% affiliate share the weakest one card (lowest-income countries) still keeps about 19p.
+
+The server slows a flood from one address on the forms anyone can send (60 a minute) and on everything else (180 a minute). It is kept in memory only. For a second wall, add a rate-limiting rule in the Cloudflare dashboard (Security, WAF, Rate limiting rules) for `/api/*`, for example 100 requests per 10 seconds per IP.
+
+## Layout guardrails
+
+`tests/layout.mjs` (in `npm run test:e2e`) opens the first screen, the pricing, About and business pages, every step of a keepsake and every kind of invitation (as it plays) on nine screen sizes, phones both ways, a tablet and a laptop, and fails if: the page scrolls sideways; anything sticks out of the screen; any writing or button sits on another; a button cuts its writing off; or a star sits on the writing of an invitation, even when the writing grows late (a font arriving, a long name). In the page itself, `layoutInv` measures the writing as it really is and moves the stars clear (shrinking the writing a little if it must), and it does so again whenever the writing changes size, so a late font can never put a star on the words. `SIZES=390x844,360x640 node tests/layout.mjs` runs just those sizes. Fixed by it so far: the seasonal button running off the right edge at 360 and 375 pixels wide, and the brand name sitting on Back on a tablet.
+

@@ -3,14 +3,14 @@
 // UK price that people there can reasonably pay, so the keepsake costs about the same effort everywhere.
 // The base price is in British pence (PRICE_PENCE, PLAN_TIERS, ONCE_PENCE). The rates below are approximate
 // pounds-to-currency rates: look at them every few months, or set FX_JSON in wrangler.toml, e.g. {"USD":1.3,"EUR":1.17}.
-const BANDS = [1, 0.85, 0.65, 0.45, 0.3, 0.96];   // band 6: the United States, so the 7.99 pound plan is 9.99 dollars
+const BANDS = [1, 0.85, 0.65, 0.45, 0.3, 0.92];   // band 6: the United States, so the 7.99 pound plan is 9.99 dollars
 const ZERO = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
 export const FX = {
-  GBP: 1, USD: 1.3, EUR: 1.17, AUD: 2.0, CAD: 1.8, CHF: 1.05, DKK: 8.7, NOK: 13.4, SEK: 12.8, PLN: 5.0, CZK: 28.5, HUF: 460, RON: 5.9,
-  JPY: 200, KRW: 1850, SGD: 1.7, HKD: 10.1, TWD: 41, MYR: 5.6, THB: 42, IDR: 21000, PHP: 74, VND: 33500, INR: 108, PKR: 365, BDT: 158,
+  GBP: 1, USD: 1.35, EUR: 1.17, AUD: 1.91, CAD: 1.8, CHF: 1.05, DKK: 8.7, NOK: 13.4, SEK: 12.8, PLN: 5.0, CZK: 28.5, HUF: 460, RON: 5.9,
+  JPY: 200, KRW: 1850, SGD: 1.7, HKD: 10.1, TWD: 41, MYR: 5.6, THB: 44.7, IDR: 21000, PHP: 74, VND: 33500, INR: 122, PKR: 365, BDT: 158,
   LKR: 390, NPR: 173, CNY: 9.4, AED: 4.8, SAR: 4.9, QAR: 4.7, ILS: 4.3, TRY: 55, EGP: 64, MAD: 12, NGN: 2000, KES: 168, GHS: 14,
   TZS: 3400, ZAR: 23.5, BRL: 7.2, MXN: 24, ARS: 1500, CLP: 1250, COP: 5400, PEN: 4.8, UYU: 53, PYG: 10000, BOB: 9, CRC: 660, DOP: 80,
-  GTQ: 10, NZD: 2.2, UAH: 54, KZT: 670, GEL: 3.5, AMD: 500, AZN: 2.2
+  GTQ: 10, NZD: 2.2, UAH: 60, KZT: 670, GEL: 3.5, AMD: 500, AZN: 2.2
 };
 // "country:currency:band" (band 1 = the full UK price, 5 = under a third of it). Anywhere not listed pays in US dollars at band 3, and a visitor whose country is not known sees the British price.
 const T = `GB:GBP:1 IM:GBP:1 JE:GBP:1 GG:GBP:1 US:USD:6 PR:USD:2 GU:USD:2 CA:CAD:1 AU:AUD:1 NZ:NZD:1
@@ -36,10 +36,16 @@ export function countryOf(request, env) {
   const cc = String(pick || (request && request.cf && request.cf.country) || (request && request.headers && request.headers.get('cf-ipcountry')) || '').toUpperCase();
   return /^[A-Z]{2}$/.test(cc) ? cc : '';
 }
-// A price that reads naturally: 4.99 style for small amounts, 499 or 1,990 style for large ones.
+// A price that reads naturally, and stays within a few per cent of what the band intends: 1.29 style under 3, then the
+// nearest x.49 or x.99 (never more than 7% under the exact figure), and 499 or 1,990 style for large amounts.
 function nice(v, cur) {
   if (ZERO.has(cur) && v < 100) return Math.max(1, Math.round(v));
-  if (v < 100) return Math.max(0.99, Math.ceil(v) - 0.01);
+  if (v < 3) return Math.max(0.49, Math.round((Math.ceil(v * 10 - 1e-9) / 10 - 0.01) * 100) / 100);
+  if (v < 100) {
+    const lo = Math.floor(v + 1e-9), c = [lo - 0.01, lo + 0.49, lo + 0.99].filter(x => x >= v * 0.93 - 1e-9);
+    const best = c.length ? c.reduce((m, x) => (Math.abs(x - v) < Math.abs(m - v) ? x : m)) : lo + 0.99;
+    return Math.round(best * 100) / 100;
+  }
   const step = Math.pow(10, Math.floor(Math.log10(v)) - 1); let r = Math.round(v / step) * step;
   return r >= 100 ? r - 1 : r;
 }

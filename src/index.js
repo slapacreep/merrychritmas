@@ -345,9 +345,23 @@ export default {
   }
 };
 
+// A flood from one address is slowed down, for the forms anyone can send. It is kept in memory, per server, and forgotten
+// within a minute: nothing about a visitor is stored. (Cloudflare's own rate-limiting rules, in the dashboard, add a second
+// wall in front of this one; see README.)
+const HITS = new Map();
+const OPEN_FORMS = /^\/api\/(contact|aff\/join|aff\/login|owner\/open|note|stat|star\/sub|push\/sub|short|rsvp)/;
+function throttled(request, env, url) {
+  if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1') || url.pathname === '/api/stripe/webhook') return false;
+  const ip = request.headers.get('cf-connecting-ip') || 'x', open = OPEN_FORMS.test(url.pathname), now = Math.floor(Date.now() / 60000);
+  const k = ip + (open ? '|f' : '|a'); let h = HITS.get(k);
+  if (!h || h.m !== now) { if (HITS.size > 5000) HITS.clear(); h = { m: now, n: 0 }; HITS.set(k, h); }
+  return ++h.n > (open ? 60 : 180);
+}
+
 async function route(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith('/api/') && throttled(request, env, url)) return json(429, { error: 'Too many requests. Please wait a minute and try again.' });
       if (url.pathname.startsWith('/api/')) return await api(env, request, url);
       if (url.pathname === '/studio' || url.pathname === '/studio/' || url.pathname === '/studio/card.html') return studio(env, request, url);
       const fnt = url.pathname.match(/^\/font\/([a-z0-9-]{1,60})\.woff2$/);

@@ -55,7 +55,7 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## About
 
-- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, £7.99 a month for 200 sends a year and unlimited updates.
+- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, £7.99 a month for 240 sends a year and unlimited updates.
 - [FAQ](https://alwaysyours.io/faq/): privacy, apps, languages, updates and limits.
 - [Never forget a birthday](https://alwaysyours.io/never-forget-a-birthday/): reminders with a ready-made greeting.
 - [Compared with other sites](https://alwaysyours.io/compare/): Paperless Post, Evite and Partiful.

@@ -61,6 +61,35 @@ try {
     for (const l of langs) { await p.selectOption('#w-lang', l); await p.waitForTimeout(150); const w = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(w <= 2, l + ' scrolls sideways by ' + w + 'px'); }
     ok(langs.length + ' languages: no error and no sideways scroll on the first screen'); await p.context().close(); }
 
+
+  // 7. The opening: the name in its own place first, the stars, the two choices, then the first five shades one at a time
+  //    with the whole screen taking each one's colour; it ends on the chosen shade, and the space for the other shades is kept.
+  { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+    await p.goto(BASE + '/'); const t0 = Date.now(); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const y = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel);
+    await p.waitForTimeout(3300); const h1 = await y('h1'); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('[data-type="card"]')).visibility), 'hidden', 'the choices wait for the name and the stars');
+    const seen = new Set(); for (let i = 0; i < 20; i++) { await p.waitForTimeout(600); seen.add(await bg()); }
+    await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 8000 });
+    assert.ok(seen.size >= 5, 'the screen changed colour for each shade (' + seen.size + ' colours seen)');
+    assert.equal(await bg(), 'rgb(11, 11, 13)', 'it ends on the chosen shade'); assert.equal(await y('h1'), h1, 'the name never moved');
+    const arrowShut = await y('#w-shades'), rowEnd = await p.evaluate(() => { const r = document.querySelector('.w-dots').getBoundingClientRect(); return Math.round(r.bottom); });
+    assert.ok(arrowShut >= rowEnd - 2 && arrowShut <= rowEnd + 12, 'folded, the arrow sits right under the first colours (' + arrowShut + ' / ' + rowEnd + ')');
+    const before = [await y('#w-next'), await y('#w-pricing')]; await p.click('#w-shades'); await p.waitForTimeout(700);
+    const restEnd = await p.evaluate(() => Math.round(document.querySelector('.w-rest').getBoundingClientRect().bottom)), arrowOpen = await y('#w-shades');
+    assert.ok(arrowOpen >= restEnd - 2 && arrowOpen <= restEnd + 12, 'opened, the arrow moves down with the colours (' + arrowOpen + ' / ' + restEnd + ')');
+    assert.deepEqual([await y('#w-next'), await y('#w-pricing')], before, 'opening the other shades moves nothing');
+    assert.equal(await p.locator('.w-rest .w-swatch').first().isVisible(), true); await p.click('#w-shades'); await p.waitForTimeout(700); assert.equal(await y('#w-shades'), arrowShut, 'and back up when pressed again'); await p.click('#w-shades'); await p.waitForTimeout(700); await p.click('.w-rest .w-swatch'); await p.waitForTimeout(900);
+    assert.notEqual(await bg(), 'rgb(11, 11, 13)', 'a shade from the rest can be chosen');
+    ok('the opening: name in place, stars, choices, five shades one by one, nothing moves when the rest open'); await p.context().close(); }
+
+  // 8. A touch ends the opening at once, and it does not press what lies beneath.
+  { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+    await p.goto(BASE + '/'); await p.waitForTimeout(7500); await p.mouse.click(195, 300); await p.waitForTimeout(1200);
+    assert.equal(await p.evaluate(() => document.documentElement.classList.contains('intro')), false, 'the opening ended');
+    assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 11, 13)', 'back on the chosen shade');
+    assert.equal(await p.$eval('.w-rest', e => e.classList.contains('open')), false, 'the other shades stay folded');
+    ok('a touch ends the opening at once on the chosen shade'); await p.context().close(); }
+
   assert.deepEqual(errors, [], 'the page threw:\n' + errors.join('\n'));
   console.log('\nFault checks passed.');
 } finally { await browser.close(); server.close(); }

@@ -163,3 +163,13 @@ await assert.rejects(stripeEvent(whEnv, wh('t=' + nowS + ',v1=' + await signed('
 await assert.rejects(stripeEvent(whEnv, wh('t=' + (nowS - 600) + ',v1=' + await signed(whEnv.STRIPE_WEBHOOK_SECRET, nowS - 600))), 'an old message is refused');
 
 console.log('All checks passed. A card with 30 kind words makes a link of about ' + ('https://example.com/k/birthday#' + body + '.' + sig).length + ' characters.');
+
+// A flood from one address is slowed down: after a minute's worth of form posts, the next ones are refused.
+{ let refused = 0, last = 0;
+  for (let i = 0; i < 90; i++) { const rr = await worker.fetch(new Request('https://x.test/api/contact', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' }, body: '{}' }), live); if (rr.status === 429) { refused++; last = i; } }
+  assert.ok(refused >= 20 && last === 89, 'a flood of form posts is slowed down (' + refused + ' refused)');
+  const other = await worker.fetch(new Request('https://x.test/api/contact', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.8' }, body: '{}' }), live);
+  assert.notEqual(other.status, 429, 'another visitor is not slowed down');
+  const get = await worker.fetch(new Request('https://x.test/api/region', { headers: { 'cf-connecting-ip': '203.0.113.7' } }), live);
+  assert.notEqual(get.status, 429, 'reading is never slowed down');
+  console.log('Rate limit: a flood is slowed down, others are not.'); }
