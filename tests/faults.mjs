@@ -68,7 +68,19 @@ try {
     await p.goto(BASE + '/'); const t0 = Date.now(); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const y = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel);
     await p.waitForTimeout(3300); const h1 = await y('h1'); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('[data-type="card"]')).visibility), 'hidden', 'the choices wait for the name and the stars');
-    const seen = new Set(); for (let i = 0; i < 20; i++) { await p.waitForTimeout(600); seen.add(await bg()); }
+    // The name never disappears once it has arrived, the line under it comes later, and each colour is shown as chosen for 1.5 seconds.
+    assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('w-tag')).visibility), 'hidden', 'the line under the name waits too');
+    const seen = new Set(), marks = []; let lowest = 1, last = '', tagAt = 0; const t1 = Date.now();
+    while (Date.now() - t1 < 15500) {
+      const r = await p.evaluate(() => { const h = document.querySelector('h1'), pr = document.querySelector('.w-swatch[aria-pressed="true"]'), tg = document.getElementById('w-tag');
+        return { op: h ? +getComputedStyle(h).opacity : 0, vis: h ? getComputedStyle(h).visibility : '', th: pr ? pr.dataset.theme : '', bg: getComputedStyle(document.body).backgroundColor, tag: tg ? getComputedStyle(tg).visibility : '', on: document.documentElement.classList.contains('intro'), show: document.documentElement.classList.contains('i-show') }; });
+      if (!r.on) break; lowest = Math.min(lowest, r.op); assert.equal(r.vis, 'visible', 'the name is never hidden'); seen.add(r.bg);
+      if (r.tag === 'visible' && !tagAt) tagAt = Date.now() - t0; if (r.show && r.th && r.th !== last) { marks.push({ th: r.th, at: Date.now() }); last = r.th; }
+      await p.waitForTimeout(100);
+    }
+    assert.ok(lowest >= 0.95, 'the name stays in view (lowest opacity ' + lowest + ')'); assert.ok(tagAt > 4000, 'the line under the name appears later (' + tagAt + 'ms)');
+    const dotMarks = marks.slice(0, 5); assert.ok(dotMarks.length >= 5 && new Set(dotMarks.map(m => m.th)).size >= 5, 'five different colours are shown as chosen (' + dotMarks.map(m => m.th).join(',') + ')');
+    for (let i = 1; i < 5; i++) { const gap = dotMarks[i].at - dotMarks[i - 1].at; assert.ok(gap >= 1350 && gap <= 1750, 'a colour every 1.5 seconds (' + gap + 'ms)'); }
     await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 8000 });
     assert.ok(seen.size >= 5, 'the screen changed colour for each shade (' + seen.size + ' colours seen)');
     assert.equal(await bg(), 'rgb(11, 11, 13)', 'it ends on the chosen shade'); assert.equal(await y('h1'), h1, 'the name never moved');
@@ -82,6 +94,26 @@ try {
     assert.notEqual(await bg(), 'rgb(11, 11, 13)', 'a shade from the rest can be chosen');
     ok('the opening: name in place, stars, choices, five shades one by one, nothing moves when the rest open'); await p.context().close(); }
 
+  // 7b. Even with a light shade saved, the opening starts dark and the name can be read from the first moment.
+  { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); try { localStorage.setItem('nice-list-draft-7', JSON.stringify({ theme: 'white' })); } catch (e) {} });
+    await p.goto(BASE + '/'); await p.waitForTimeout(3300);
+    const c = await p.evaluate(() => ({ ink: getComputedStyle(document.querySelector('h1')).color, bg: getComputedStyle(document.body).backgroundColor }));
+    assert.equal(c.bg, 'rgb(11, 11, 13)'); assert.equal(c.ink, 'rgb(244, 236, 216)', 'the name is light on the dark opening, whatever shade is saved');
+    ok('a light saved shade: the name is readable from the start'); await p.context().close(); }
+
+  // 7c. Pricing and My people are in view on the first screen of every phone, without scrolling, and in About too.
+  for (const [w, hgt] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: hgt } }), p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
+    await p.goto(BASE + '/'); await p.waitForSelector('#w-pricing');
+    const r = await p.evaluate(() => ['w-pricing', 'w-people', 'w-next'].map(id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return { id, top: Math.round(b.top), bottom: Math.round(b.bottom), h: innerHeight }; }));
+    for (const x of r) if (x) assert.ok(x.top >= 0 && x.bottom <= x.h, w + 'x' + hgt + ': ' + x.id + ' is in view (' + x.top + '-' + x.bottom + ' of ' + x.h + ')');
+    await c.close();
+  }
+  { const p = await mk(); await p.goto(BASE + '/'); await p.evaluate(() => document.getElementById('w-about') && document.getElementById('w-about').click()); await p.waitForSelector('#ab-pricing', { timeout: 6000 });
+    await p.click('#ab-pricing'); await p.waitForFunction(() => document.querySelector('.pr'), null, { timeout: 6000 });
+    assert.equal(await p.evaluate(() => document.getElementById('about').hidden), true, 'About closes when Pricing is chosen');
+    ok('Pricing and My people are in view without scrolling, and are in About too'); await p.context().close(); }
+
   // 8. A touch ends the opening at once, and it does not press what lies beneath.
   { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
     await p.goto(BASE + '/'); await p.waitForTimeout(7500); await p.mouse.click(195, 300); await p.waitForTimeout(1200);
@@ -89,6 +121,14 @@ try {
     assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 11, 13)', 'back on the chosen shade');
     assert.equal(await p.$eval('.w-rest', e => e.classList.contains('open')), false, 'the other shades stay folded');
     ok('a touch ends the opening at once on the chosen shade'); await p.context().close(); }
+
+
+  // 9. The line under the name asks for a choice first, then describes the one chosen, and nothing moves.
+  { const p = await mk(); await p.goto(BASE + '/'); await p.waitForSelector('#w-tag'); const tag = () => p.$eval('#w-tag', e => e.textContent), top = () => p.$eval('.w-occ', e => Math.round(e.getBoundingClientRect().top));
+    const y0 = await top(); assert.equal(await tag(), 'Pick a keepsake or invitation');
+    await p.evaluate(() => document.querySelectorAll('[data-type]')[1].click()); await p.waitForTimeout(250); assert.equal(await tag(), 'An invitation they will never forget.'); assert.equal(await top(), y0);
+    await p.evaluate(() => document.querySelectorAll('[data-type]')[0].click()); await p.waitForTimeout(250); assert.equal(await tag(), 'A keepsake they can open for years.'); assert.equal(await top(), y0);
+    ok('the line under the name asks for a choice, then describes it, with nothing moving'); await p.context().close(); }
 
   assert.deepEqual(errors, [], 'the page threw:\n' + errors.join('\n'));
   console.log('\nFault checks passed.');

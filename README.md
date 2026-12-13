@@ -455,6 +455,19 @@ The company line ("Always Yours is a trading name of Amanstead Ltd, registered i
 
 `public/privacy/index.html` is the full privacy notice, with a complaints route (the UK now requires one). It is linked from About, Privacy. `public/.well-known/security.txt` gives a security contact; its `Expires` date (13 December 2027) needs renewing each year. Pastel shades draw their stars in a deeper shade of the card's own colour. Have a solicitor read the notice before relying on it.
 
+## Getting a plan back (email link)
+
+There are no accounts. A plan is found again by the **email on its Stripe payment**.
+
+- **Asking:** on the pricing page, **Restore my plan** takes the email. The reply is always the same ("if that email has a plan, a link is on its way"), so nobody can learn who has one. Three links an hour per plan; the flood limiter also covers `/api/plan/signin`.
+- **The link:** 256 random bits, stored only as a fingerprint (HMAC), good **once**, for **15 minutes**, and only in the **browser that asked** (a fingerprint of a random value kept in that browser). Opening it shows a **Continue** button, so mail apps that open links ahead of time cannot use it up. Another browser is refused without using the link up.
+- **What is kept:** a fingerprint of the email on the plan (never the address), and the link fingerprints (deleted a day after they run out). Plans bought before this are found through Stripe (customer email, then subscription) and remembered.
+- **Sending:** `src/mail.js`. With a Cloudflare Email Sending binding named `EMAIL` the Worker sends with no key; otherwise `RESEND_API_KEY`. If Cloudflare's send fails and Resend is set, Resend is used. `MAIL_FROM` is the sender (default `Always Yours <hello@alwaysyours.io>`); the sending domain needs the DNS records Cloudflare (or Resend) asks for. Cloudflare's sending needs the Workers Paid plan and was in beta when this was written.
+- **Setup:** apply migration 0014 (`npx wrangler d1 migrations apply always-yours --remote`), add the `[[send_email]]` binding (see the commented block in `wrangler.toml`), set `MAIL_FROM`, deploy.
+- **Tests:** `node --no-warnings tests/signin.mjs` (real SQLite) and `node tests/restore.mjs` (the real Worker and a browser).
+
+Keeping the phone's own copy safe: the page asks the browser to protect its storage (`navigator.storage.persist()`), and **Save a backup** on a kept keepsake downloads a file the sender keeps. That file is **not encrypted**: whoever holds it can change that keepsake.
+
 ## Fault tests
 
 `tests/chaos.mjs` hammers the server (ten sends at once on a plan with two left, the same card five times at once, rubbish bodies on every route, oversized files). `tests/faults.mjs` breaks the phone side (storage off, no network, a double tap on pay, a paid card whose link failed, bad photo and music files, every language). Both run in `npm run test:e2e`.

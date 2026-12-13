@@ -45,7 +45,13 @@ try {
   };
   await make('Grace', 'The first words.');
   assert.match(await maker.textContent('#pay-plan'), /£7\.99 per month/); assert.match(await maker.textContent('#pay-once'), /£2\.99 one-off/);
-  assert.match(await maker.textContent('#plan-tip'), /£7\.99 a month\. 3 sends a year, everything included\./);
+  assert.equal(await maker.textContent('#pay-info'), 'What you get');
+  // The two prices are stacked, the plan's line sits beside the monthly one, and Pricing from here comes back to this very step.
+  { const g = await maker.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { once: r('pay-once'), plan: r('pay-plan'), info: r('pay-info') }; });
+    assert.ok(g.plan.top >= g.once.bottom - 1, 'the one-off price is above the monthly one'); assert.ok(g.info.left >= g.plan.right - 1 && Math.abs((g.info.top + g.info.bottom) / 2 - (g.plan.top + g.plan.bottom) / 2) < 30, 'the line sits beside the monthly price'); }
+  const titleBefore = await maker.evaluate(() => document.querySelector('h1').textContent);
+  await maker.click('#pay-info'); await maker.waitForSelector('.pr'); await maker.click('#w-back'); await maker.waitForSelector('#pay-row');
+  assert.equal(await maker.evaluate(() => document.querySelector('h1').textContent), titleBefore, 'back from Pricing is the same step, nothing lost');
   assert.equal(await maker.$('#free-go'), null, 'there is no free option');
   // A test for the maker: a free link of its own, which touches neither the plan nor the real card.
   await maker.evaluate(() => { window.__shared = null; navigator.share = u => { window.__shared = u; return Promise.resolve(); }; });

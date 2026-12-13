@@ -33,6 +33,7 @@ import * as note from './note.js';
 import * as short from './short.js';
 import * as subs from './subs.js';
 import * as plans from './plans.js';
+import { sendMail, mailReady } from './mail.js';
 import * as stars from './stars.js';
 import { fontResponse } from './fonts.js';
 import * as free from './free.js';
@@ -183,7 +184,7 @@ async function api(env, request, url) {
       // A one-off card is paid for by itself: it opens no plan and uses no send.
       if (paid.test) await stats.record(env, { kind: body.once === true ? 'once' : 'card', occ: isOccasion(body.occ) ? body.occ : 'other', amount: paid.base ?? paid.amount, sid: paid.id, ...stats.geo(request) });
       if (paid.kind === 'once' || (paid.test && body.once === true)) once = true;
-      else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap); plan = await plans.use(env, body.pid, body.id); }
+      else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap, paid.email || (paid.test ? body.email : '')); plan = await plans.use(env, body.pid, body.id); }
     }
     return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp), plan, once });
   }
@@ -196,8 +197,24 @@ async function api(env, request, url) {
     if (!paid || (!paid.test && (paid.pid !== body.pid || paid.kind !== 'plan'))) throw httpError(402, 'We could not confirm the payment. If you were charged, reply to your receipt and we will sort it out.');
     const code = paid.test ? body.ref : paid.affiliate;
     if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.base ?? paid.amount, currency: paid.base == null ? paid.currency : 'gbp' }).catch(err => console.error(err));
-    await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap);
+    await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap, paid.email || (paid.test ? body.email : ''));
     return json(200, { plan: { key: await plans.planKey(env, body.pid), ...(await plans.status(env, body.pid)) } });
+  }
+  // Back on a new phone: the email paid with is sent a link, good once for fifteen minutes in the browser that asked.
+  // The reply is the same whether or not a plan was found.
+  if (route === 'plan/signin' && method === 'POST') {
+    const body = await readJson(request), test = !env.STRIPE_SECRET_KEY && env.ALLOW_FREE === '1';
+    if (!test && !mailReady(env)) throw httpError(503, 'Signing in by email is not switched on yet.');
+    const to = plans.cleanEmail(body.email);
+    const link = await plans.askSignin(env, body.email, body.bind, origin(env, url), l => test && !mailReady(env) ? null : sendMail(env, { to,
+      subject: 'Your Always Yours sign-in link',
+      text: 'Tap this link to get your plan back. It works once, for 15 minutes, in the browser you asked from:\n\n' + l + '\n\nIf you did not ask for this, you can ignore it. Nothing will change.\n\nAlways yours,',
+      html: '<p>Tap the link to get your plan back. It works once, for 15 minutes, in the browser you asked from.</p><p><a href="' + l + '">Sign in to Always Yours</a></p><p>If you did not ask for this, you can ignore it. Nothing will change.</p><p>Always yours,</p>' }));
+    return json(200, test && link ? { ok: true, dev: link } : { ok: true });
+  }
+  if (route === 'plan/signin/use' && method === 'POST') {
+    const body = await readJson(request);
+    return json(200, { plan: await plans.useSignin(env, body.token, body.bind) });
   }
   if (route === 'plan' && method === 'POST') {
     const body = await readJson(request);
@@ -349,7 +366,7 @@ export default {
 // within a minute: nothing about a visitor is stored. (Cloudflare's own rate-limiting rules, in the dashboard, add a second
 // wall in front of this one; see README.)
 const HITS = new Map();
-const OPEN_FORMS = /^\/api\/(contact|aff\/join|aff\/login|owner\/open|note|stat|star\/sub|push\/sub|short|rsvp)/;
+const OPEN_FORMS = /^\/api\/(plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|star\/sub|push\/sub|short|rsvp)/;
 function throttled(request, env, url) {
   if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1') || url.pathname === '/api/stripe/webhook') return false;
   const ip = request.headers.get('cf-connecting-ip') || 'x', open = OPEN_FORMS.test(url.pathname), now = Math.floor(Date.now() / 60000);
