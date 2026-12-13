@@ -1,4 +1,120 @@
 # Everyone is welcome to read the public pages, search engines and AI assistants alike.
+# Private keepsakes (/k/) and the API are never indexed.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: YouBot
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /api/
+Disallow: /k/
+Disallow: /studio/
+
 User-agent: *
 Allow: /
 Disallow: /api/

@@ -20,31 +20,43 @@ function form(obj, prefix, out = []) {
   return out.join('&');
 }
 
+// Stripe is asked up to three times, a moment apart, if it is slow or briefly unwell, and never waits more than nine
+// seconds for one answer: a paid customer must not be turned away by a blip.
 async function stripe(env, method, path, body) {
-  const res = await fetch(STRIPE + path, {
-    method,
-    headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body ? form(body) : undefined
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    console.error('Stripe error', res.status, json && json.error && json.error.message);
-    throw httpError(502, 'The payment page could not be reached. Please try again in a moment.');
+  let last = 0;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 400 * i));
+    try {
+      const res = await fetch(STRIPE + path, {
+        method,
+        headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body ? form(body) : undefined,
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) return json;
+      last = res.status;
+      console.error('Stripe error', res.status, json && json.error && json.error.message);
+      if (res.status < 500 && res.status !== 429) break;   // a refusal will not change by asking again
+    } catch (err) { last = 0; console.error('Stripe unreachable', err && err.message); }
   }
-  return json;
+  throw httpError(502, 'The payment page could not be reached. Please try again in a moment.');
 }
 
 // One thing is sold: the plan. Stripe takes the payment each month until it is cancelled.
+import { toBase } from './region.js';
 export const oncePence = env => { const n = parseInt(env.ONCE_PENCE || '299', 10); return n > 0 ? n : 299; };
 // kind: '' a card sent on a new plan, 'plan' the plan alone (no card yet), 'once' one card paid for by itself.
-export async function createCheckout(env, { fingerprint, title, origin, affiliate, commission, pid, tier, kind }) {
+export async function createCheckout(env, { fingerprint, title, origin, affiliate, commission, pid, tier, kind, occ, cc, rg, price }) {
   if (testMode(env)) return { free: true };
   if (!env.STRIPE_SECRET_KEY) throw httpError(503, 'Payments are not switched on yet.');
-  const once = kind === 'once', cap = once ? '' : tier && tier.sends ? String(tier.sends) : '', pence = once ? oncePence(env) : tier && tier.pence ? tier.pence : parseInt(env.PRICE_PENCE || '499', 10), standard = !tier || pence === parseInt(env.PRICE_PENCE || '499', 10);
+  let baseCur = (env.CURRENCY || 'gbp').toLowerCase(), local = !!(price && price.currency && price.currency !== baseCur), once = kind === 'once', cap = once ? '' : tier && tier.sends ? String(tier.sends) : '', pence = once ? oncePence(env) : tier && tier.pence ? tier.pence : parseInt(env.PRICE_PENCE || '799', 10), standard = !local && (!tier || pence === parseInt(env.PRICE_PENCE || '799', 10));
+  if (local) pence = price.pence;
   const meta = { card: fingerprint, pid };
+  if (occ) meta.occ = String(occ).slice(0, 24); if (cc) meta.cc = cc; if (rg) meta.rg = rg;
   if (cap) meta.cap = cap; if (kind) meta.kind = kind; if (affiliate) { meta.affiliate = affiliate; meta.affiliate_share = commission; }
-  const item = once ? { quantity: 1, price_data: { currency: (env.CURRENCY || 'gbp').toLowerCase(), unit_amount: pence, product_data: { name: (env.PRODUCT_NAME || 'Always Yours keepsake') + ', one-off', description: title } } } : env.STRIPE_PRICE_ID && standard ? { price: env.STRIPE_PRICE_ID, quantity: 1 } : { quantity: 1, price_data: {
-    currency: (env.CURRENCY || 'gbp').toLowerCase(), unit_amount: pence, recurring: { interval: 'month' },
+  const item = once ? { quantity: 1, price_data: { currency: local ? price.currency : baseCur, unit_amount: pence, product_data: { name: (env.PRODUCT_NAME || 'Always Yours keepsake') + ', one-off', description: title } } } : env.STRIPE_PRICE_ID && standard ? { price: env.STRIPE_PRICE_ID, quantity: 1 } : { quantity: 1, price_data: {
+    currency: local ? price.currency : baseCur, unit_amount: pence, recurring: { interval: 'month' },
     product_data: { name: env.PRODUCT_NAME || 'Always Yours, monthly', description: title } } };
   const sub = cap ? { pid, cap } : { pid };
   const session = await stripe(env, 'POST', '/checkout/sessions', { mode: once ? 'payment' : 'subscription', line_items: [item],
@@ -55,7 +67,7 @@ export async function createCheckout(env, { fingerprint, title, origin, affiliat
 }
 
 export async function paidSession(env, { sessionId, fingerprint }) {
-  if (testMode(env)) return { id: 'test_' + fingerprint, amount: parseInt(env.PRICE_PENCE || '499', 10), currency: env.CURRENCY || 'gbp', affiliate: null, test: true, sub: 'test', pid: null };
+  if (testMode(env)) return { id: 'test_' + fingerprint, amount: parseInt(env.PRICE_PENCE || '799', 10), currency: env.CURRENCY || 'gbp', affiliate: null, test: true, sub: 'test', pid: null };
   if (!env.STRIPE_SECRET_KEY || typeof sessionId !== 'string' || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
   const session = await stripe(env, 'GET', '/checkout/sessions/' + encodeURIComponent(sessionId));
   if (session.payment_status !== 'paid' || !session.metadata || session.metadata.card !== fingerprint) return null;
@@ -64,6 +76,6 @@ export async function paidSession(env, { sessionId, fingerprint }) {
 export function fromSession(session) {
   const m = session.metadata || {};
   return { id: session.id, amount: session.amount_total, currency: session.currency, affiliate: m.affiliate || null,
-    sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, kind: m.kind || '' };
+    base: toBase(undefined, session.amount_total, session.currency), sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, kind: m.kind || '' };
 }
 export async function isPaid(env, args) { return !!(await paidSession(env, args)); }

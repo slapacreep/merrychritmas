@@ -88,10 +88,10 @@ Open http://localhost:8787. This runs Cloudflare's own simulator, with a local R
 You need a Cloudflare account and a Stripe account. Run these from this folder.
 
 1. **Sign in:** `npx wrangler login` (opens your browser once).
-2. **Create the storage bucket, and the 90-day auto-delete:**
+2. **Create the storage bucket, and the one-year auto-delete** (a file's clock restarts each time its card is opened, so it only goes if nobody opens or changes the card for a year):
    ```bash
    npx wrangler r2 bucket create always-yours
-   npx wrangler r2 bucket lifecycle add always-yours delete-after-90-days files/ --expire-days 90 -y
+   npx wrangler r2 bucket lifecycle add always-yours delete-after-1-year files/ --expire-days 365 -y
    ```
 3. **Make your signing key:** `npm run keys`. It prints one line. Copy it, and keep a copy somewhere safe (a password manager). **If it is lost or changed, every link already sent stops opening.**
 4. **Set the secrets** (each asks you to paste the value; nothing is saved in the code):
@@ -129,12 +129,12 @@ You need a Cloudflare account and a Stripe account. Run these from this folder.
 **Change the price in two places:** in `wrangler.toml` (`PRICE_PENCE`, or set a `STRIPE_PRICE_ID` secret), and the label buyers see, in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£4.99', api: '/api', ar: '/mindar.js', pixel: '' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£7.99', api: '/api', ar: '/mindar.js', pixel: '' };</script>
 ```
 
 ## How long a card lasts
 
-About has a **How long it lasts** topic. In short: no subscription; a downloaded copy works for as long as the file is kept (it needs nothing from the site); a Home Screen copy stays until it is removed, the phone is reset or the browser data is cleared; the link opens while the site runs, and a photo or own music sent only by link is kept for 90 days. Say "theirs to keep" rather than "forever" in adverts.
+About has a **How long it lasts** topic. In short: no subscription; a downloaded copy works for as long as the file is kept (it needs nothing from the site); a Home Screen copy stays until it is removed, the phone is reset or the browser data is cleared; the link opens while the site runs, and a photo or own music sent only by link is kept for a year after the card was last opened or changed. A sender can save a backup file (on the share page) and restore it on any phone from the pricing page, so a lost phone does not lose the ability to change a card. Say "theirs to keep" rather than "forever" in adverts.
 
 **Link previews:** a card's link names its shade (`?t=wine`), so in WhatsApp, Telegram, iMessage or email it previews as that shade with one star in the middle (`public/star-<shade>.png`). Nothing else about the card is in the link's visible part.
 
@@ -165,16 +165,16 @@ Alongside cards, the maker has **Invitation**: Birthday, Christening, Date, Dinn
 
 ## Owner mode: sending cards free
 
-As the owner, you can make cards without paying. Run `npm run keys -- --owner`, set what it prints as the `OWNER_CODE` secret, then open your site with `#owner` on the end (for example `https://yoursite.com/#owner`) and enter the code. That device now shows **Get your link (owner, free)**. Open `#owner` again to turn it off. The code is checked by the server every time, so changing the secret switches owner mode off everywhere. It must be at least 24 characters, or owner mode stays off.
+As the owner, you can make cards without paying. Run `npm run keys -- --owner`, set what it prints as the `OWNER_CODE` secret, then open your site and tap the © by "Always Yours," five times quickly (there is no address that opens it) and enter the code. That device now shows **Get your link (owner, free)**. Tap the © five times again to turn it off. The code is checked by the server every time, so changing the secret switches owner mode off everywhere. It must be at least 24 characters, or owner mode stays off.
 
 ## Affiliates (50% revenue share)
 
 **About → Affiliates**, at the top: anyone can type a name and get a link like `https://yoursite.com/?r=sam-x7k2`. Their dashboard (same place, on that device; they can save its private address to open it elsewhere) shows visits, sales, what they've earned, what's been paid and what they're owed.
 
-- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. A £4.99 plan earns them £2.50, on the first payment only.
+- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. A £7.99 plan earns them £2.50, on the first payment only.
 - **How a sale is counted:** the code travels with the checkout in Stripe's metadata, and is recorded once per Stripe payment (by the webhook, and by the page as a backup). The amount owed is stored with each sale, so changing the share later doesn't change past sales.
 - **The referral is remembered** for that visit; with the visitor's Accept on the cookie bar, for 30 days on that device. It never goes into a card, a link or a download, so what the recipient gets is unchanged.
-- **You pay them yourself:** open `#owner`, then **About → Owner dashboard**. Each affiliate shows what they're owed. Pay them (bank transfer, PayPal), then tap **Mark paid** twice; it records the amount and date. Refunds: if you refund a sale in Stripe, subtract it from the next payout (the dashboard doesn't take it off on its own).
+- **You pay them yourself:** tap the © twice (owner mode on). Each affiliate shows what they're owed. Pay them (bank transfer, PayPal), then tap **Mark paid** twice; it records the amount and date. Refunds: if you refund a sale in Stripe, subtract it from the next payout (the dashboard doesn't take it off on its own).
 - **Accounts:** affiliates log in with an email and password (8+ characters), and stay logged in on that device. In your owner dashboard each affiliate has **Open dashboard** (see it, or update their bank details for them) and **Copy log-in link** (send it if they forget their password; it logs them straight in, then they can set a new one under **Change password**). Passwords are stored as PBKDF2 hashes; five wrong tries lock the account for 15 minutes. Run `npx wrangler d1 migrations apply always-yours --remote` once after updating.
 - **Bank details:** each affiliate adds a UK name, sort code and account number in their dashboard. They are encrypted (AES-GCM, `BANK_KEY`) and shown back to them only in part.
 - **Payments report:** in your owner dashboard, **Download payments report** gives a CSV of everyone you owe: name, email, account name, sort code, account number, amount and a payment reference. Pay them, then press **Mark paid** on each so they drop off the next report.
@@ -225,7 +225,7 @@ Your privacy page should say this in plain words: payments by Stripe, the locked
 Add your Pixel ID (from Meta Events Manager → Data sources → your Pixel) in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£4.99', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£7.99', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
 ```
 
 Then deploy. With no ID it stays off. What it does:
@@ -337,7 +337,7 @@ The wording lives in `seo/` (`content.py` for English, `strings.py` for the othe
 After deploying, three things only you can do:
 
 1. Add the site to Google Search Console and Bing Webmaster Tools, and submit `https://alwaysyours.io/sitemap.xml` in each. Bing also feeds ChatGPT and Copilot.
-2. If the price changes, change it in the front page's structured data too (it says £4.99).
+2. If the price changes, change it in the front page's structured data too (it says £7.99).
 3. Earn links: being mentioned by other sites is what moves a new site up, and no page can do that for itself.
 
 ## Replies: a reply-by date, questions, and updates from the host
@@ -363,12 +363,11 @@ been sent (so it can be changed). The language chosen is always remembered.
 
 ## The plan
 
-One thing is sold to people: **£4.99 a month** (`PRICE_PENCE`, default 499) for **100 sends a year** (`SENDS_PER_YEAR`).
+Two things are sold to people, as two buttons on the last step: **£2.99 for one card** (`ONCE_PENCE`, default 299) or **£7.99 a month** (`PRICE_PENCE`, default 799) for **200 sends a year** (`SENDS_PER_YEAR`). There is no free option.
 
-People choose how much they use. The standard plan above is the least anyone pays; bigger ones come from `PLAN_TIERS`, written `sends:pence` and separated by commas (default `300:999,600:1499,1000:2499`; an empty value turns them off). Each must have more sends than the standard plan and cost at least as much. The plan bought is kept with its subscription, so a bigger plan's allowance is its own. This needs migration `0012_plan_cap.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying.
+Bigger plans can be added with `PLAN_TIERS`, written `sends:pence` and separated by commas (default empty, so there is one plan). Each must have more sends than the standard plan and cost at least as much. The plan bought is kept with its subscription, so a bigger plan's allowance is its own. This needs migration `0012_plan_cap.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying.
 
 A card sent on a plan from a person's day in **My people** is kept on that phone, so next year the same card can be updated (new words in the stars) from the same row, and the same link shows them.
-A small keepsake (six kind words, no extras) stays free. Anything more asks to subscribe.
 
 - **No accounts.** The plan is a random id made on the sender's phone; after the first payment the server hands that
   phone a key. Whoever holds both may send on the plan (`plans` table: Stripe subscription, status, sends this year).
@@ -410,6 +409,52 @@ Set-up: run migrations `0009_subs.sql` and `0010_plans.sql`, and add `customer.s
 Set-up: run migration `0011_star_subs.sql`. Uses the same `VAPID_PUBLIC` / `VAPID_PRIVATE` and timer as reply reminders.
 Test with `node tests/stars.mjs` and `node tests/starsub.mjs`.
 
-Business prices shown on the pricing page (Team £49.99 a month for 500 sends a month, Business £99.99 a month for 1,500 a month,
+Business prices shown on the pricing page (one Business plan at £99.99 a month for 1,500 sends a month, and Custom, by phone;
 two months free when paid yearly, Enterprise by arrangement) are quoted and agreed by message; they are not charged
 by the site.
+
+
+**If you set the old 90-day rule already:** remove it and add the one-year rule, or photos and music on cards nobody opens for three months will go: `npx wrangler r2 bucket lifecycle remove always-yours --name delete-after-90-days` then the `lifecycle add` line in step 2.
+
+## More languages
+
+Eleven languages are built into the page. Twelve more (German, Hebrew, Italian, Japanese, Korean, Dutch, Persian, Polish, Swahili, Tamil, Thai, Vietnamese) are small files in `public/lang/` (`de.json` …), fetched only when someone chooses that language, so the page stays light. Hebrew and Persian open right to left. Polish, Turkish and Vietnamese also fetch `lang/fonts.css` and only the font pieces they need.
+
+These twelve have not yet been read by a native speaker. Have each checked before you promote it.
+
+Add a language (the `.txt` sources and checker are kept with my build tools, not in this package; ask me, or edit the `.json` directly, which is `{"r": {english: translation}, "w": [20 kind words]}`): write one `.txt` (one line per phrase, plus 20 kind words), add its code to `LAZY` and its native name to `LNAMES` in the page, run the build (it checks every phrase is present and every `{placeholder}` and tag matches), and deploy. The tests in `tests/lang.mjs` check loading, direction and the English fallback. Reports stay unified: language is only how the page looks.
+
+## Restore & resend
+
+A sent card is changed from any phone with its backup file. "Restore & resend" is under About and at the bottom of the keepsake and invitation steps; it opens a full how-it-works page with the file chooser. "Edit and resend" is a row in the plan table. The file holds the words, settings, music, voice and edit key, never leaves the phone, and the link alone cannot bring a card back. Tests: `tests/resend.mjs`.
+
+## Your year in stars
+
+A "Year" tab in My people (the sent and received lists already kept on the phone) shows cards sent, people remembered, cards received, the most sent occasion and the busiest month for the year (in January, the year just gone). "Save as picture" draws a 1080 by 1350 image in the browser, one star for each card sent, with no names, and shares or downloads it. Nothing is sent to the server. All nine new strings are in all 23 languages. Tests: `tests/year.mjs`.
+
+## Prices for every country
+
+Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudflare (nothing is asked or kept), and `src/region.js` turns the British price (`PRICE_PENCE`, `PLAN_TIERS`, `ONCE_PENCE`) into a price in that country's own currency, scaled to what people there can reasonably pay (five bands, from the full UK price down to under a third). About 180 countries are listed; any other country pays in US dollars at a middle band, and a visitor whose country is unknown sees the British price. Prices look natural (4.99, 499, ¥849), and the same amount is charged at Stripe, which supports all the listed currencies. Yen, won, dong and other whole-unit currencies are handled. Payments are turned back into pounds for the owner's totals and affiliate commissions, so those stay in one currency.
+
+- The rates are approximate pounds-to-currency rates in `src/region.js`. Look at them every few months, or set `FX_JSON` in your `wrangler.toml`, for example `FX_JSON = '{"USD":1.31,"EUR":1.18}'`.
+- To charge one price everywhere, set `REGIONAL = "0"`.
+- The static pages for search engines still show the British price.
+- Tests: `tests/region.mjs` (every country and price) and `tests/regionapi.mjs` (the price list and the pricing page in Japan, the US and India). Trying it on your own computer: send an `x-country` header (test mode only).
+
+## Prices in a spreadsheet for Stripe
+
+`stripe/Always-Yours-Stripe-prices.xlsx` holds the plans, one row for every price to create in Stripe (see the sheet), and what each country sees. The same rows are in `stripe/stripe-prices.csv`. `npm run stripe:prices -- --dry` checks the file; with `STRIPE_SECRET_KEY` set (try `sk_test_...` first) `npm run stripe:prices` creates the products and prices, and running it again changes nothing. The site does not need them to take payments, because it sends each amount to Stripe as someone pays; they are there so Stripe's dashboard and reports match. `tests/region.mjs` checks the file holds exactly what the site charges.
+
+For business there is one plan, 1,500 sends a month for £99.99 (or £999.90 a year), and Custom, which has no price: the customer calls you. To change the business price, change `BIZ_RATES` in the page and the two business rows in the spreadsheet.
+
+## Company line
+
+The company line ("Always Yours is a trading name of Amanstead Ltd, registered in England and Wales (Company No. 16952718)") sits under the Next button on the first page, as plain text, in every language.
+
+## Privacy notice, complaints and security contact
+
+`public/privacy/index.html` is the full privacy notice, with a complaints route (the UK now requires one). It is linked from About, Privacy. `public/.well-known/security.txt` gives a security contact; its `Expires` date (13 December 2027) needs renewing each year. Pastel shades draw their stars in a deeper shade of the card's own colour. Have a solicitor read the notice before relying on it.
+
+## Fault tests
+
+`tests/chaos.mjs` hammers the server (ten sends at once on a plan with two left, the same card five times at once, rubbish bodies on every route, oversized files). `tests/faults.mjs` breaks the phone side (storage off, no network, a double tap on pay, a paid card whose link failed, bad photo and music files, every language). Both run in `npm run test:e2e`.

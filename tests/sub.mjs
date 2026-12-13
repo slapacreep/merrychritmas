@@ -44,23 +44,18 @@ try {
     await toDone(maker);
   };
   await make('Grace', 'The first words.');
-  assert.match(await maker.textContent('#w-next'), /Subscribe/);
-  assert.match(await maker.textContent('#plan-tip'), /£4\.99 a month\. 3 sends a year, everything included\. Cancel any time\./);
-  assert.ok(await maker.$('#free-go'), 'the free one is still offered beside it');
+  assert.match(await maker.textContent('#pay-plan'), /£7\.99 per month/); assert.match(await maker.textContent('#pay-once'), /£2\.99 one-off/);
+  assert.match(await maker.textContent('#plan-tip'), /£7\.99 a month\. 3 sends a year, everything included\./);
+  assert.equal(await maker.$('#free-go'), null, 'there is no free option');
   // A test for the maker: a free link of its own, which touches neither the plan nor the real card.
   await maker.evaluate(() => { window.__shared = null; navigator.share = u => { window.__shared = u; return Promise.resolve(); }; });
   await maker.click('#test-go'); await maker.waitForFunction(() => window.__shared, null, { timeout: 15000 });
   const tst = await maker.evaluate(() => window.__shared.url);
   assert.match(tst, /\/k\/christmas\?t=.*#/, 'the test is a real link to open'); assert.match(await maker.textContent('#w-pay-note'), /Test sent/);
-  assert.match(await maker.textContent('#w-next'), /Subscribe/, 'still on the done step, nothing was sent');
-  // Bigger plans are on offer beside it; choosing one changes the price and the sends shown, and the least stays first.
-  assert.equal(await maker.locator('.w-pick[data-tier]').count(), 4, 'four plans to choose from');
-  await maker.click('.w-pick[data-tier="300"]');
-  assert.match(await maker.textContent('#plan-tip'), /£9\.99 a month\. 300 sends a year/);
-  assert.match(await maker.textContent('#once-go'), /Or just this one, £2\.99/, 'a single card can be bought by itself');
-  await maker.click('.w-pick[data-tier="3"]');
-  assert.match(await maker.textContent('#plan-tip'), /£4\.99 a month\. 3 sends a year/);
-  await maker.click('#w-next');
+  assert.match(await maker.textContent('#pay-plan'), /per month/, 'still on the done step, nothing was sent');
+  // One plan only: no choice of sizes.
+  assert.equal(await maker.locator('.w-pick[data-tier]').count(), 0, 'one plan, no sizes to choose from');
+  await maker.click('#pay-plan');
   await maker.waitForSelector('#w-linkcard', { timeout: 20000 });
   const shortLink = await maker.getAttribute('#w-linkcard', 'href'), sid = shortLink.split('#')[0].split('/').pop();
   assert.ok(await maker.$('#w-edit'), 'a keepsake sent on the plan can be changed');
@@ -90,7 +85,24 @@ try {
   await them.waitForFunction(() => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).u === 2; } catch (e) { return false; } }, null, { timeout: 20000 });
   await them.waitForSelector('#cover', { timeout: 20000 });
   assert.equal((await words(them)).comps[0], 'Newer words.', 'the kept copy caught up by itself');
+  assert.equal(await them.innerText('#cv-upd'), 'The sender has updated the stars.', 'told once what changed');
+  await them.goto('about:blank'); await them.goto(kept); await them.waitForSelector('#cover', { timeout: 20000 });
+  await them.click('#seal'); await them.waitForTimeout(500);
+  await them.goto('about:blank'); await them.goto(kept); await them.waitForSelector('#cover', { timeout: 20000 });
+  assert.equal(await them.innerText('#cv-upd'), '', 'never told twice');
   console.log('2. Changed after sending; the recipient\'s copy caught up');
+
+  // The maker takes it back: the same link now holds only a short note, and nothing is used.
+  await maker.click('#w-takeback'); assert.match(await maker.textContent('#w-takeback'), /Tap again/, 'taking back asks twice'); await maker.click('#w-takeback');
+  await maker.waitForFunction(() => /Taken back\. They will see/.test(document.body.innerText), null, { timeout: 20000 });
+  assert.equal((await post('/short/ver', { id: sid })).json.ver, 3);
+  assert.equal((await post('/plan', { pid: plan.id, key: plan.key })).json.left, 2, 'taking one back is not a send');
+  await them.goto('about:blank'); await them.goto(kept);
+  await them.waitForFunction(() => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).u === 3; } catch (e) { return false; } }, null, { timeout: 20000 });
+  await them.waitForSelector('#cover', { timeout: 20000 });
+  const gone = await words(them);
+  assert.equal(gone.comps[0], 'The sender has taken this card back.', 'the recipient sees only the note'); assert.ok(!JSON.stringify(gone).includes('Newer words'), 'the old words are gone');
+  console.log('2b. Taken back; the recipient sees only a note');
 
   // A second keepsake: no payment page, one more send used, and the page says how many are left.
   const calls = []; maker.on('request', r => { if (/\/api\/(checkout|link)$/.test(r.url())) calls.push(r.url().split('/api/')[1]); });
@@ -130,18 +142,18 @@ try {
   assert.equal((await post('/plan', { pid: plan.id, key: plan.key })).json.active, false);
   const late = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(late, 'late');
   await late.goto(shortLink); await late.waitForURL(u => u.pathname.startsWith('/k/'), { timeout: 20000 }); await late.waitForSelector('#cover');
-  assert.equal((await words(late)).comps[0], 'Newer words.', 'frozen as it was, and still opens');
+  assert.equal((await words(late)).comps[0], 'The sender has taken this card back.', 'frozen as it was (here, the note it was changed to), and still opens');
   console.log('6. An ended plan freezes what was sent');
 
   // The plan on its own: bought from the pricing page before any card, then My people opens for real.
   const tiersJson = await (await fetch(BASE + '/api/plans')).json();
-  assert.equal(tiersJson.tiers[0].pence, 499); assert.equal(tiersJson.once.pence, 299, 'a single card is £2.99');
+  assert.equal(tiersJson.tiers[0].pence, 799); assert.equal(tiersJson.once.pence, 299, 'a single card is £2.99');
   const buyer = await (await browser.newContext({ viewport: { width: 390, height: 760 } })).newPage(); watch(buyer, 'buyer');
   await buyer.goto(BASE + '/#'); await buyer.evaluate(() => localStorage.clear()); await buyer.reload();
   await buyer.click('#w-people'); await buyer.waitForSelector('.pp-row'); assert.ok(await buyer.locator('.pl-tips', { hasText: 'This is an example' }).count(), 'an example, not a tracker');
   await buyer.click('#w-next'); await buyer.waitForSelector('#pr-sub');
-  assert.equal(await buyer.locator('.w-pick[data-tier]').count(), 4, 'the plan sizes are on the subscription page');
-  await buyer.click('.w-pick[data-tier="300"]'); assert.match(await buyer.textContent('.pl-tips >> nth=0'), /£9\.99 a month\. 300 sends a year/);
+  assert.equal(await buyer.locator('.w-pick[data-tier]').count(), 0, 'one plan, no sizes');
+  assert.match(await buyer.textContent('.pr'), /£2\.99/, 'the one-card price is on the pricing page');
   await buyer.click('#pr-sub'); await buyer.waitForSelector('.pp-tabs', { timeout: 20000 });
   const bplan = await buyer.evaluate(() => JSON.parse(localStorage.getItem('nl-plan')));
   assert.equal((await post('/plan', { pid: bplan.id, key: bplan.key })).json.active, true, 'the plan is live with nothing sent');
@@ -152,6 +164,29 @@ try {
   const ofp = 'ab'.repeat(32), once = await post('/link', { fp: ofp, id: 'O'.repeat(22), pid: 'Q'.repeat(22), once: true });
   assert.equal(once.status, 200); assert.equal(once.json.once, true); assert.equal(once.json.plan, undefined, 'a one-off card opens no plan');
   console.log('8. A single card, paid by itself');
+
+  // An invitation on a plan can be changed too: new date, same link, and guests are asked to reply again.
+  const hp = await (await browser.newContext({ viewport: { width: 390, height: 760 } })).newPage(); watch(hp, 'host');
+  await hp.goto(BASE + '/#plan=' + bplan.id + '.' + bplan.key); await hp.waitForSelector('[data-type="card"]');
+  await hp.click('[data-type="invite"]'); await hp.click('#w-next'); await hp.click('[data-kind="wedding"]'); await hp.click('#w-next');
+  const walk = async fill => { for (let i = 0; i < 24 && !(await hp.$('#w-linkcard')); i++) {
+    const inp = await hp.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('The Khan family');
+    if (await hp.$('#iv-date')) { await hp.fill('#iv-date', fill.d); if (!(await hp.inputValue('#iv-venue'))) await hp.fill('#iv-venue', 'Kew Gardens, London'); if (!(await hp.inputValue('#iv-time'))) await hp.fill('#iv-time', '14:00'); }
+    await hp.click('#w-next'); await hp.waitForTimeout(150); } };
+  await walk({ d: '2027-06-12' });
+  await hp.waitForSelector('#w-linkcard', { timeout: 20000 });
+  const iShort = await hp.getAttribute('#w-linkcard', 'href'); assert.ok(await hp.$('#w-edit'), 'an invitation sent on the plan can be changed');
+  const gp = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(gp, 'guest');
+  await gp.goto(iShort); await gp.waitForSelector('#cover', { timeout: 20000 });
+  assert.equal(await gp.innerText('#cv-upd'), '', 'nothing to say the first time');
+  await hp.click('#w-edit'); await hp.waitForSelector('#w-next');
+  for (let i = 0; i < 12 && !(await hp.$('#iv-date')); i++) { await hp.click('#w-back'); await hp.waitForTimeout(150); }
+  await hp.fill('#iv-date', '2027-07-03');
+  for (let i = 0; i < 24 && !(await hp.$('#w-linkcard')); i++) { await hp.click('#w-next'); await hp.waitForTimeout(150); }
+  assert.equal(await hp.getAttribute('#w-linkcard', 'href'), iShort, 'the same link');
+  await gp.goto('about:blank'); await gp.goto(iShort); await gp.waitForFunction(() => /RSVP again/.test((document.getElementById('cv-upd') || {}).innerText || ''), null, { timeout: 20000 });
+  assert.match(await gp.innerText('#cv-upd'), /date has been updated\. Please RSVP again\./);
+  console.log('9. An invitation changed after sending; guests told once and asked to reply again');
 
   assert.deepEqual(problems, []);
   await browser.close();

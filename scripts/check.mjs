@@ -35,11 +35,13 @@ const planDb = { prepare(sql) { return { bind(...b) { return {
   async first() { const row = /FROM plans/.test(sql) ? planRows.get(b[0]) : /FROM subs/.test(sql) ? sentRows.get(b[0]) : null; return row ? { ...row } : null; },
   async run() {
     if (/^INSERT INTO plans/.test(sql)) { if (!planRows.has(b[0])) planRows.set(b[0], { sub: b[1], status: b[2], start: b[3], sends: 0, updated: b[4] }); }
-    else if (/SET sends = sends \+ 1/.test(sql)) planRows.get(b[0]).sends++;
+    else if (/SET sends = sends \+ 1/.test(sql)) { const pr = planRows.get(b[0]); if (pr && pr.sends < b[1]) { pr.sends++; return { meta: { changes: 1 } }; } return { meta: { changes: 0 } }; }
     else if (/SET start = /.test(sql)) Object.assign(planRows.get(b[1]), { start: b[0], sends: 0 });
     else if (/^UPDATE plans SET sub/.test(sql)) Object.assign(planRows.get(b[3]), { sub: b[0], status: b[1], updated: b[2] });
     else if (/^UPDATE subs SET sub/.test(sql)) sentRows.forEach(r => { if (r.pid === b[3]) Object.assign(r, { sub: b[0], status: b[1] }); });
-    else if (/^INSERT INTO subs/.test(sql)) sentRows.set(b[0], { sub: b[1], status: b[2], updated: b[3], pid: b[4] });
+    else if (/^INSERT INTO subs/.test(sql)) { if (sentRows.has(b[0])) return { meta: { changes: 0 } }; sentRows.set(b[0], { sub: b[1], status: b[2], updated: b[3], pid: b[4] }); return { meta: { changes: 1 } }; }
+    else if (/^DELETE FROM subs/.test(sql)) sentRows.delete(b[0]);
+    return { meta: { changes: 1 } };
   } }; } }; } };
 const pid = toB64u(crypto.getRandomValues(new Uint8Array(16))), penv = { ...env, DB: planDb, SENDS_PER_YEAR: '2' };
 const callP = (path, opts) => worker.fetch(new Request('https://x.test' + path, opts), penv);

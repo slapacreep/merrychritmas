@@ -10,7 +10,7 @@ const html = readFileSync(ROOT + 'source/index.html');
 const server = http.createServer((q, r) => { r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
-  for (const [kind, title] of [['eid', 'Eid at ours'], ['funeral', 'A farewell to Margaret Hill'], ['birthday', 'Layla'], ['wedding', 'Amira']]) {
+  for (const [kind, title] of [['eid', 'Eid'], ['funeral', 'A farewell to'], ['birthday', 'Birthday'], ['wedding', 'Wedding']]) {
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('[data-type="invite"]');
     await page.click('[data-type="invite"]'); await page.click('#w-next');

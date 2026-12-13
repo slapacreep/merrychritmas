@@ -7,12 +7,12 @@ import { validId } from './files.js';
 
 const LIVE = ['active', 'trialing', 'past_due'];
 const FRESH = 6 * 3600 * 1000, YEAR = 365 * 24 * 3600 * 1000;
-export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '100', 10); return n > 0 ? n : 100; };
+export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '200', 10); return n > 0 ? n : 200; };
 // What can be bought: the standard plan (SENDS_PER_YEAR sends for PRICE_PENCE a month, the least anyone pays), then bigger ones
 // from PLAN_TIERS, "sends:pence" separated by commas. A bigger plan is never cheaper per send than the standard one.
-const EXTRA = '300:999,600:1499,1000:2499';
+const EXTRA = '';   // one plan only; PLAN_TIERS can add bigger ones later
 export function tiers(env) {
-  const base = { sends: limit(env), pence: Math.max(1, parseInt(env.PRICE_PENCE || '499', 10) || 499) }, out = [base];
+  const base = { sends: limit(env), pence: Math.max(1, parseInt(env.PRICE_PENCE || '799', 10) || 799) }, out = [base];
   String(env.PLAN_TIERS == null ? EXTRA : env.PLAN_TIERS).split(',').forEach(t => {
     const m = /^\s*(\d{1,6}):(\d{1,7})\s*$/.exec(t); if (!m) return;
     const sends = +m[1], pence = +m[2];
@@ -69,18 +69,36 @@ export async function status(env, pid, now = Date.now(), ask = null) {
   if (!row) return { active: false, left: 0, limit: max };
   return { active: LIVE.includes(row.status), left: Math.max(0, max - row.sends), limit: max };
 }
-// One send. The same keepsake asked for again (a lost connection, a second tap) is not counted twice.
+// One send. The same keepsake asked for again (a lost connection, a second tap, two at once) is not counted twice,
+// and sends made at the same moment can never take the plan past what it holds: each step is one statement the
+// database decides on its own, so there is no gap between looking and counting for another send to slip into.
 export async function use(env, pid, cid, now = Date.now(), ask = null) {
   const d = db(env), row = await current(env, pid, now, ask), max = capOf(env, row);
   if (!row || !LIVE.includes(row.status)) throw httpError(402, 'Your plan has ended. What you have sent stays as it is.');
-  const had = await d.prepare('SELECT pid FROM subs WHERE cid = ?').bind(cid).first();
-  if (!(had && had.pid === pid)) {
-    if (row.sends >= max) throw httpError(402, 'You have used all your sends for this year.');
-    await d.prepare('UPDATE plans SET sends = sends + 1 WHERE pid = ?').bind(pid).run(); row.sends++;
-    await d.prepare('INSERT INTO subs (cid, sub, status, updated, pid) VALUES (?, ?, ?, ?, ?) ON CONFLICT (cid) DO UPDATE SET sub = excluded.sub, status = excluded.status, updated = excluded.updated, pid = excluded.pid')
-      .bind(cid, row.sub, row.status, now, pid).run();
+  // This keepsake's place on the plan: made once. If it is already there for this plan, nothing more is counted.
+  const mine = await d.prepare('INSERT INTO subs (cid, sub, status, updated, pid) VALUES (?, ?, ?, ?, ?) ON CONFLICT (cid) DO NOTHING').bind(cid, row.sub, row.status, now, pid).run();
+  const fresh = !mine.meta || mine.meta.changes > 0;
+  let sends = row.sends;
+  if (fresh) {
+    const bump = await d.prepare('UPDATE plans SET sends = sends + 1 WHERE pid = ? AND sends < ?').bind(pid, max).run();
+    if (bump.meta && bump.meta.changes === 0) {
+      await d.prepare('DELETE FROM subs WHERE cid = ? AND pid = ?').bind(cid, pid).run();
+      throw httpError(402, 'You have used all your sends for this year.');
+    }
+    const now2 = await d.prepare('SELECT sends FROM plans WHERE pid = ?').bind(pid).first(); sends = now2 ? now2.sends : sends + 1;
+  } else {
+    // Already on a plan: another plan's keepsake asked for here moves over, as before; the same plan's costs nothing.
+    const had = await d.prepare('SELECT pid FROM subs WHERE cid = ?').bind(cid).first();
+    if (had && had.pid !== pid) {
+      const bump = await d.prepare('UPDATE plans SET sends = sends + 1 WHERE pid = ? AND sends < ?').bind(pid, max).run();
+      if (bump.meta && bump.meta.changes === 0) throw httpError(402, 'You have used all your sends for this year.');
+      await d.prepare('UPDATE subs SET sub = ?, status = ?, updated = ?, pid = ? WHERE cid = ?').bind(row.sub, row.status, now, pid, cid).run();
+      sends = row.sends + 1;
+    } else {
+      const cur = await d.prepare('SELECT sends FROM plans WHERE pid = ?').bind(pid).first(); sends = cur ? cur.sends : sends;
+    }
   }
-  return { key: await planKey(env, pid), left: Math.max(0, max - row.sends), limit: max };
+  return { key: await planKey(env, pid), left: Math.max(0, max - sends), limit: max };
 }
 // Told by Stripe when the subscription changes or ends: the plan, and every keepsake sent on it.
 export async function fromStripe(env, s, now = Date.now()) {

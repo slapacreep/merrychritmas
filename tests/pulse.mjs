@@ -17,6 +17,8 @@ const rests = async (label) => { await page.waitForTimeout(300); assert.equal(aw
 const next = async () => { await page.click('#w-next'); const inp = await page.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('Sam'); await page.waitForTimeout(250); };
 const toMusic = async () => { for (let i = 0; i < 14 && !(await page.$('.mu-tune')); i++) await next(); assert.ok(await page.$('.mu-tune'), 'reached the music step'); };
 
+// The seasonal tune (when a celebration is near) is switched off here so only the maker's own tunes are heard.
+await page.addInitScript(() => { try { localStorage.setItem('nl-fest-mute', '1'); } catch (e) {} });
 await page.goto('file:///tmp/pulse-page.html'); await page.waitForTimeout(1000);
 await page.click('[data-type="card"]'); await page.click('#w-next'); await page.waitForTimeout(200);
 await page.click('[data-occ="christmas"]'); await page.click('#w-next'); await page.waitForTimeout(200);
@@ -35,6 +37,8 @@ await tune(0).click(); await heard('a tune picked before Back');
 await page.click('#w-back'); await rests('after Back');
 
 // An invitation behaves the same.
+// The seasonal tune (when a celebration is near) is switched off here so only the maker's own tunes are heard.
+await page.addInitScript(() => { try { localStorage.setItem('nl-fest-mute', '1'); } catch (e) {} });
 await page.goto('file:///tmp/pulse-page.html'); await page.waitForTimeout(1000);
 await page.click('[data-type="invite"]'); await page.click('#w-next'); await page.waitForTimeout(200);
 await page.click('.w-occ-btn'); await page.click('#w-next'); await page.waitForTimeout(200);

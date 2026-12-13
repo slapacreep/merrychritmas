@@ -88,7 +88,7 @@ try {
   assert.match(await maker.textContent('#w-body h1'), /Always yours,/); await maker.fill('#w-input', 'Sam'); await maker.click('#w-next');
   // The final photo, seen after the final words fade, is asked for last.
   await maker.setInputFiles('#ep-file', FIX + 'place.jpg'); await maker.waitForSelector('#ep-img');
-  await maker.click('#w-next'); await maker.click('#w-next');
+  await maker.click('#w-next'); await maker.click('#pay-plan');
   await maker.waitForSelector('#w-linkcard', { timeout: 20000 });
   const link = await maker.getAttribute('#w-linkcard', 'data-long');
   // What is shown and sent is a short link, named after the title; it opens the same keepsake.
@@ -113,7 +113,7 @@ try {
   const leaks = seen.filter(s => SECRETS.some(x => (decodeURIComponent(s.url) + s.body).includes(x)));
   assert.deepEqual(leaks, [], 'no request may carry a name, kind word, clue or location');
   const checkout = JSON.parse(seen.find(s => s.url.endsWith('/api/checkout')).body);
-  assert.deepEqual(Object.keys(checkout).sort(), ['fp', 'occ', 'pid'], 'checkout gets only a fingerprint, the occasion and a random id for the plan');
+  assert.deepEqual(Object.keys(checkout).sort(), ['fp', 'occ', 'pid', 'tier'], 'checkout gets only a fingerprint, the occasion, the plan size and a random id for the plan');
   step(2, seen.length + ' requests to the site, none carrying the card');
 
   // 3. The stored files are locked
@@ -230,7 +230,7 @@ try {
   await tm.click('[data-type="card"]'); await tm.click('#w-next'); await tm.click('[data-occ="christmas"]'); await tm.click('#w-next'); await tm.click('#w-next'); await tm.fill('#w-input', 'Zain'); await tm.click('#w-next');
   await tm.click('[data-op="when"]'); await tm.click('#t-pick'); await tm.fill('#t-date', '2030-12-25'); await tm.fill('#t-time', '07:00');
   assert.match(await tm.textContent('#w-summary'), /25 December|December 25/, 'the summary says when');
-  for (let k = 0; k < 4; k++) await tm.click('#w-next'); await tm.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await tm.click('#w-next'); await tm.waitForSelector('#w-linkcard', { timeout: 20000 });
+  for (let k = 0; k < 4; k++) await tm.click('#w-next'); await tm.fill('#w-input', 'Sam'); for (let k = 0; k < 2; k++) await tm.click('#w-next'); await tm.click('#pay-plan'); await tm.waitForSelector('#w-linkcard', { timeout: 20000 });
   const timed = await tm.getAttribute('#w-linkcard', 'data-long');
   const seal = p => p.evaluate(() => ({ ready: document.getElementById('seal').classList.contains('ready'), gone: document.getElementById('cover').classList.contains('gone') }));
   const at = async (tz, iso) => {
@@ -273,26 +273,33 @@ try {
   await buyer.addInitScript(() => { try { localStorage.setItem('nice-list-ads-consent', 'no'); } catch (e) {} });
   await buyer.goto(BASE + '/?r=' + joined.code);
   await buyer.click('[data-type="card"]'); await buyer.click('#w-next'); await buyer.click('[data-occ="christmas"]'); await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.fill('#w-input', 'Zain');
-  // Seven kind words: one more than the free tier holds, so this one is paid for.
+  // Seven kind words, paid for.
   await buyer.click('#w-next'); await buyer.click('#w-next'); await buyer.waitForSelector('#c-plus'); await buyer.click('#c-plus');
-  for (let k = 0; k < 3; k++) await buyer.click('#w-next'); await buyer.fill('#w-input', 'Sam'); for (let k = 0; k < 3; k++) await buyer.click('#w-next');
+  for (let k = 0; k < 3; k++) await buyer.click('#w-next'); await buyer.fill('#w-input', 'Sam'); for (let k = 0; k < 2; k++) await buyer.click('#w-next'); await buyer.click('#pay-plan');
   await buyer.waitForSelector('#w-linkcard', { timeout: 20000 });
   const boughtLink = await buyer.getAttribute('#w-linkcard', 'data-long');
   assert.ok(!boughtLink.includes(joined.code) && !Buffer.from(boughtLink.split('#')[1].split('.')[0], 'base64url').toString().includes(joined.code), 'the card knows nothing of the affiliate');
   const me = await post('aff/me', { key: joined.key });
-  assert.equal(me.sales, 1); assert.equal(me.earned, 250); assert.equal(me.owed, 250); assert.equal(me.visits30, 1);
+  assert.equal(me.sales, 1); assert.equal(me.earned, 400); assert.equal(me.owed, 400); assert.equal(me.visits30, 1);
   assert.ok(me.bankReady && me.bank.account.endsWith('5678') && !JSON.stringify(me).includes('12345678'), 'bank details shown only in part');
-  assert.equal((await post('aff/me', { key: session.key })).owed, 250, 'a log-in sees the same live dashboard');
+  assert.equal((await post('aff/me', { key: session.key })).owed, 400, 'a log-in sees the same live dashboard');
   const ov = await post('owner/overview', { code: 'e2e-owner-code-0123456789abcdefghij' });
-  assert.equal(ov.affiliates.find(x => x.code === joined.code).owed, 250);
+  assert.equal(ov.affiliates.find(x => x.code === joined.code).owed, 400);
   assert.equal(ov.affiliates.find(x => x.code === joined.code).hasBank, true);
   const rep = await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'e2e-owner-code-0123456789abcdefghij' }) });
   const csv = await rep.text();
   assert.ok(rep.status === 200 && /attachment/.test(rep.headers.get('content-disposition')), 'the report downloads');
-  assert.ok(csv.includes('Priya Shah') && csv.includes('12-34-56') && csv.includes('12345678') && csv.includes('2.50'), 'the report has who to pay, where and how much');
+  assert.ok(csv.includes('Priya Shah') && csv.includes('12-34-56') && csv.includes('12345678') && csv.includes('4.00'), 'the report has who to pay, where and how much');
   assert.equal((await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'nope' }) })).status, 403);
   assert.equal((await post('owner/overview', { code: 'nope' })).status, 403);
-  await post('owner/paid', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code, amount: 250 });
+  // What people buy: counts only, refused without the code, and nothing in it that could name anyone.
+  const sales = await post('owner/stats', { code: 'e2e-owner-code-0123456789abcdefghij', period: 'all' });
+  assert.ok(sales.total.n >= 1 && sales.occasions.length >= 1 && sales.kinds.length >= 1, 'the card bought earlier is counted');
+  assert.ok(!/Zain|fingerprint|@/.test(JSON.stringify(sales)), 'the sales report holds no personal detail');
+  assert.equal((await post('owner/stats', { code: 'nope' })).status, 403);
+  const stDay = await post('owner/stats', { code: 'e2e-owner-code-0123456789abcdefghij', period: 'day', seg: 'b' });
+  assert.equal(stDay.total.n, 0, 'a filter that matches nothing counts nothing');
+  await post('owner/paid', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code, amount: 400 });
   assert.equal((await post('aff/me', { key: joined.key })).owed, 0);
   assert.ok(!(await (await fetch(BASE + '/api/owner/report', { method: 'POST', body: JSON.stringify({ code: 'e2e-owner-code-0123456789abcdefghij' }) })).text()).includes('Priya'), 'once paid, off the report');
   const opened = await post('owner/open', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code });
@@ -312,7 +319,7 @@ try {
   await post('aff/logout', { key: session.key });
   assert.equal((await post('aff/me', { key: session.key })).status, 403);
   assert.equal((await post('aff/me', { key: 'x'.repeat(32) })).status, 403);
-  step(9, 'affiliates: log in, add bank details, owner opens their dashboard, new password signs other devices out, old links expire; a £4.99 plan shows £2.50 owed live and on the payments report, is paid off, and never reaches the card');
+  step(9, 'affiliates: log in, add bank details, owner opens their dashboard, new password signs other devices out, old links expire; a £7.99 plan shows £4.00 owed live and on the payments report, is paid off, and never reaches the card');
 
   // 10. The trailer studio: owner only, and it plays a full take.
   assert.equal((await fetch(BASE + '/studio/', { redirect: 'manual' })).status, 401);
@@ -358,7 +365,7 @@ try {
   // Who is inviting, and the sign-off, come at the end, just before the photo.
   await host.fill('#w-input', 'The Khan family'); await host.click('#w-next');
   // An invitation can carry a small photo under the name; it is asked for last.
-  await host.setInputFiles('#ep-file', FIX + 'place.jpg'); await host.waitForSelector('#ep-img'); await host.click('#w-next'); await host.click('#w-next');
+  await host.setInputFiles('#ep-file', FIX + 'place.jpg'); await host.waitForSelector('#ep-img'); await host.click('#w-next'); await host.click('#pay-plan');
   await host.waitForSelector('#w-linkcard', { timeout: 20000 });
   const invLink = await host.getAttribute('#w-linkcard', 'data-long');
   const invShort = await host.getAttribute('#w-linkcard', 'href'); assert.match(invShort, /\/you-are-invited\/[A-Za-z0-9]{8}#/, 'an invitation\'s short link is named for what it is');
@@ -422,11 +429,11 @@ try {
   await fr.goto(BASE + '/'); await fr.waitForSelector('[data-type="card"]');
   await fr.click('[data-type="card"]'); await fr.click('#w-next'); await fr.click('[data-occ="thanks"]'); await fr.click('#w-next'); await fr.click('#w-next'); await fr.fill('#w-input', 'Noor');
   for (let k = 0; k < 9 && !(await fr.$('#w-pay-note')); k++) { await fr.click('#w-next'); await fr.waitForTimeout(150); if (/Always yours,/.test(await fr.textContent('#w-body h1'))) await fr.fill('#w-input', 'Sam'); }
-  assert.equal((await fr.textContent('#w-next')).trim(), 'Get your free link'); assert.match(await fr.textContent('#w-body'), /Free\. Music, a photo, your voice and more are £4\.99 a month\./);
-  await fr.click('#w-next'); await fr.waitForSelector('#w-linkcard', { timeout: 20000 });
-  const freeLink = await fr.getAttribute('#w-linkcard', 'data-long');
-  assert.deepEqual(sent.map(s => s[0]), ['link'], 'no checkout and no uploads for a free keepsake'); assert.equal(sent[0][1].free, true); assert.deepEqual(Object.keys(sent[0][1]).filter(k => sent[0][1][k] !== undefined && sent[0][1][k] !== null).sort(), ['fp', 'free', 'id'], 'only a fingerprint is sent');
-  assert.equal(await fr.$('#w-dl2'), null); assert.equal(await fr.$('#mu-redo'), null);
+  assert.equal(await fr.$('#free-go'), null, 'there is no free option'); assert.match(await fr.textContent('#pay-once'), /£2\.99 one-off/); assert.match(await fr.textContent('#pay-plan'), /£7\.99 per month/); assert.equal(await fr.$eval('#w-next', e => getComputedStyle(e).visibility), 'hidden', 'the two price buttons replace Next');
+  // The maker's own test link is a free link of its own, and opens as one.
+  await fr.evaluate(() => { window.__shared = null; navigator.share = u => { window.__shared = u; return Promise.resolve(); }; }); await fr.click('#test-go'); await fr.waitForFunction(() => window.__shared, null, { timeout: 15000 });
+  const freeLink = await fr.evaluate(() => window.__shared.url);
+  assert.deepEqual(sent.map(s => s[0]), ['link'], 'no checkout and no uploads for a free keepsake'); assert.equal(sent[0][1].free, true); assert.deepEqual(Object.keys(sent[0][1]).filter(k => sent[0][1][k] !== undefined && sent[0][1][k] !== null).sort(), ['fp', 'free', 'id', 'occ'], 'only a fingerprint and the kind of occasion are sent');
   const fo = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); watch(fo, 'free-open');
   await fo.goto(freeLink); await fo.waitForSelector('#seal.ready', { timeout: 20000 }); assert.match(await fo.textContent('#cover'), /Noor/);
   await fo.click('#seal'); await tapAny(fo); assert.match(await fo.textContent('#count'), /\/ 6$/);

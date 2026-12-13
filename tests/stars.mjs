@@ -24,8 +24,8 @@ try {
   await m.fill('#c-0', 'First.'); await m.fill('#c-1', 'Second.'); await m.click('[data-rh="y"]'); await m.waitForTimeout(200);
   assert.equal(await m.$$eval('.c-when', x => x.length), 5, 'every star after the first shows the day it arrives');
   for (let i = 0; i < 8 && !(await m.$('#w-pay-note')); i++) { await m.click('#w-next'); await m.waitForTimeout(120); const inp = await m.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('James'); }
-  assert.match(await m.textContent('#w-next'), /Subscribe/, 'stars to come are part of the plan, not the free keepsake');
-  await m.click('#w-next'); await m.waitForSelector('#w-linkcard', { timeout: 20000 });
+  assert.match(await m.textContent('#pay-plan'), /per month/, 'stars to come are part of the plan');
+  await m.click('#pay-plan'); await m.waitForSelector('#w-linkcard', { timeout: 20000 });
   assert.match(await m.textContent('#sky-line'), /^1 now, 5 to come\. Next: /, 'the sender sees what is in the sky and what is to come');
   const link = await m.getAttribute('#w-linkcard', 'href'), sid = link.split('#')[0].split('/').pop();
   const card = p => p.evaluate(() => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));

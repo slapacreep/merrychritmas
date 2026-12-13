@@ -22,10 +22,11 @@
 //   GET  /k/app.webmanifest  what an Android phone needs to keep a card on its Home Screen
 //
 // Privacy: the words, names and location never reach this server, in any form. Photos and music arrive locked with a key
-// that only the link holds, and are deleted 90 days after upload by the bucket's lifecycle rule.
+// that only the link holds, and are deleted a year after upload (or last opening) by the bucket's lifecycle rule.
 import { OCCASIONS, httpError, isOccasion, isFingerprint } from './card.js';
 import { signFingerprint, publicKeys } from './signing.js';
 import { createCheckout, paidSession, fromSession, oncePence } from './payments.js';
+import * as region from './region.js';
 import * as aff from './affiliates.js';
 import * as rsvp from './rsvp.js';
 import * as note from './note.js';
@@ -36,6 +37,7 @@ import * as stars from './stars.js';
 import { fontResponse } from './fonts.js';
 import * as free from './free.js';
 import * as chase from './chase.js';
+import * as stats from './stats.js';
 import { validId, validName, editKey, keyMatches, putFile, getFile, MAX_FILE } from './files.js';
 import { secure } from './security.js';
 import { sameText } from './token.js';
@@ -62,7 +64,10 @@ const origin = (env, url) => (env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
 async function readJson(request) {
   const text = await request.text();
   if (text.length > 64 * 1024) throw httpError(413, 'That request is too large.');
-  try { return JSON.parse(text || '{}'); } catch (err) { throw httpError(400, 'That could not be read. Please try again.'); }
+  let v; try { v = JSON.parse(text || '{}'); } catch (err) { throw httpError(400, 'That could not be read. Please try again.'); }
+  // Always an object: null, a number, text or a list would trip every route that reads a field from it.
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw httpError(400, 'That could not be read. Please try again.');
+  return v;
 }
 
 // ---------- The card page: the same page for every card of an occasion ----------
@@ -112,7 +117,7 @@ async function cardPage(env, url, occ, named) {
 const SHADES = {
   deep: '#12291f', forest: '#173a2b', pine: '#1f4a37', berry: '#5a0f28', wine: '#350914',
   midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#ffffff',
-  purple: '#14021f', gold: '#d2b440', lemon: '#f8efc4', lilac: '#e4dbf3'
+  purple: '#14021f', gold: '#eddc94', lemon: '#f8efc4', lilac: '#e4dbf3'
 };
 // Only the occasion, the shade and a short local id: nothing that says who the card is for.
 function manifest(url) {
@@ -141,17 +146,24 @@ async function api(env, request, url) {
     // A sale through an affiliate's link carries their code to Stripe, with their share, so it can be counted.
     const ref = aff.validCode(body.ref) && await aff.exists(env, body.ref) ? body.ref : undefined;
     const tier = plans.tierFor(env, body.tier), pence = kind === 'once' ? oncePence(env) : tier.pence;
-    const commission = ref ? money(Math.round(pence * aff.share(env)), env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
+    // Each country pays in its own currency, at a price that suits it. A country that is not known pays the British price.
+    const price = env.REGIONAL === '0' ? undefined : region.localPence(env, region.countryOf(request, env), pence);
+    const commission = ref ? money(Math.round((price ? price.pence : pence) * aff.share(env)), price ? price.currency : env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
     if (!validId(body.pid)) throw httpError(400, 'Your card could not be read. Please try again.');
-    return json(200, await createCheckout(env, { fingerprint: body.fp, title: kind === 'plan' ? 'Always Yours plan' : OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid, tier, kind }));
+    return json(200, await createCheckout(env, { fingerprint: body.fp, title: kind === 'plan' ? 'Always Yours plan' : OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid, tier, kind, occ, price, ...stats.geo(request) }));
   }
-  if (route === 'plans' && method === 'GET') return json(200, { tiers: plans.tiers(env), once: { pence: oncePence(env) }, currency: (env.CURRENCY || 'gbp').toLowerCase() });
+  if (route === 'plans' && method === 'GET') {
+    // The prices for where this visitor is: the same plans, in their own currency, at a price that suits their country.
+    const cc = region.countryOf(request, env), loc = p => env.REGIONAL === '0' ? { currency: (env.CURRENCY || 'gbp').toLowerCase(), pence: p } : region.localPence(env, cc, p);
+    const once = loc(oncePence(env));
+    return json(200, { tiers: plans.tiers(env).map(t => ({ ...t, pence: loc(t.pence).pence })), once: { pence: once.pence }, currency: once.currency, country: cc });
+  }
   if (route === 'free' && method === 'GET') return json(200, { on: await free.open(env) });
   if (route === 'link' && method === 'POST') {
     const body = await readJson(request);
     if (!isFingerprint(body.fp) || !validId(body.id)) throw httpError(400, 'Your card could not be read. Please try again.');
     // A free keepsake: signed as free, with no key to store files and none to collect replies.
-    if (body.free === true) { await free.allow(env, request); return json(200, { sig: await free.signFree(env, body.fp), free: true }); }
+    if (body.free === true) { await free.allow(env, request); await stats.record(env, { kind: 'free', occ: isOccasion(body.occ) ? body.occ : 'other', ...stats.geo(request) }); return json(200, { sig: await free.signFree(env, body.fp), free: true }); }
     let plan, once = false;
     if (body.owner !== undefined) {
       if (!ownerMatches(env, body.owner)) throw httpError(403, 'That owner code is not right.');
@@ -166,9 +178,10 @@ async function api(env, request, url) {
       // The affiliate's sale, if the webhook has not already counted it. In test mode the page says who referred it;
       // on the live site only Stripe's record counts.
       const code = paid.test ? body.ref : paid.affiliate;
-      if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
+      if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.base ?? paid.amount, currency: paid.base == null ? paid.currency : 'gbp' }).catch(err => console.error(err));
       // The first payment opens the plan; this keepsake is its first send.
       // A one-off card is paid for by itself: it opens no plan and uses no send.
+      if (paid.test) await stats.record(env, { kind: body.once === true ? 'once' : 'card', occ: isOccasion(body.occ) ? body.occ : 'other', amount: paid.base ?? paid.amount, sid: paid.id, ...stats.geo(request) });
       if (paid.kind === 'once' || (paid.test && body.once === true)) once = true;
       else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap); plan = await plans.use(env, body.pid, body.id); }
     }
@@ -182,7 +195,7 @@ async function api(env, request, url) {
     const paid = await paidSession(env, { sessionId: body.session_id, fingerprint: 'plan' });
     if (!paid || (!paid.test && (paid.pid !== body.pid || paid.kind !== 'plan'))) throw httpError(402, 'We could not confirm the payment. If you were charged, reply to your receipt and we will sort it out.');
     const code = paid.test ? body.ref : paid.affiliate;
-    if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.amount, currency: paid.currency }).catch(err => console.error(err));
+    if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.base ?? paid.amount, currency: paid.base == null ? paid.currency : 'gbp' }).catch(err => console.error(err));
     await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap);
     return json(200, { plan: { key: await plans.planKey(env, body.pid), ...(await plans.status(env, body.pid)) } });
   }
@@ -240,9 +253,17 @@ async function api(env, request, url) {
     if ((event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') && s) await plans.fromStripe(env, s);
     if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && s && s.payment_status === 'paid') {
       const p = fromSession(s);
-      if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.amount, currency: p.currency });
+      const m = s.metadata || {};
+      await stats.record(env, { kind: p.kind === 'once' ? 'once' : p.kind === 'plan' ? 'plan' : 'card', occ: m.occ, tier: m.cap || '', seg: 'p', amount: p.base ?? p.amount, cc: m.cc, rg: m.rg, sid: p.id });
+      if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.base ?? p.amount, currency: p.base == null ? p.currency : 'gbp' });
     }
     return json(200, { received: true });
+  }
+  // A business enquiry: only the industry, counted.
+  if (route === 'stat' && method === 'POST') {
+    const body = await readJson(request);
+    if (body.k === 'enquiry') await stats.record(env, { kind: 'enquiry', occ: String(body.ind || '').slice(0, 16), seg: 'b', ...stats.geo(request) });
+    return json(200, { ok: true });
   }
   if (route === 'aff/join' && method === 'POST') return json(200, await aff.join(env, await readJson(request)));
   if (route === 'aff/me' && method === 'POST') return json(200, await aff.dashboard(env, (await readJson(request)).key));
@@ -256,6 +277,7 @@ async function api(env, request, url) {
     const body = await readJson(request);
     if (!ownerMatches(env, body.code)) throw httpError(403, 'That code is not right.');
     if (route === 'owner/overview') return json(200, await aff.overview(env));
+    if (route === 'owner/stats') return json(200, await stats.ownerReport(env, body));
     if (route === 'owner/report') return new Response(await aff.report(env), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="affiliate-payments.csv"', 'Cache-Control': 'no-store' } });
     if (route === 'owner/open') return json(200, await aff.ownerOpen(env, body.aff));
     if (route === 'owner/paid') return json(200, await aff.markPaid(env, { code: body.aff, amount: body.amount, note: body.note }));

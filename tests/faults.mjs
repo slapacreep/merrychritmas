@@ -1,0 +1,66 @@
+// What a phone can do to a page: storage switched off, no network, garbage files, a payment that went through but
+// whose link failed, a double tap. The page must stay usable and never throw.
+//   node tests/faults.mjs      (needs Chrome: set CHROME_PATH if it is not found)
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const html = readFileSync(new URL('../source/index.html', import.meta.url));
+const server = http.createServer((q, r) => { const api = q.url.startsWith('/api'); r.writeHead(api ? 404 : 200, { 'Content-Type': api ? 'application/json' : 'text/html' }); r.end(api ? '{}' : html); }).listen(8819, '127.0.0.1');
+const BASE = 'http://127.0.0.1:8819';
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+const errors = [];
+const mk = async (init) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); if (init) await c.addInitScript(init); const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e))); return p; };
+let n = 0; const ok = m => console.log(++n + '. ' + m);
+const toDone = async p => { for (let i = 0; i < 9 && !(await p.$('#pay-row')); i++) { await p.click('#w-next').catch(() => {}); await p.waitForTimeout(120); const inp = await p.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('James'); } };
+const make = async p => { await p.goto(BASE + '/'); await p.waitForSelector('[data-type="card"]'); await p.click('[data-type="card"]'); await p.click('#w-next'); await p.click('[data-occ="christmas"]'); await p.click('#w-next'); await p.click('#w-next'); await p.fill('#w-input', 'Grace'); await p.click('#w-next'); await p.click('#w-next'); await p.fill('#c-0', 'You are loved.'); await toDone(p); };
+
+try {
+  // 1. Storage switched off (private browsing, a locked-down phone): the page still opens and can be used.
+  { const p = await mk(() => { const deny = () => { throw new DOMException('denied', 'SecurityError'); }; for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get: deny }); });
+    await make(p); assert.ok(await p.$('#pay-row'), 'the last step is reached with storage off'); ok('storage switched off: a card can still be made, the price buttons appear'); await p.context().close(); }
+
+  // 2. No network at the moment of paying: a clear message, and the buttons still work afterwards.
+  { const p = await mk(); await make(p);
+    await p.route('**/api/checkout', r => r.abort('internetdisconnected'));
+    await p.click('#pay-plan'); await p.waitForFunction(() => (document.getElementById('w-pay-note') || {}).textContent, null, { timeout: 8000 });
+    assert.ok((await p.textContent('#w-pay-note')).length > 3, 'a message is shown');
+    assert.equal(await p.$eval('#pay-plan', e => e.disabled), false, 'the button works again'); assert.equal(await p.$eval('#pay-once', e => e.disabled), false);
+    ok('no network when paying: a message, nothing stuck'); await p.context().close(); }
+
+  // 3. A double tap on pay makes one payment page, not two.
+  { const p = await mk(); await make(p); let hits = 0;
+    await p.route('**/api/checkout', async r => { hits++; await new Promise(x => setTimeout(x, 700)); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: BASE + '/?cancelled=1' }) }); });
+    await p.click('#pay-plan'); await p.click('#pay-plan', { force: true, timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1500);
+    assert.equal(hits, 1, 'one payment page asked for, not ' + hits); ok('a double tap on pay asks for one payment page'); await p.context().close(); }
+
+  // 4. A payment that went through, whose link could not be made: remembered, finished with one tap, never paid twice.
+  { const p = await mk(); await p.goto(BASE + '/'); await p.waitForSelector('[data-type="card"]'); let fail = true; const calls = [];
+    await p.route('**/api/link', r => { calls.push(JSON.parse(r.request().postData()).session_id); if (fail) return r.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"Something went wrong. Please try again."}' }); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sig: 'abc', key: 'k'.repeat(32), rk: '', plan: null, once: true }) }); });
+    await p.route('**/api/short', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }));
+    await p.goto(BASE + '/?paid=cs_test_abc123'); await p.waitForSelector('#pay-retry', { timeout: 10000 });
+    assert.equal(await p.$('#pay-row'), null, 'the price buttons are not offered again'); assert.match(await p.evaluate(() => localStorage.getItem('nl-paid-pending')), /cs_test_abc123/);
+    await p.reload(); await p.waitForSelector('#pay-retry', { timeout: 10000 });
+    fail = false; await p.click('#pay-retry'); await p.waitForFunction(() => !localStorage.getItem('nl-paid-pending'), null, { timeout: 10000 });
+    assert.deepEqual(calls, ['cs_test_abc123', 'cs_test_abc123'], 'the same payment is used to finish the link'); ok('a paid card whose link failed is finished with one tap, and survives a reload'); await p.context().close(); }
+
+  // 5. Rubbish files: a photo that is not a photo and music that is not music give a message, not a crash or a hang.
+  { const p = await mk(); await p.goto(BASE + '/'); await p.waitForSelector('[data-type="card"]');
+    await p.click('[data-type="card"]'); await p.click('#w-next'); await p.click('[data-occ="christmas"]'); await p.click('#w-next'); await p.click('#w-next'); await p.fill('#w-input', 'Grace'); await p.click('#w-next');
+    await p.click('[data-op="how"]'); await p.setInputFiles('#pl-photo', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a picture at all') }); await p.waitForTimeout(1500);
+    assert.equal(await p.$eval('#w-next', e => e.disabled), false, 'Next is not stuck after a bad photo');
+    await p.click('#w-next'); await p.fill('#c-0', 'Words.'); await p.click('#w-next');
+    await p.setInputFiles('#mu-file', { name: 'x.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from(crypto.getRandomValues(new Uint8Array(40000))) }); await p.waitForTimeout(3000);
+    assert.equal(await p.$eval('#w-next', e => e.disabled), false, 'Next is not stuck after bad music');
+    ok('a photo that is not a photo and music that is not music: no crash, nothing stuck'); await p.context().close(); }
+
+  // 6. Every language opens the first screen without an error, including right-to-left ones.
+  { const p = await mk(); await p.goto(BASE + '/'); await p.waitForSelector('#w-lang');
+    const langs = await p.$$eval('#w-lang option', o => o.map(x => x.value));
+    for (const l of langs) { await p.selectOption('#w-lang', l); await p.waitForTimeout(150); const w = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(w <= 2, l + ' scrolls sideways by ' + w + 'px'); }
+    ok(langs.length + ' languages: no error and no sideways scroll on the first screen'); await p.context().close(); }
+
+  assert.deepEqual(errors, [], 'the page threw:\n' + errors.join('\n'));
+  console.log('\nFault checks passed.');
+} finally { await browser.close(); server.close(); }
