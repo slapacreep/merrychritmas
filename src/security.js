@@ -5,9 +5,12 @@
 // The Content-Security-Policy is the important one: even if something unexpected ran in the page,
 // it could only talk to this site (and Meta's Pixel, which only loads on the shop after consent),
 // so a card's words, place or photos could not be sent anywhere else.
-export const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
+// Scripts: only files from this site (and Meta's Pixel), and the page's own inline scripts, each named by its SHA-256
+// fingerprint (src/csp-hashes.js, written by the build). Browsers that understand fingerprints ignore 'unsafe-inline',
+// which stays only so that very old browsers still work; in every current browser an injected script cannot run.
+import { SCRIPT_HASHES } from './csp-hashes.js';
+const scriptSrc = extra => "script-src 'self' " + SCRIPT_HASHES.concat(extra || []).join(' ') + " 'unsafe-inline' https://connect.facebook.net";
+const rest = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.facebook.com",
   "font-src 'self' data:",
@@ -19,8 +22,12 @@ export const CSP = [
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'none'",
-  "form-action 'self'"
-].join('; ');
+  "form-action 'self'",
+  "upgrade-insecure-requests"
+];
+export const CSP = ["default-src 'self'", scriptSrc()].concat(rest).join('; ');
+// A page that adds a script of its own (the card page adds the public signing keys) lists that script's fingerprint too.
+export const cspWith = extra => ["default-src 'self'", scriptSrc(extra)].concat(rest).join('; ');
 
 export const HEADERS = {
   'Content-Security-Policy': CSP,
@@ -29,7 +36,10 @@ export const HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+  // Other sites cannot load this site's files into their own pages, and old plug-ins get no cross-site rules.
+  'Cross-Origin-Resource-Policy': 'same-site',
+  'X-Permitted-Cross-Domain-Policies': 'none'
 };
 
 export function secure(response) {

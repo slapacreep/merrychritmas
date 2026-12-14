@@ -122,7 +122,14 @@ assert.ok(!pg.includes('"d"'), 'the card page carries public keys only');
 // Every response carries the security headers, and public/_headers says the same for plain files.
 for (const path of ['/k/birthday', '/api/nothing', '/api/file?id=' + card.f.id + '&n=place']) {
   const h = (await call(path)).headers;
-  for (const [k, v] of Object.entries(HEADERS)) assert.equal(h.get(k), v, k + ' on ' + path);
+  for (const [k, v] of Object.entries(HEADERS)) {
+    // A card page adds one script of its own, so its CSP lists one more fingerprint; everything else must be the same.
+    if (k === 'Content-Security-Policy' && path.startsWith('/k/')) {
+      const got = h.get(k), extra = got.replace(/^.*?script-src ([^;]*);.*$/, '$1').split(' ').filter(x => !v.includes(x));
+      assert.equal(extra.length, 1, 'one extra script on ' + path); assert.ok(/^'sha256-[A-Za-z0-9+\/]+=*'$/.test(extra[0]));
+      assert.equal(got.replace(' ' + extra[0], ''), v, k + ' on ' + path);
+    } else assert.equal(h.get(k), v, k + ' on ' + path);
+  }
 }
 const staticHeaders = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
 for (const [k, v] of Object.entries(HEADERS)) assert.ok(staticHeaders.includes('  ' + k + ': ' + v + '\n'), 'public/_headers has ' + k + ' as in src/security.js');
@@ -141,7 +148,7 @@ const shades = {};
 for (const m of block('THEMES').matchAll(/^    ([a-z]+): \{[^}]*?bg: '(#[0-9a-f]{6})'/gm)) shades[m[1]] = m[2];
 const man2 = name => call('/k/app.webmanifest?o=birthday&t=' + name + '&i=0123456789abcdef').then(r => r.json());
 for (const [name, bg] of Object.entries(shades)) assert.equal((await man2(name)).background_color, bg, 'shade ' + name + ' matches the page');
-assert.equal(Object.keys(shades).length, 16); // fifteen offered, and Forest green kept for cards already made in it
+assert.equal(Object.keys(shades).length, 28); // twenty-two offered, and Forest green, Ivory and the four tans kept for cards already made in them
 
 // The page stores a kept card's files under the same name the offline helper keeps (a mismatch once meant offline cards lost their photo).
 const swSrc = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

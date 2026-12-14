@@ -7,7 +7,9 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const html = readFileSync(new URL('../source/index.html', import.meta.url));
-const server = http.createServer((q, r) => { const api = q.url.startsWith('/api'); r.writeHead(api ? 404 : 200, { 'Content-Type': api ? 'application/json' : 'text/html' }); r.end(api ? '{}' : html); }).listen(8819, '127.0.0.1');
+// The recorded piano and drum are served beside the page, as on the site.
+const SIDE = f => readFileSync(new URL('../public/' + f, import.meta.url));
+const server = http.createServer((q, r) => { const side = /^\/(piano|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(SIDE(side[1] + '.js')); } const api = q.url.startsWith('/api'); r.writeHead(api ? 404 : 200, { 'Content-Type': api ? 'application/json' : 'text/html' }); r.end(api ? '{}' : html); }).listen(8819, '127.0.0.1');
 const BASE = 'http://127.0.0.1:8819';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const errors = [];
@@ -64,7 +66,10 @@ try {
 
   // 7. The opening, every visit: everything fades in softly together in about a second, then the first five shades are shown
   //    one by one (each marked as chosen, 1.5 seconds apart), nothing else; it ends on the chosen shade and the space for the other shades is kept.
-  { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+  { const p = await mk(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false });
+      // The page notes the moment each shade is marked as chosen, so the gaps are timed exactly, however busy the test machine is.
+      window.__marks = []; new MutationObserver(ms => { ms.forEach(m => { const e = m.target; if (e.getAttribute('aria-pressed') === 'true' && e.matches('.w-swatch')) window.__marks.push({ th: e.dataset.theme, at: performance.now() }); }); })
+        .observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }); });
     await p.goto(BASE + '/'); const t0 = Date.now(); const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const y = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel);
     const look = () => p.evaluate(() => { const b = document.getElementById('builder'), c = document.querySelector('[data-type="card"]'), pr = document.querySelector('.w-swatch[aria-pressed="true"]');
@@ -75,7 +80,8 @@ try {
     while (Date.now() - t1 < 10000) { const r = await look(); if (!r.on) break; if (r.op >= 0.99) lowest = Math.min(lowest, r.op); assert.equal(r.cv, 'visible');
       if (r.th && r.th !== last) { marks.push({ th: r.th, at: Date.now() }); last = r.th; } await p.waitForTimeout(100); }
     assert.ok(marks.length >= 5 && new Set(marks.slice(0, 5).map(m => m.th)).size === 5, 'five different colours are shown as chosen (' + marks.map(m => m.th).join(',') + ')');
-    for (let i = 1; i < 5; i++) { const gap = marks[i].at - marks[i - 1].at; assert.ok(gap >= 1350 && gap <= 1750, 'a colour every 1.5 seconds (' + gap + 'ms)'); }
+    const exact = (await p.evaluate(() => window.__marks)).filter((m, i, all) => !i || m.th !== all[i - 1].th);
+    for (let i = 1; i < 5; i++) { const gap = Math.round(exact[i].at - exact[i - 1].at); assert.ok(gap >= 1350 && gap <= 1750, 'a colour every 1.5 seconds (' + gap + 'ms)'); }
     await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 8000 });
     assert.ok(Date.now() - t0 < 12000, 'it is over in about ten seconds');
     assert.equal(await bg(), 'rgb(11, 11, 13)', 'it ends on the chosen shade'); assert.equal(await y('h1'), h1, 'nothing moved');

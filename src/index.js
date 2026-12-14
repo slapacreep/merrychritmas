@@ -40,7 +40,7 @@ import * as free from './free.js';
 import * as chase from './chase.js';
 import * as stats from './stats.js';
 import { validId, validName, editKey, keyMatches, putFile, getFile, MAX_FILE } from './files.js';
-import { secure } from './security.js';
+import { secure, cspWith } from './security.js';
 import { sameText } from './token.js';
 import { STUDIO, STUDIO_CARD } from '../studio/pages.js';
 
@@ -55,7 +55,8 @@ function ownerMatches(env, code) {
   return real.length >= 24 && typeof code === 'string' && sameText(code, real);
 }
 
-const json = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...extra } });
+// Answers from the API are never kept by a browser or a cache in between: some carry a plan's key or a signature.
+const json = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 const html = (status, body, extra) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...extra } });
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -107,18 +108,21 @@ async function cardPage(env, url, occ, named) {
     '<meta name="apple-mobile-web-app-title" content="' + attr(o.greeting) + '">'
   ].join('\n');
   // The public halves of the signing keys, so the phone can check the link is genuine, even offline.
-  const cfg = '<script>window.NL_PUB = ' + JSON.stringify(await publicKeys(env)).replace(/</g, '\\u003c') + ';</script>\n';
+  const cfgJs = 'window.NL_PUB = ' + JSON.stringify(await publicKeys(env)).replace(/</g, '\\u003c') + ';', cfg = '<script>' + cfgJs + '</script>\n';
+  // This one script is added here, so its fingerprint joins the page's own in the CSP (src/security.js).
+  const cfgHash = "'sha256-" + btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cfgJs))))) + "'";
   const body = (await page(env, url))
     .replace(/<title>[^<]*<\/title>/, () => meta)
     .replace('<script id="nl-main">', () => cfg + '<script id="nl-main">');
-  return html(200, body, { 'Cache-Control': 'public, max-age=300', 'Referrer-Policy': 'no-referrer' });
+  return html(200, body, { 'Cache-Control': 'public, max-age=300', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': cspWith([cfgHash]) });
 }
 
 // The background of each shade, so a kept card opens on its own colour.
 const SHADES = {
-  deep: '#12291f', forest: '#173a2b', pine: '#1f4a37', berry: '#5a0f28', wine: '#350914',
-  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#f8f2dc',
-  purple: '#14021f', gold: '#eddc94', lemon: '#f8efc4', lilac: '#e4dbf3'
+  deep: '#12291f', forest: '#173a2b', pine: '#3a4f45', berry: '#5c3a44', wine: '#350914',
+  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#3a4a5c', sky: '#d5e3f1', white: '#f8f2dc',
+  purple: '#47394f', gold: '#3b1b52', lemon: '#f8efc4', lilac: '#e4dbf3',
+  green: '#1f4a37', blue: '#1f3954', red: '#5a0f28', violet: '#230b30', snow: '#ffffff', deepgold: '#3e2b19', richgold: '#775431', mutedgold: '#695949', sand: '#eadccc', deeporange: '#4b210c', richorange: '#9c491c', mutedorange: '#725140'
 };
 // Only the occasion, the shade and a short local id: nothing that says who the card is for.
 function manifest(url) {
@@ -316,7 +320,10 @@ async function api(env, request, url) {
     if (method !== 'PUT' && method !== 'DELETE') return json(405, { error: 'Use GET, PUT or DELETE.' });
     if (!(await keyMatches(env, id, url.searchParams.get('key')))) throw httpError(403, "Only the buyer's browser can change this.");
     if (method === 'DELETE') { await putFile(env, id, name, null); return json(200, { ok: true }); }
-    if (+request.headers.get('content-length') > MAX_FILE) throw httpError(413, 'That file is too big. Try a shorter clip.');
+    // The size must be stated before anything is read, so an endless upload is turned away at once.
+    const size = request.headers.get('content-length');
+    if (size === null || !/^\d+$/.test(size)) throw httpError(411, 'Please try the upload again.');
+    if (+size > MAX_FILE) throw httpError(413, 'That file is too big. Try a shorter clip.');
     await putFile(env, id, name, await request.arrayBuffer());
     return json(200, { ok: true });
   }
@@ -368,7 +375,7 @@ export default {
 const HITS = new Map();
 const OPEN_FORMS = /^\/api\/(plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|star\/sub|push\/sub|short|rsvp)/;
 function throttled(request, env, url) {
-  if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1') || url.pathname === '/api/stripe/webhook') return false;
+  if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1' && !env.STRIPE_SECRET_KEY) || url.pathname === '/api/stripe/webhook') return false;
   const ip = request.headers.get('cf-connecting-ip') || 'x', open = OPEN_FORMS.test(url.pathname), now = Math.floor(Date.now() / 60000);
   const k = ip + (open ? '|f' : '|a'); let h = HITS.get(k);
   if (!h || h.m !== now) { if (HITS.size > 5000) HITS.clear(); h = { m: now, n: 0 }; HITS.set(k, h); }

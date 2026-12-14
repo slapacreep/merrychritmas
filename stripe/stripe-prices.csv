@@ -2,7 +2,9 @@ product_id,product_name,product_description,price_lookup_key,currency,unit_amoun
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aed_b1,aed,3849,month,AE
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_amd_b4,amd,179900,month,AM
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ars_b4,ars,539900,month,AR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b1,aud,1549,month,AU
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b1,aud,1549,month,AU CC CX HM NF
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b4,aud,699,month,NR
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b5,aud,449,month,KI TV
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_azn_b4,azn,799,month,AZ
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_bdt_b5,bdt,37900,month,BD
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_bob_b4,bob,3249,month,BO
@@ -14,13 +16,14 @@ ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_cop_b4,cop,1899900,month,CO
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_crc_b3,crc,339900,month,CR
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_czk_b2,czk,18900,month,CZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_dkk_b1,dkk,6949,month,DK
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_dkk_b1,dkk,6949,month,DK FO GL
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_dop_b4,dop,28900,month,DO
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_egp_b5,egp,14900,month,EG
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b1,eur,949,month,AD AT BE DE FI FR IE IT LU MC NL SM VA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b2,eur,799,month,CY EE ES GR HR LT MT PT SI SK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b3,eur,599,month,BG LV
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gbp_b1,gbp,799,month,GB GG IM JE
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b1,eur,949,month,AD AT AX BE BL DE FI FR IE IT LU MC NL SM VA
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b2,eur,799,month,CY EE ES GF GP GR HR LT MF MQ MT PM PT RE SI SK TF
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b3,eur,599,month,BG LV YT
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gbp_b1,gbp,799,month,FK GB GG GI IM JE
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gbp_b2,gbp,699,month,GS IO SH
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gel_b4,gel,1249,month,GE
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ghs_b5,ghs,3349,month,GH
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gtq_b4,gtq,3599,month,GT
@@ -35,12 +38,14 @@ ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_kzt_b4,kzt,239900,month,KZ
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_lkr_b5,lkr,92900,month,LK
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mad_b4,mad,4299,month,MA
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mad_b5,mad,2899,month,EH
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mxn_b3,mxn,11900,month,MX
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_myr_b3,myr,2899,month,MY
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ngn_b5,ngn,479900,month,NG
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nok_b1,nok,10900,month,NO
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nok_b1,nok,10900,month,BV NO SJ
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_npr_b5,npr,40900,month,NP
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nzd_b1,nzd,1749,month,NZ
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nzd_b2,nzd,1499,month,CK NU PN TK
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pen_b4,pen,1749,month,PE
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_php_b4,php,26900,month,PH
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pkr_b5,pkr,86900,month,PK
@@ -56,18 +61,20 @@ ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_twd_b2,twd,27900,month,TW
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_tzs_b5,tzs,809900,month,TZ
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_uah_b4,uah,21900,month,UA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b2,usd,899,month,BB BH BN BS GU NC OM PF PR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b3,usd,699,month,AL BA GA ME MK MU MV PA RS RU SC TT XK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b4,usd,499,month,BW BY BZ CV EC FJ GY JM JO KH LB MD MN NA PS SR SV TN TO VU WS
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b5,usd,349,month,AF AO BF BI BJ BT CD CG CI CM CU DZ ET GM GN HN HT IQ IR KG LA LR LS LY MG ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS SY SZ TD TG TJ TM UG UZ VE YE ZM ZW
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b6,usd,999,month,IS KW US
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b2,usd,899,month,AI AS AW BB BH BN BQ BS CW GU MO MP NC OM PF PR SX TC UM VG VI
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b3,usd,699,month,AG AL AQ BA GA GD KN LC ME MK MS MU MV PA RS RU SC TT WF XK
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b4,usd,499,month,BW BY BZ CV DM EC FJ GQ GY JM JO KH LB MD MN NA PS PW SR SV TN TO VC VU WS
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b5,usd,349,month,AF AO BF BI BJ BT CD CF CG CI CM CU DJ DZ ER ET FM GM GN GW HN HT IQ IR KG KM KP LA LR LS LY MG MH ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS ST SY SZ TD TG TJ TL TM UG UZ VE YE ZM ZW
+ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b6,usd,999,month,BM IS KW KY US
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_uyu_b3,uyu,27900,month,UY
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_vnd_b4,vnd,119999,month,VN
 ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_zar_b4,zar,8449,month,ZA
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aed_b1,aed,1449,one_time,AE
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_amd_b4,amd,66900,one_time,AM
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_ars_b4,ars,199900,one_time,AR
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aud_b1,aud,549,one_time,AU
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aud_b1,aud,549,one_time,AU CC CX HM NF
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aud_b4,aud,259,one_time,NR
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aud_b5,aud,179,one_time,KI TV
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_azn_b4,azn,299,one_time,AZ
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_bdt_b5,bdt,13900,one_time,BD
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_bob_b4,bob,1199,one_time,BO
@@ -79,13 +86,14 @@ ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no pla
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_cop_b4,cop,729900,one_time,CO
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_crc_b3,crc,129900,one_time,CR
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_czk_b2,czk,7249,one_time,CZ
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_dkk_b1,dkk,2599,one_time,DK
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_dkk_b1,dkk,2599,one_time,DK FO GL
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_dop_b4,dop,10900,one_time,DO
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_egp_b5,egp,5749,one_time,EG
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b1,eur,349,one_time,AD AT BE DE FI FR IE IT LU MC NL SM VA
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b2,eur,299,one_time,CY EE ES GR HR LT MT PT SI SK
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b3,eur,229,one_time,BG LV
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_gbp_b1,gbp,299,one_time,GB GG IM JE
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b1,eur,349,one_time,AD AT AX BE BL DE FI FR IE IT LU MC NL SM VA
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b2,eur,299,one_time,CY EE ES GF GP GR HR LT MF MQ MT PM PT RE SI SK TF
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_eur_b3,eur,229,one_time,BG LV YT
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_gbp_b1,gbp,299,one_time,FK GB GG GI IM JE
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_gbp_b2,gbp,259,one_time,GS IO SH
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_gel_b4,gel,449,one_time,GE
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_ghs_b5,ghs,1249,one_time,GH
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_gtq_b4,gtq,1349,one_time,GT
@@ -100,12 +108,14 @@ ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no pla
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_kzt_b4,kzt,89900,one_time,KZ
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_lkr_b5,lkr,34900,one_time,LK
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_mad_b4,mad,1599,one_time,MA
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_mad_b5,mad,1099,one_time,EH
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_mxn_b3,mxn,4649,one_time,MX
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_myr_b3,myr,1099,one_time,MY
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_ngn_b5,ngn,179900,one_time,NG
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_nok_b1,nok,3999,one_time,NO
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_nok_b1,nok,3999,one_time,BV NO SJ
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_npr_b5,npr,15900,one_time,NP
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_nzd_b1,nzd,649,one_time,NZ
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_nzd_b2,nzd,549,one_time,CK NU PN TK
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_pen_b4,pen,649,one_time,PE
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_php_b4,php,9949,one_time,PH
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_pkr_b5,pkr,32900,one_time,PK
@@ -121,11 +131,11 @@ ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no pla
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_twd_b2,twd,9900,one_time,TW
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_tzs_b5,tzs,299900,one_time,TZ
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_uah_b4,uah,8049,one_time,UA
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b2,usd,349,one_time,BB BH BN BS GU NC OM PF PR
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b3,usd,269,one_time,AL BA GA ME MK MU MV PA RS RU SC TT XK
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b4,usd,189,one_time,BW BY BZ CV EC FJ GY JM JO KH LB MD MN NA PS SR SV TN TO VU WS
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b5,usd,129,one_time,AF AO BF BI BJ BT CD CG CI CM CU DZ ET GM GN HN HT IQ IR KG LA LR LS LY MG ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS SY SZ TD TG TJ TM UG UZ VE YE ZM ZW
-ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b6,usd,349,one_time,IS KW US
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b2,usd,349,one_time,AI AS AW BB BH BN BQ BS CW GU MO MP NC OM PF PR SX TC UM VG VI
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b3,usd,269,one_time,AG AL AQ BA GA GD KN LC ME MK MS MU MV PA RS RU SC TT WF XK
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b4,usd,189,one_time,BW BY BZ CV DM EC FJ GQ GY JM JO KH LB MD MN NA PS PW SR SV TN TO VC VU WS
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b5,usd,129,one_time,AF AO BF BI BJ BT CD CF CG CI CM CU DJ DZ ER ET FM GM GN GW HN HT IQ IR KG KM KP LA LR LS LY MG MH ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS ST SY SZ TD TG TJ TL TM UG UZ VE YE ZM ZW
+ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_usd_b6,usd,349,one_time,BM IS KW KY US
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_uyu_b3,uyu,9900,one_time,UY
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_vnd_b4,vnd,44999,one_time,VN
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_zar_b4,zar,3149,one_time,ZA

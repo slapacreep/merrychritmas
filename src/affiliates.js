@@ -28,7 +28,8 @@ async function passHash(password, saltHex) {
   const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
   return { hash: hex(bits), salt: hex(salt) };
 }
-const goodPassword = p => typeof p === 'string' && p.length >= 8 && p.length <= 200;
+// At least 12 characters (current NIST guidance for a password used on its own), and not one repeated character.
+const goodPassword = p => typeof p === 'string' && p.length >= 12 && p.length <= 200 && !/^(.)\1+$/.test(p);
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 // Bank details are locked with the BANK_KEY secret (32 random bytes, base64) before they reach the database.
 async function bankKey(env) {
@@ -80,7 +81,7 @@ export async function join(env, body) {
   const name = clean(body.name, 60), email = clean(body.email, 120).toLowerCase();
   if (!name) throw httpError(400, 'Add your name.');
   if (!validEmail(email)) throw httpError(400, 'Add an email we can reach you on.');
-  if (!goodPassword(body.password)) throw httpError(400, 'Choose a password of at least 8 characters.');
+  if (!goodPassword(body.password)) throw httpError(400, 'Choose a password of at least 12 characters.');
   if (body.agree !== true) throw httpError(400, 'Please agree to the affiliate terms.');
   if (await db(env).prepare('SELECT 1 FROM affiliates WHERE email = ?').bind(email).first()) throw httpError(409, 'That email already has an account. Log in instead.');
   const key = newKey(), pw = await passHash(body.password);
@@ -140,7 +141,7 @@ export async function login(env, body) {
 // A new password, set from inside their dashboard (also how a forgotten one is replaced: you send them a log-in link).
 export async function setPassword(env, body) {
   const a = await whoIs(env, body.key);
-  if (!goodPassword(body.password)) throw httpError(400, 'Choose a password of at least 8 characters.');
+  if (!goodPassword(body.password)) throw httpError(400, 'Choose a password of at least 12 characters.');
   const pw = await passHash(body.password);
   await env.DB.prepare('UPDATE affiliates SET pass_hash = ?, pass_salt = ?, fails = 0, locked_until = 0 WHERE code = ?').bind(pw.hash, pw.salt, a.code).run();
   // Every other signed-in device (and any log-in link) is signed out.

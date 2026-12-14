@@ -309,8 +309,8 @@ try {
   await view.goto(BASE + '/#view=' + opened.key);
   await view.waitForSelector('#aff-bank', { timeout: 15000 });
   assert.ok(/viewing this as the owner/.test(await view.textContent('#ab-aff')) && !(await view.evaluate(() => localStorage.getItem('nl-aff'))), 'owner view shows their dashboard and saves nothing');
-  assert.equal((await post('aff/password', { key: opened.key, password: 'new-pass-1' })).status, 200);
-  assert.equal((await post('aff/login', { email: 'priya@example.com', password: 'new-pass-1' })).status, 200, 'a new password works');
+  assert.equal((await post('aff/password', { key: opened.key, password: 'new-password-12' })).status, 200);
+  assert.equal((await post('aff/login', { email: 'priya@example.com', password: 'new-password-12' })).status, 200, 'a new password works');
   // A link the owner made stops working after a week (made to look old here).
   const old = await post('owner/open', { code: 'e2e-owner-code-0123456789abcdefghij', aff: joined.code });
   execFileSync('npx', ['wrangler', 'd1', 'execute', 'always-yours', '--local', '--persist-to', '.wrangler/e2e', '--command', "UPDATE sessions SET created = 0 WHERE kind = 'owner'"], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, CI: '1' } });

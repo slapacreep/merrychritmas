@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8798;
 const html = readFileSync(ROOT + 'source/index.html');
-const server = http.createServer((q, r) => { r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
+const server = http.createServer((q, r) => { const side = /^\/(piano|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
   for (const [kind, title] of [['eid', 'Eid'], ['funeral', 'A farewell to'], ['birthday', 'Birthday'], ['wedding', 'Wedding']]) {

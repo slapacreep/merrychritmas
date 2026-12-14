@@ -153,7 +153,7 @@ Alongside cards, the maker has **Invitation**: Birthday, Christening, Date, Dinn
 
 **After updating:** run `npx wrangler d1 migrations apply always-yours --remote` (adds `0004_rsvps.sql`).
 
-**Piano:** the funeral lament is played on recorded piano notes (`public/piano.js`, seven notes from the FluidR3 GM soundfont by Frank Wen, CC BY 3.0, credited in About and in `public/piano.LICENSE.txt`). The file is fetched only when that tune plays, and is packed into the kept file of any invitation that uses it.
+**Piano:** every tune is played on a recorded Steinway grand piano (`public/piano.js`: eighteen notes from the Splendid Grand Piano by AKAI, released into the public domain, as prepared by sfzinstruments; details in `public/piano.LICENSE.txt`, credited in About as a courtesy). The piano has its own path: the instrument untouched, plus a concert-hall reverb built in the page (a short pause, early reflections, then a 2.5-second tail that darkens as it fades). The file (about 1.3 MB) is fetched once sound starts; only if it cannot be had does a drawn piano stand in.
 
 **Duff:** every duff tune (Eid, and the duff choice on invitations) is played on recorded strokes of a real frame drum (`public/duff.js`, seven strokes from the Versilian Community Sample Library, public domain CC0, credited in About and in `public/duff.LICENSE.txt`). It loads only when a duff tune plays, and is carried inside any kept file that needs it.
 
@@ -434,7 +434,7 @@ A "Year" tab in My people (the sent and received lists already kept on the phone
 
 ## Prices for every country
 
-Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudflare (nothing is asked or kept), and `src/region.js` turns the British price (`PRICE_PENCE`, `PLAN_TIERS`, `ONCE_PENCE`) into a price in that country's own currency, scaled to what people there can reasonably pay (five bands, from the full UK price down to under a third). About 180 countries are listed; any other country pays in US dollars at a middle band, and a visitor whose country is unknown sees the British price. Prices look natural (4.99, 499, ¥849), and the same amount is charged at Stripe, which supports all the listed currencies. Yen, won, dong and other whole-unit currencies are handled. Payments are turned back into pounds for the owner's totals and affiliate commissions, so those stay in one currency.
+Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudflare (nothing is asked or kept), and `src/region.js` turns the British price (`PRICE_PENCE`, `PLAN_TIERS`, `ONCE_PENCE`) into a price in that country's own currency, scaled to what people there can reasonably pay (five bands, from the full UK price down to under a third). Every country and territory (all 250 in ISO 3166) is listed; a code not in the list would pay in US dollars at a middle band, and a visitor whose country is unknown sees the British price. Prices look natural (4.99, 499, ¥849), and the same amount is charged at Stripe, which supports all the listed currencies. Yen, won, dong and other whole-unit currencies are handled. Payments are turned back into pounds for the owner's totals and affiliate commissions, so those stay in one currency.
 
 - The rates are approximate pounds-to-currency rates in `src/region.js`. Look at them every few months, or set `FX_JSON` in your `wrangler.toml`, for example `FX_JSON = '{"USD":1.31,"EUR":1.18}'`.
 - To charge one price everywhere, set `REGIONAL = "0"`.
@@ -484,3 +484,20 @@ The server slows a flood from one address on the forms anyone can send (60 a min
 
 `tests/layout.mjs` (in `npm run test:e2e`) opens the first screen, the pricing, About and business pages, every step of a keepsake and every kind of invitation (as it plays) on nine screen sizes, phones both ways, a tablet and a laptop, and fails if: the page scrolls sideways; anything sticks out of the screen; any writing or button sits on another; a button cuts its writing off; or a star sits on the writing of an invitation, even when the writing grows late (a font arriving, a long name). In the page itself, `layoutInv` measures the writing as it really is and moves the stars clear (shrinking the writing a little if it must), and it does so again whenever the writing changes size, so a late font can never put a star on the words. `SIZES=390x844,360x640 node tests/layout.mjs` runs just those sizes. Fixed by it so far: the seasonal button running off the right edge at 360 and 375 pixels wide, and the brand name sitting on Back on a tablet.
 
+
+## Security review (14 December 2026)
+
+A full review against the OWASP Top 10 (2021), OWASP ASVS 4.0 level 2 and NIST SP 800-63B for passwords. What is in place:
+
+- **Scripts:** the CSP lists the SHA-256 fingerprint of every script in the page (`src/csp-hashes.js`, written by the build; the card page adds the fingerprint of the one script it inserts). A script slipped into a page does not run (`tests/csp.mjs` tries it). **Never edit `public/index.html` by hand**: rebuild it, or its scripts will be refused. No `eval` is allowed anywhere.
+- **Headers on every response:** CSP (with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `upgrade-insecure-requests`), HSTS for two years on every subdomain, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy: same-site`, a tight `Permissions-Policy`. API answers are `Cache-Control: no-store`.
+- **No accounts, no cookies:** every request proves itself with a secret it carries (a plan key, an edit key, a signed link), so a forged cross-site request can do nothing.
+- **Secrets:** compared in constant time; the owner code must be at least 24 characters; affiliate passwords at least 12, hashed with PBKDF2-SHA256 at 100,000 rounds (the most Cloudflare Workers allow) with a salt each; five wrong tries lock for 15 minutes; dashboard and sign-in keys are stored only as hashes; bank details are locked with AES-256-GCM.
+- **Links:** signed with ECDSA P-256; the words, names and place never reach the server; files are locked in the browser (AES-GCM) with a key only the link holds.
+- **Payments:** Stripe's webhook signature is checked (HMAC-SHA256, five-minute window); the price is set on the server, never taken from the page.
+- **Input:** every request body is capped at 64 KB and must be a JSON object; every id, code and field is checked against a strict pattern; every database query uses bound values; uploads must state their size and are capped at 8 MB.
+- **Test mode** (free sends, no throttling, a chosen country) only works when `ALLOW_FREE=1` **and** no Stripe key is set, so it can never switch on in the live site by mistake.
+- **Floods:** 60 a minute per address on open forms, 180 on everything else, plus the Cloudflare rate-limit rule above.
+- **Dependencies:** `npm audit` shows no known vulnerabilities (the Worker itself uses none at run time).
+
+What only you can do: turn on two-factor sign-in for Cloudflare, Stripe, GitHub, your domain registrar and email; add the Cloudflare rate-limit rule; rotate `OWNER_CODE` (it was once pasted in a chat); keep `.dev.vars` and `wrangler.toml` secrets out of git; set Cloudflare's SSL mode to Full (strict) and turn on "Always Use HTTPS"; review who has access to each account.

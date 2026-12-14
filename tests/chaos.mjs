@@ -64,7 +64,7 @@ try {
     const got = await fetch(BASE + '/api/file?id=' + id + '&n=place'); assert.equal(got.status, 200); assert.equal((await got.arrayBuffer()).byteLength, 1000);
     const huge = await raw('/api/file?id=' + id + '&n=place&key=' + key, { method: 'PUT', body: new Uint8Array(9 * 1024 * 1024) }); assert.equal(huge.status, 413, 'nine megabytes: ' + huge.status);
     const stream = new ReadableStream({ start(c) { for (let i = 0; i < 9; i++) c.enqueue(new Uint8Array(1024 * 1024)); c.close(); } });
-    const chunked = await raw('/api/file?id=' + id + '&n=place&key=' + key, { method: 'PUT', body: stream, duplex: 'half' }); assert.equal(chunked.status, 413, 'nine megabytes with no length: ' + chunked.status);
+    const chunked = await raw('/api/file?id=' + id + '&n=place&key=' + key, { method: 'PUT', body: stream, duplex: 'half' }); assert.equal(chunked.status, 411, 'an upload that does not say its size is turned away before it is read: ' + chunked.status);
     const wrong = await raw('/api/file?id=' + id + '&n=place&key=wrong', { method: 'PUT', body: new Uint8Array(10) }); assert.equal(wrong.status, 403);
     ok('files: small ones kept, big ones refused, wrong key refused'); }
 
