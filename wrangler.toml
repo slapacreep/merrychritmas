@@ -1,5 +1,6 @@
-# The Nice List on Cloudflare: one Worker, the files in public/, and one R2 bucket.
+# Always Yours on Cloudflare: one Worker, the files in public/, and one R2 bucket.
 name = "always-yours"
+# The site's own addresses (the domain must be on this Cloudflare account).
 routes = [{ pattern = "alwaysyours.io", custom_domain = true }, { pattern = "www.alwaysyours.io", custom_domain = true }]
 main = "src/index.js"
 compatibility_date = "2026-11-01"
@@ -38,11 +39,18 @@ migrations_dir = "migrations"
 [triggers]
 crons = ["*/15 * * * *"]
 
+# Signing in again by email (Restore my plan). Cloudflare Email Sending (Workers Paid plan; in beta when this was written):
+# add the binding below, set MAIL_FROM to an address on a domain you have onboarded for sending, and apply migration 0014.
+# Or set a Resend key instead:  npx wrangler secret put RESEND_API_KEY
+# [[send_email]]
+# name = "EMAIL"
+
 [vars]
 PRICE_PENCE = "799"
-SENDS_PER_YEAR = "200"
+SENDS_PER_YEAR = "240"
 ONCE_PENCE = "299"
 CURRENCY = "gbp"
+MAIL_FROM = "Always Yours <hello@alwaysyours.io>"
 PRODUCT_NAME = "Always Yours keepsake"
 # The affiliate's share of what the customer pays (0.5 = 50%).
 AFFILIATE_SHARE = "0.5"
