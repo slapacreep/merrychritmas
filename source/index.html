@@ -592,15 +592,12 @@
 
   /* ---------- The keepsake: a quiet night of drifting lights, each one holding something ---------- */
   #snow { z-index: 0; }
-  /* The opening: the name fades in where it belongs, then the stars, the two choices, and the first five colours one by one,
-     each one showing the whole screen in its colour. A touch ends it at once. */
-  html.intro #snow { opacity: 0; }
-  html.intro.i-stars #snow { opacity: 1; transition: opacity 2.2s ease; }
-  html.intro #builder * { visibility: hidden; }
-  html.intro #builder h1 { visibility: visible; opacity: 0; transition: opacity 2.4s ease; }
-  html.intro.i-name #builder h1 { opacity: 1; }
-  html.intro.i-type #builder *:not(h1) { visibility: visible; animation: introIn 1.4s ease both; }
-  @keyframes introIn { from { opacity: 0; } to { opacity: 1; } }
+  /* The opening, every visit: everything fades in softly together (about a second), then the first five shades are shown one by one
+     over the whole screen, each marked as chosen while it shows. A touch ends it at once. */
+  html.intro body > *:not(script):not(style) { animation: introIn 1s ease 0.1s both; }
+  html.intro body { transition: background-color 0.7s ease; }
+  html.intro #builder * { transition: color 0.7s ease, border-color 0.7s ease, background-color 0.7s ease; }
+  @keyframes introIn { from { opacity: 0; } }
   /* The shades: five in view, an arrow beneath, and the rest in the space kept for them (nothing below ever moves). */
   .w-shades { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
   .w-shades .w-arrow { position: absolute; left: 50%; margin: 0 0 0 -22px; top: 0; transition: top 0.45s ease; }
@@ -933,7 +930,7 @@
   var t = [], done = false;
   function stop() {
     if (done) return; done = true; t.forEach(clearTimeout);
-    h.className = h.className.replace(/\s*\b(intro|i-name|i-stars|i-type)\b/g, '');
+    h.className = h.className.replace(/\s*\b(intro)\b/g, '');
     try { document.dispatchEvent(new Event('intro-end')); } catch (e) {}
     ['pointerdown', 'keydown'].forEach(function (n) { document.removeEventListener(n, skip, true); });
   }
@@ -943,10 +940,8 @@
     if (e.type === 'pointerdown') { e.preventDefault(); e.stopPropagation(); var eat = function (c) { c.preventDefault(); c.stopPropagation(); }; document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 600); }
   }
   ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, skip, true); });
-  t.push(setTimeout(function () { h.className += ' i-name'; }, 300));
-  t.push(setTimeout(function () { h.className += ' i-stars'; }, 2700));
-  t.push(setTimeout(function () { h.className += ' i-type'; }, 4900));
-  t.push(setTimeout(stop, 6600));
+  t.push(setTimeout(function () { try { document.dispatchEvent(new Event('intro-dots')); } catch (e) {} }, 1400));
+  t.push(setTimeout(stop, 9600));
 })();
 </script>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -1094,7 +1089,7 @@
     lemon: { name: 'Pastel yellow', bg: '#f8efc4', ink: '#55450f', gold: '#8a7122', paper: '#fffdf7', paperInk: '#55450f', scheme: 'light' },
     lilac: { name: 'Pastel purple', bg: '#e4dbf3', ink: '#3a2560', gold: '#8a7122', paper: '#fffdf7', paperInk: '#3a2560', scheme: 'light' },
     black: { name: 'Black', bg: '#0b0b0d', ink: '#f4ecd8', gold: '#dcc04e', paper: '#f4ecd8', paperInk: '#16161a', scheme: 'dark' },
-    white: { name: 'Ivory', bg: '#fbf7e6', ink: '#7a5c0c', gold: '#7a5c0c', paper: '#fffdf2', paperInk: '#5b430a', scheme: 'light', stars: { glow: [196, 146, 24], core: [168, 120, 10], hot: [140, 96, 0], white: [206, 160, 44], ray: [184, 136, 20] } },
+    white: { name: 'Ivory', bg: '#f8f2dc', ink: '#7a5c0c', gold: '#7a5c0c', paper: '#fffdf2', paperInk: '#5b430a', scheme: 'light', stars: { glow: [196, 146, 24], core: [168, 120, 10], hot: [140, 96, 0], white: [206, 160, 44], ray: [184, 136, 20] } },
     forest: { name: 'Forest green', bg: '#173a2b', ink: '#f3ead6', gold: '#dcc04e', paper: '#f3ead6', paperInk: '#163a2a', scheme: 'dark', hidden: true }
   };
   var ORN = {
@@ -1671,6 +1666,21 @@
     } catch (err) {}
   }
 
+  // The opening: the page fades in (CSS), then the first five shades are shown one by one over the whole screen, each marked as
+  // chosen while it shows, and the real choice is put back at the end.
+  var introOrig = null, introMark = null;
+  document.addEventListener('intro-dots', function () {
+    var h = document.documentElement; if (!/(^|\s)intro(\s|$)/.test(h.className) || step.kind !== 'type') return;
+    var dots = Array.prototype.slice.call(wBody.querySelectorAll('.w-dots .w-swatch'), 0, 5), all = Array.prototype.slice.call(wBody.querySelectorAll('.w-swatch')), i = 0; introOrig = state.theme;
+    var mark = function (th) { all.forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.theme === th ? 'true' : 'false'); }); };
+    introMark = mark;
+    (function next() {
+      if (!/(^|\s)intro(\s|$)/.test(h.className)) return;
+      if (i >= dots.length) { state.theme = introOrig; applyTheme(); mark(introOrig); return; }
+      var d = dots[i++]; state.theme = d.dataset.theme; applyTheme(); mark(d.dataset.theme); setTimeout(next, 1500);
+    })();
+  });
+  document.addEventListener('intro-end', function () { if (introOrig && THEMES[introOrig]) { state.theme = introOrig; applyTheme(); if (introMark) introMark(introOrig); } introOrig = null; introMark = null; });
   function applyTheme() {
     var t = THEMES[state.theme], s = document.body.style, light = t.scheme === 'light';
     s.setProperty('--bg', t.bg); s.setProperty('--ink', t.ink); s.setProperty('--gold', t.gold);
