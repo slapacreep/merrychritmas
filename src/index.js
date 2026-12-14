@@ -117,7 +117,7 @@ async function cardPage(env, url, occ, named) {
 // The background of each shade, so a kept card opens on its own colour.
 const SHADES = {
   deep: '#12291f', forest: '#173a2b', pine: '#1f4a37', berry: '#5a0f28', wine: '#350914',
-  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#ffffff',
+  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#1f3954', sky: '#d5e3f1', white: '#fbf7e6',
   purple: '#14021f', gold: '#eddc94', lemon: '#f8efc4', lilac: '#e4dbf3'
 };
 // Only the occasion, the shade and a short local id: nothing that says who the card is for.

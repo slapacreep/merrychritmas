@@ -1,0 +1,10 @@
+import http from 'node:http'; import { readFileSync } from 'node:fs'; import { chromium } from 'playwright';
+const html = readFileSync(new URL('../source/index.html', import.meta.url));
+const srv = http.createServer((q, r) => { if (q.url === '/' || q.url.startsWith('/?')) { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.setHeader('content-type', 'application/json'); r.end('{}'); } }).listen(8799);
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH }); const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+const p = await c.newPage(); await p.goto('http://127.0.0.1:8799/'); await p.waitForTimeout(1200);
+await p.click('.w-swatch[data-theme="white"]'); await p.waitForTimeout(900);
+await p.screenshot({ path: '/tmp/ivory1.png' });
+await p.click('.w-type button >> nth=0').catch(() => {}); await p.waitForTimeout(500); await p.click('#w-next').catch(() => {}); await p.waitForTimeout(900);
+await p.screenshot({ path: '/tmp/ivory2.png' });
+await b.close(); srv.close();
