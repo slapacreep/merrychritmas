@@ -1,74 +1,144 @@
 product_id,product_name,product_description,price_lookup_key,currency,unit_amount,interval,countries
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aed_b1,aed,3849,month,AE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_amd_b4,amd,179900,month,AM
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ars_b4,ars,539900,month,AR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b1,aud,1549,month,AU CC CX HM NF
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b4,aud,699,month,NR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_aud_b5,aud,449,month,KI TV
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_azn_b4,azn,799,month,AZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_bdt_b5,bdt,37900,month,BD
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_bob_b4,bob,3249,month,BO
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_brl_b4,brl,2599,month,BR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_cad_b1,cad,1449,month,CA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_chf_b1,chf,849,month,CH LI
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_clp_b3,clp,6499,month,CL
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_cny_b3,cny,4899,month,CN
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_cop_b4,cop,1899900,month,CO
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_crc_b3,crc,339900,month,CR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_czk_b2,czk,18900,month,CZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_dkk_b1,dkk,6949,month,DK FO GL
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_dop_b4,dop,28900,month,DO
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_egp_b5,egp,14900,month,EG
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b1,eur,949,month,AD AT AX BE BL DE FI FR IE IT LU MC NL SM VA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b2,eur,799,month,CY EE ES GF GP GR HR LT MF MQ MT PM PT RE SI SK TF
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_eur_b3,eur,599,month,BG LV YT
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gbp_b1,gbp,799,month,FK GB GG GI IM JE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gbp_b2,gbp,699,month,GS IO SH
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gel_b4,gel,1249,month,GE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ghs_b5,ghs,3349,month,GH
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_gtq_b4,gtq,3599,month,GT
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_hkd_b1,hkd,8049,month,HK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_huf_b3,huf,239900,month,HU
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_idr_b4,idr,7599900,month,ID
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ils_b1,ils,3449,month,IL
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_inr_b5,inr,28900,month,IN
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_jpy_b2,jpy,1399,month,JP
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_kes_b5,kes,39900,month,KE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_krw_b2,krw,12999,month,KR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_kzt_b4,kzt,239900,month,KZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_lkr_b5,lkr,92900,month,LK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mad_b4,mad,4299,month,MA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mad_b5,mad,2899,month,EH
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_mxn_b3,mxn,11900,month,MX
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_myr_b3,myr,2899,month,MY
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ngn_b5,ngn,479900,month,NG
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nok_b1,nok,10900,month,BV NO SJ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_npr_b5,npr,40900,month,NP
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nzd_b1,nzd,1749,month,NZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_nzd_b2,nzd,1499,month,CK NU PN TK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pen_b4,pen,1749,month,PE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_php_b4,php,26900,month,PH
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pkr_b5,pkr,86900,month,PK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pln_b3,pln,2599,month,PL
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_pyg_b4,pyg,35999,month,PY
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_qar_b1,qar,3749,month,QA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_ron_b3,ron,3049,month,RO
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_sar_b2,sar,3349,month,SA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_sek_b1,sek,9900,month,SE
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_sgd_b1,sgd,1349,month,SG
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_thb_b3,thb,22900,month,TH
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_try_b4,try,19900,month,TR
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_twd_b2,twd,27900,month,TW
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_tzs_b5,tzs,809900,month,TZ
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_uah_b4,uah,21900,month,UA
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b2,usd,899,month,AI AS AW BB BH BN BQ BS CW GU MO MP NC OM PF PR SX TC UM VG VI
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b3,usd,699,month,AG AL AQ BA GA GD KN LC ME MK MS MU MV PA RS RU SC TT WF XK
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b4,usd,499,month,BW BY BZ CV DM EC FJ GQ GY JM JO KH LB MD MN NA PS PW SR SV TN TO VC VU WS
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b5,usd,349,month,AF AO BF BI BJ BT CD CF CG CI CM CU DJ DZ ER ET FM GM GN GW HN HT IQ IR KG KM KP LA LR LS LY MG MH ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS ST SY SZ TD TG TJ TL TM UG UZ VE YE ZM ZW
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_usd_b6,usd,999,month,BM IS KW KY US
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_uyu_b3,uyu,27900,month,UY
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_vnd_b4,vnd,119999,month,VN
-ay_plan_240,"Always Yours, plan: 240 sends a year","240 sends a year, everything included.",people_240_zar_b4,zar,8449,month,ZA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_aed_b1,aed,10900,quarter,AE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_amd_b4,amd,489900,quarter,AM
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_ars_b4,ars,1499900,quarter,AR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_aud_b1,aud,4199,quarter,AU CC CX HM NF
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_aud_b4,aud,1899,quarter,NR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_aud_b5,aud,1249,quarter,KI TV
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_azn_b4,azn,2199,quarter,AZ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_bdt_b5,bdt,99900,quarter,BD
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_bob_b4,bob,8899,quarter,BO
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_brl_b4,brl,7149,quarter,BR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_cad_b1,cad,3949,quarter,CA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_chf_b1,chf,2299,quarter,CH LI
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_clp_b3,clp,17999,quarter,CL
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_cny_b3,cny,12900,quarter,CN
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_cop_b4,cop,5299900,quarter,CO
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_crc_b3,crc,939900,quarter,CR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_czk_b2,czk,52900,quarter,CZ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_dkk_b1,dkk,18900,quarter,DK FO GL
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_dop_b4,dop,78900,quarter,DO
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_egp_b5,egp,41900,quarter,EG
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_eur_b1,eur,2549,quarter,AD AT AX BE BL DE FI FR IE IT LU MC NL SM VA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_eur_b2,eur,2199,quarter,CY EE ES GF GP GR HR LT MF MQ MT PM PT RE SI SK TF
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_eur_b3,eur,1649,quarter,BG LV YT
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_gbp_b1,gbp,2199,quarter,FK GB GG GI IM JE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_gbp_b2,gbp,1849,quarter,GS IO SH
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_gel_b4,gel,3449,quarter,GE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_ghs_b5,ghs,9249,quarter,GH
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_gtq_b4,gtq,9899,quarter,GT
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_hkd_b1,hkd,21900,quarter,HK
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_huf_b3,huf,659900,quarter,HU
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_idr_b4,idr,20999900,quarter,ID
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_ils_b1,ils,9449,quarter,IL
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_inr_b5,inr,79900,quarter,IN
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_jpy_b2,jpy,3699,quarter,JP
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_kes_b5,kes,109900,quarter,KE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_krw_b2,krw,34999,quarter,KR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_kzt_b4,kzt,659900,quarter,KZ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_lkr_b5,lkr,259900,quarter,LK
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_mad_b4,mad,11900,quarter,MA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_mad_b5,mad,7899,quarter,EH
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_mxn_b3,mxn,33900,quarter,MX
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_myr_b3,myr,7999,quarter,MY
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_ngn_b5,ngn,1299900,quarter,NG
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_nok_b1,nok,28900,quarter,BV NO SJ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_npr_b5,npr,109900,quarter,NP
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_nzd_b1,nzd,4849,quarter,NZ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_nzd_b2,nzd,4099,quarter,CK NU PN TK
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_pen_b4,pen,4749,quarter,PE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_php_b4,php,72900,quarter,PH
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_pkr_b5,pkr,239900,quarter,PK
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_pln_b3,pln,7149,quarter,PL
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_pyg_b4,pyg,98999,quarter,PY
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_qar_b1,qar,9900,quarter,QA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_ron_b3,ron,8449,quarter,RO
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_sar_b2,sar,9149,quarter,SA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_sek_b1,sek,27900,quarter,SE
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_sgd_b1,sgd,3749,quarter,SG
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_thb_b3,thb,63900,quarter,TH
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_try_b4,try,53900,quarter,TR
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_twd_b2,twd,76900,quarter,TW
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_tzs_b5,tzs,2199900,quarter,TZ
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_uah_b4,uah,58900,quarter,UA
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_usd_b2,usd,2499,quarter,AI AS AW BB BH BN BQ BS CW GU MO MP NC OM PF PR SX TC UM VG VI
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_usd_b3,usd,1949,quarter,AG AL AQ BA GA GD KN LC ME MK MS MU MV PA RS RU SC TT WF XK
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_usd_b4,usd,1349,quarter,BW BY BZ CV DM EC FJ GQ GY JM JO KH LB MD MN NA PS PW SR SV TN TO VC VU WS
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_usd_b5,usd,899,quarter,AF AO BF BI BJ BT CD CF CG CI CM CU DJ DZ ER ET FM GM GN GW HN HT IQ IR KG KM KP LA LR LS LY MG MH ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS ST SY SZ TD TG TJ TL TM UG UZ VE YE ZM ZW
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_usd_b6,usd,2749,quarter,BM IS KW KY US
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_uyu_b3,uyu,75900,quarter,UY
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_vnd_b4,vnd,329999,quarter,VN
+ay_plan_quarterly,"Always Yours, quarterly plan","60 sends a quarter, everything included. Cancel anytime, free.",people_quarter_zar_b4,zar,22900,quarter,ZA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_aed_b1,aed,949,week,AE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_amd_b4,amd,44900,week,AM
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_ars_b4,ars,129900,week,AR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_aud_b1,aud,399,week,AU CC CX HM NF
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_aud_b4,aud,179,week,NR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_aud_b5,aud,119,week,KI TV
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_azn_b4,azn,199,week,AZ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_bdt_b5,bdt,9449,week,BD
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_bob_b4,bob,799,week,BO
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_brl_b4,brl,649,week,BR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_cad_b1,cad,349,week,CA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_chf_b1,chf,209,week,CH LI
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_clp_b3,clp,1599,week,CL
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_cny_b3,cny,1199,week,CN
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_cop_b4,cop,479900,week,CO
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_crc_b3,crc,84900,week,CR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_czk_b2,czk,4799,week,CZ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_dkk_b1,dkk,1749,week,DK FO GL
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_dop_b4,dop,7149,week,DO
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_egp_b5,egp,3799,week,EG
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_eur_b1,eur,239,week,AD AT AX BE BL DE FI FR IE IT LU MC NL SM VA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_eur_b2,eur,199,week,CY EE ES GF GP GR HR LT MF MQ MT PM PT RE SI SK TF
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_eur_b3,eur,159,week,BG LV YT
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_gbp_b1,gbp,199,week,FK GB GG GI IM JE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_gbp_b2,gbp,169,week,GS IO SH
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_gel_b4,gel,299,week,GE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_ghs_b5,ghs,849,week,GH
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_gtq_b4,gtq,899,week,GT
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_hkd_b1,hkd,1999,week,HK
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_huf_b3,huf,59900,week,HU
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_idr_b4,idr,1899900,week,ID
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_ils_b1,ils,849,week,IL
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_inr_b5,inr,7299,week,IN
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_jpy_b2,jpy,339,week,JP
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_kes_b5,kes,9900,week,KE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_krw_b2,krw,3099,week,KR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_kzt_b4,kzt,59900,week,KZ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_lkr_b5,lkr,22900,week,LK
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_mad_b4,mad,1099,week,MA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_mad_b5,mad,699,week,EH
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_mxn_b3,mxn,3099,week,MX
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_myr_b3,myr,749,week,MY
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_ngn_b5,ngn,119900,week,NG
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_nok_b1,nok,2649,week,BV NO SJ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_npr_b5,npr,9900,week,NP
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_nzd_b1,nzd,449,week,NZ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_nzd_b2,nzd,349,week,CK NU PN TK
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_pen_b4,pen,449,week,PE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_php_b4,php,6649,week,PH
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_pkr_b5,pkr,21900,week,PK
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_pln_b3,pln,649,week,PL
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_pyg_b4,pyg,8999,week,PY
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_qar_b1,qar,949,week,QA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_ron_b3,ron,749,week,RO
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_sar_b2,sar,849,week,SA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_sek_b1,sek,2549,week,SE
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_sgd_b1,sgd,349,week,SG
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_thb_b3,thb,5799,week,TH
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_try_b4,try,4949,week,TR
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_twd_b2,twd,6900,week,TW
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_tzs_b5,tzs,199900,week,TZ
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_uah_b4,uah,5349,week,UA
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_usd_b2,usd,229,week,AI AS AW BB BH BN BQ BS CW GU MO MP NC OM PF PR SX TC UM VG VI
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_usd_b3,usd,179,week,AG AL AQ BA GA GD KN LC ME MK MS MU MV PA RS RU SC TT WF XK
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_usd_b4,usd,129,week,BW BY BZ CV DM EC FJ GQ GY JM JO KH LB MD MN NA PS PW SR SV TN TO VC VU WS
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_usd_b5,usd,89,week,AF AO BF BI BJ BT CD CF CG CI CM CU DJ DZ ER ET FM GM GN GW HN HT IQ IR KG KM KP LA LR LS LY MG MH ML MM MR MW MZ NE NI PG RW SB SD SL SN SO SS ST SY SZ TD TG TJ TL TM UG UZ VE YE ZM ZW
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_usd_b6,usd,249,week,BM IS KW KY US
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_uyu_b3,uyu,6849,week,UY
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_vnd_b4,vnd,29999,week,VN
+ay_plan_weekly,"Always Yours, weekly plan","5 sends a week, everything included. Cancel anytime, free.",people_week_zar_b4,zar,2099,week,ZA
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_aed_b1,aed,1449,one_time,AE
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_amd_b4,amd,66900,one_time,AM
 ay_single_card,"Always Yours, one card","One keepsake paid for by itself, no plan needed.",single_card_ars_b4,ars,199900,one_time,AR

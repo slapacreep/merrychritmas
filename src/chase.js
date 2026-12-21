@@ -7,7 +7,7 @@
 import { httpError, isFingerprint } from './card.js';
 import { verifyFingerprint } from './signing.js';
 
-const MAX_SENDS = 72, MAX_PER_INVITATION = 1000, DAY = 86400000;
+const MAX_SENDS = 72, MAX_PER_INVITATION = 1000, DAY = 86400000, YEAR = 366 * DAY;
 const isGid = g => typeof g === 'string' && /^[0-9a-f]{16}$/.test(g);
 // Only the push services of the phone and browser makers are ever called.
 const HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /(^|\.)push\.apple\.com$/, /^updates\.push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/];
@@ -15,7 +15,8 @@ export function goodEndpoint(u) {
   if (typeof u !== 'string' || u.length > 700) return '';
   try { const x = new URL(u); return x.protocol === 'https:' && !x.username && HOSTS.some(h => h.test(x.hostname)) ? x.href : ''; } catch { return ''; }
 }
-export const goodEvery = n => (n === 1 || n === 3 || n === 24 ? n : 0);
+// Hours between reminders: hourly, every 3 hours, daily or monthly (30 days); -1 is a single reminder on a chosen day.
+export const goodEvery = n => (n === 1 || n === 3 || n === 24 || n === 720 || n === -1 ? n : 0);
 function db(env) { if (!env.DB) throw httpError(503, 'Reminders are not switched on yet.'); return env.DB; }
 
 export function publicKey(env) {
@@ -37,9 +38,13 @@ export async function subscribe(env, body, now = Date.now()) {
   const n = await d.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE fp = ?').bind(body.fp).first();
   if (n && n.n >= MAX_PER_INVITATION) throw httpError(429, 'This invitation has as many reminders as it can take.');
   // Until the event, where the phone says when that is; never longer than sixty days.
-  const until = Math.min(Number.isFinite(body.until) && body.until > now ? body.until : now + 60 * DAY, now + 60 * DAY);
+  // Monthly and one-day reminders may look further ahead: up to a year.
+  const cap = every === 720 || every === -1 ? YEAR : 60 * DAY;
+  const until = Math.min(Number.isFinite(body.until) && body.until > now ? body.until : now + cap, now + cap);
+  const first = every === -1 ? (Number.isFinite(body.at) && body.at > now && body.at <= until ? body.at : 0) : now + every * 3600000;
+  if (!first) throw httpError(400, 'That reminder day has passed.');
   await d.prepare('INSERT INTO push_subs (fp, gid, endpoint, every_h, until, next_at, sent) VALUES (?, ?, ?, ?, ?, ?, 0) ON CONFLICT (fp, gid) DO UPDATE SET endpoint = excluded.endpoint, every_h = excluded.every_h, until = excluded.until, next_at = excluded.next_at')
-    .bind(body.fp, body.gid, endpoint, every, until, now + every * 3600000).run();
+    .bind(body.fp, body.gid, endpoint, every, until, first).run();
   return { ok: true };
 }
 // A guest stops their own reminders (they have replied under another name, or changed their mind).
@@ -81,6 +86,8 @@ export async function run(env, now = Date.now(), send = fetch) {
     if (status === 404 || status === 410) { await gone(); out.ended++; continue; }
     const ok = status >= 200 && status < 300;
     if (ok) out.sent++; else out.failed++;
+    // A single reminder on a chosen day is done once sent.
+    if (r.every_h < 0 && ok) { await gone(); continue; }
     await d.prepare('UPDATE push_subs SET next_at = ?, sent = sent + ? WHERE fp = ? AND gid = ?').bind(now + r.every_h * 3600000, ok ? 1 : 0, r.fp, r.gid).run();
   }
   return out;

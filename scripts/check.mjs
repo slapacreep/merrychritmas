@@ -148,7 +148,7 @@ const shades = {};
 for (const m of block('THEMES').matchAll(/^    ([a-z]+): \{[^}]*?bg: '(#[0-9a-f]{6})'/gm)) shades[m[1]] = m[2];
 const man2 = name => call('/k/app.webmanifest?o=birthday&t=' + name + '&i=0123456789abcdef').then(r => r.json());
 for (const [name, bg] of Object.entries(shades)) assert.equal((await man2(name)).background_color, bg, 'shade ' + name + ' matches the page');
-assert.equal(Object.keys(shades).length, 28); // twenty-two offered, and Forest green, Ivory and the four tans kept for cards already made in them
+assert.equal(Object.keys(shades).length, 48); // the Classic and Modern backgrounds, the star and flower colours, and the shades kept for cards already made in them
 
 // The page stores a kept card's files under the same name the offline helper keeps (a mismatch once meant offline cards lost their photo).
 const swSrc = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

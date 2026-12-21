@@ -43,8 +43,9 @@ async function stripe(env, method, path, body) {
   throw httpError(502, 'The payment page could not be reached. Please try again in a moment.');
 }
 
-// One thing is sold: the plan. Stripe takes the payment each month until it is cancelled.
+// What is sold: the plan, which Stripe takes payment for each week or each quarter until it is cancelled, or one card by itself.
 import { toBase } from './region.js';
+import { billing } from './plans.js';
 export const oncePence = env => { const n = parseInt(env.ONCE_PENCE || '299', 10); return n > 0 ? n : 299; };
 // kind: '' a card sent on a new plan, 'plan' the plan alone (no card yet), 'once' one card paid for by itself.
 export async function createCheckout(env, { fingerprint, title, origin, affiliate, commission, pid, tier, kind, occ, cc, rg, price }) {
@@ -54,11 +55,12 @@ export async function createCheckout(env, { fingerprint, title, origin, affiliat
   if (local) pence = price.pence;
   const meta = { card: fingerprint, pid };
   if (occ) meta.occ = String(occ).slice(0, 24); if (cc) meta.cc = cc; if (rg) meta.rg = rg;
-  if (cap) meta.cap = cap; if (kind) meta.kind = kind; if (affiliate) { meta.affiliate = affiliate; meta.affiliate_share = commission; }
+  if (cap) meta.cap = cap; if (!once && tier && tier.term) meta.term = tier.term; if (kind) meta.kind = kind; if (affiliate) { meta.affiliate = affiliate; meta.affiliate_share = commission; }
   const item = once ? { quantity: 1, price_data: { currency: local ? price.currency : baseCur, unit_amount: pence, product_data: { name: (env.PRODUCT_NAME || 'Always Yours keepsake') + ', one-off', description: title } } } : env.STRIPE_PRICE_ID && standard ? { price: env.STRIPE_PRICE_ID, quantity: 1 } : { quantity: 1, price_data: {
-    currency: local ? price.currency : baseCur, unit_amount: pence, recurring: { interval: 'month' },
-    product_data: { name: env.PRODUCT_NAME || 'Always Yours, monthly', description: title } } };
-  const sub = cap ? { pid, cap } : { pid };
+    currency: local ? price.currency : baseCur, unit_amount: pence, recurring: billing(tier && tier.term),
+    product_data: { name: 'Always Yours, ' + (tier && tier.term === 'w' ? 'weekly' : 'quarterly') + (cap ? ', ' + cap + ' sends' : ''), description: title } } };
+  // The affiliate's code stays on the subscription, so each renewal can be counted for them as well.
+  const sub = { pid, ...(cap ? { cap } : {}), ...(!once && tier && tier.term ? { term: tier.term } : {}), ...(affiliate ? { affiliate } : {}) };
   const session = await stripe(env, 'POST', '/checkout/sessions', { mode: once ? 'payment' : 'subscription', line_items: [item],
     success_url: origin + (kind === 'plan' ? '/?plan=' : '/?paid=') + '{CHECKOUT_SESSION_ID}', cancel_url: origin + (kind === 'plan' ? '/#pricing' : '/?cancelled=1'),
     // An affiliate's code and their share show on the payment in Stripe too.
@@ -76,6 +78,6 @@ export async function paidSession(env, { sessionId, fingerprint }) {
 export function fromSession(session) {
   const m = session.metadata || {};
   return { id: session.id, amount: session.amount_total, currency: session.currency, affiliate: m.affiliate || null,
-    base: toBase(undefined, session.amount_total, session.currency), sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, kind: m.kind || '', email: (session.customer_details && session.customer_details.email) || session.customer_email || '' };
+    base: toBase(undefined, session.amount_total, session.currency), sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, term: m.term === 'w' || m.term === 'q' ? m.term : '', kind: m.kind || '', email: (session.customer_details && session.customer_details.email) || session.customer_email || '' };
 }
 export async function isPaid(env, args) { return !!(await paidSession(env, args)); }

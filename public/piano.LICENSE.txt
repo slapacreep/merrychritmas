@@ -5,3 +5,10 @@ Source: the Splendid Grand Piano by AKAI, released by AKAI into the public domai
 (https://github.com/sfzinstruments/SplendidGrandPiano).
 
 Licence: public domain. No permission or credit is needed; the credit in About is a courtesy.
+
+piano.js also holds seven recorded notes of a cello section and eight of a solo violin (bowed, with vibrato), each trimmed
+to about four seconds and evened in level.
+
+Source: VSCO 2: Community Edition by Versilian Studios (https://github.com/sgossner/VSCO-2-CE).
+
+Licence: CC0 1.0 Universal (public domain). No permission or credit is needed; the credit in About is a courtesy.

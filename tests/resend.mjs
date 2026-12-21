@@ -12,25 +12,21 @@ try {
   const problems = [], b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const p = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); p.on('pageerror', e => problems.push(e.message));
   await p.goto(BASE + '/'); await p.evaluate(() => localStorage.clear()); await p.reload();
+  // The occasion pages no longer carry it: Restore & resend lives in About, as its own section.
   for (const type of ['card', 'invite']) {
-    await p.click('[data-type="' + type + '"]'); await p.click('#w-next'); await p.waitForSelector('#w-resend');
-    await p.click('#w-resend'); await p.waitForSelector('#about h2');
-    assert.equal((await p.textContent('#about h2')).trim(), 'Restore & resend');
-    assert.equal(await p.$$eval('#about ol li', x => x.length), 4, 'four steps');
-    assert.match(await p.textContent('#about ol'), /Save a backup to edit it on any phone/, 'the step names the real button');
-    assert.ok(await p.$('#about input#w-restore'), 'the file chooser is on the page');
-    await p.click('#about-close'); await p.click('#w-back');
+    await p.click('[data-type="' + type + '"]'); await p.click('#w-next'); await p.waitForTimeout(300);
+    assert.equal(await p.$('#w-resend'), null, 'not on the ' + type + ' page'); await p.click('#w-back');
   }
-  await p.click('#w-pricing'); await p.waitForSelector('.pr');
+  await p.click('#w-menu'); await p.click('#ab-pricing'); await p.waitForSelector('.pr');
   assert.match(await p.textContent('.pr'), /Edit and resend/, 'a row in the plan table');
-  assert.equal(await p.$('.pr label[for="w-restore"]'), null, 'no longer under pricing');
   await p.click('#about-close').catch(() => {});
-  await p.click('#w-about'); await p.waitForSelector('#about');
-  assert.match(await p.textContent('#about'), /Restore & resend/, 'also in About');
+  await p.click('#w-menu'); await p.waitForSelector('#about');
+  const sec = p.locator('#about details', { hasText: 'Restore & resend' }).first(); await sec.locator('summary').click();
+  assert.match(await sec.textContent(), /Save a backup to edit it on any phone/, 'the section names the real button');
   await p.click('#about-close');
   await p.goto(BASE + '/'); await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.selectOption('#w-lang', 'ja'); await p.waitForTimeout(500);
-  await p.click('[data-type="card"]'); await p.click('#w-next'); await p.click('#w-resend'); await p.waitForSelector('#about ol');
-  assert.match(await p.textContent('#about h2'), /復元して再送信/, 'translated');
+  await p.click('#w-menu'); await p.waitForSelector('#about');
+  assert.match(await p.textContent('#about'), /復元して再送信/, 'translated');
   await b.close(); assert.deepEqual(problems, []); console.log('resend ok');
 } finally { stop(); }

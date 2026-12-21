@@ -3,7 +3,7 @@
   Cache-Control: no-cache
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-4LaKKa5K3LTnM5dmFuYCKpzmP3RxkKBGlizWRi2qJ40=' 'sha256-FZAZnGQWyPdCzZtQ0ne/CUQs4mvm+jSfcoLLRyPKBKU=' 'sha256-g3K5hWTnD2xrGdW1N4g3WtQh7J7mhjhGIceh5Vu7Z7c=' 'sha256-oXsnVN6ahvGoosmed0LRTMQWWfVs4MtB+ssmRXnfqrI=' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob: data:; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-4LaKKa5K3LTnM5dmFuYCKpzmP3RxkKBGlizWRi2qJ40=' 'sha256-7U28+RwFe9DjG9Ga4/bX3L7eCpg9jClZVeWSi1se5SQ=' 'sha256-CY/aW2bbKi2VSeKTcJ0qsuxsFS5NhlQDhkZLkpUHJP8=' 'sha256-FZAZnGQWyPdCzZtQ0ne/CUQs4mvm+jSfcoLLRyPKBKU=' 'unsafe-inline' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com; font-src 'self' data:; media-src 'self' data: blob: mediastream:; connect-src 'self' data: blob: https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob: data:; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer

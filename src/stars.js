@@ -5,7 +5,7 @@
 import { httpError } from './card.js';
 import { goodEndpoint, publicKey, vapidHeader } from './chase.js';
 
-const NEVER = 9e15, MAX_TIMES = 80, MAX_PER_LINK = 60, MAX_PEOPLE_TIMES = 600, YEARS = 12 * 366 * 86400000;
+const NEVER = 9e15, MAX_TIMES = 400, MAX_PER_LINK = 60, MAX_PEOPLE_TIMES = 600, YEARS = 12 * 366 * 86400000;
 const isSid = s => typeof s === 'string' && /^[A-Za-z0-9]{8}$/.test(s);
 // A phone's own list of people has an id of its own, 'p_' and ten letters or digits, and no keepsake behind it.
 const isPid = s => typeof s === 'string' && /^p_[A-Za-z0-9]{10}$/.test(s);

@@ -6,19 +6,19 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## Keepsakes
 
-- [Birthday keepsake](https://alwaysyours.io/keepsake/birthday/): A birthday card is read once. This is opened every year: twenty lines about who they are, each behind a star, with Happy Birthday playing.
-- [Christmas keepsake](https://alwaysyours.io/keepsake/christmas/): For the person who has everything, or lives too far away to hug. Jingle Bells or Silent Night plays while they find each line you left for them.
-- [Congratulations keepsake](https://alwaysyours.io/keepsake/congratulations/): For the exam passed, the job won, the business opened, the race finished. Tell them what it took and how proud you are, with the Ode to Joy playing.
-- [Diwali keepsake](https://alwaysyours.io/keepsake/diwali/): A Diwali greeting made of light: every star is a diya holding a wish. Send it to family at home and abroad on the same evening.
-- [Eid keepsake](https://alwaysyours.io/keepsake/eid/): An Eid gift that arrives the moment the moon is sighted, wherever they are. Your duas and kind words open one star at a time, to the sound of the duff.
-- [Father's Day keepsake](https://alwaysyours.io/keepsake/fathers-day/): Many fathers are hard to buy for and rarely hear it said. Say it here, line by line, and it stays on their phone for years.
-- [Gift keepsake](https://alwaysyours.io/keepsake/gift/): Money or a voucher feels warmer with words around it. Add a gift link to the keepsake and the present arrives wrapped in what you wanted to say.
-- [Hanukkah keepsake](https://alwaysyours.io/keepsake/hanukkah/): Eight nights, and a sky of lights to match. Leave a blessing or a memory behind each star, with Oh Hanukkah playing.
-- [Good morning keepsake](https://alwaysyours.io/keepsake/good-morning/): A good morning message that is more than a text: a few bright lines to start their day, set to Grieg's Morning Mood.
-- [Mother's Day keepsake](https://alwaysyours.io/keepsake/mothers-day/): Flowers last a week. This holds the things you have never quite said to her, and she can open it whenever she misses you.
-- [Good night keepsake](https://alwaysyours.io/keepsake/good-night/): For the nights you are apart. Calm lines to end the day, behind stars, with Brahms' Lullaby playing softly.
-- [Sorry keepsake](https://alwaysyours.io/keepsake/sorry/): A sincere apology says what was wrong and what will change. Write it properly, once, and let them open it when they are ready.
-- [Thank you keepsake](https://alwaysyours.io/keepsake/thank-you/): For the teacher, the nurse, the friend who turned up. A thank-you they can keep says more than a message that scrolls away.
+- [Birthday card](https://alwaysyours.io/keepsake/birthday/): A birthday card is read once. This is opened every year: twenty lines about who they are, each behind a star, with Happy Birthday playing.
+- [Christmas card](https://alwaysyours.io/keepsake/christmas/): For the person who has everything, or lives too far away to hug. Jingle Bells or Silent Night plays while they find each line you left for them.
+- [Congratulations card](https://alwaysyours.io/keepsake/congratulations/): For the exam passed, the job won, the business opened, the race finished. Tell them what it took and how proud you are, with the Ode to Joy playing.
+- [Diwali card](https://alwaysyours.io/keepsake/diwali/): A Diwali greeting made of light: every star is a diya holding a wish. Send it to family at home and abroad on the same evening.
+- [Eid card](https://alwaysyours.io/keepsake/eid/): An Eid gift that arrives the moment the moon is sighted, wherever they are. Your duas and kind words open one star at a time, to the sound of the duff.
+- [Father's Day card](https://alwaysyours.io/keepsake/fathers-day/): Many fathers are hard to buy for and rarely hear it said. Say it here, line by line, and it stays on their phone for years.
+- [Gift card](https://alwaysyours.io/keepsake/gift/): Money or a voucher feels warmer with words around it. Add a gift link to the keepsake and the present arrives wrapped in what you wanted to say.
+- [Hanukkah card](https://alwaysyours.io/keepsake/hanukkah/): Eight nights, and a sky of lights to match. Leave a blessing or a memory behind each star, with Oh Hanukkah playing.
+- [Good morning card](https://alwaysyours.io/keepsake/good-morning/): A good morning message that is more than a text: a few bright lines to start their day, set to Grieg's Morning Mood.
+- [Mother's Day card](https://alwaysyours.io/keepsake/mothers-day/): Flowers last a week. This holds the things you have never quite said to her, and she can open it whenever she misses you.
+- [Good night card](https://alwaysyours.io/keepsake/good-night/): For the nights you are apart. Calm lines to end the day, behind stars, with Brahms' Lullaby playing softly.
+- [Sorry card](https://alwaysyours.io/keepsake/sorry/): A sincere apology says what was wrong and what will change. Write it properly, once, and let them open it when they are ready.
+- [Thank you card](https://alwaysyours.io/keepsake/thank-you/): For the teacher, the nurse, the friend who turned up. A thank-you they can keep says more than a message that scrolls away.
 
 ## Invitations
 
@@ -55,7 +55,8 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## About
 
-- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, £7.99 a month for 240 sends a year and unlimited updates.
+- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, or a plan at £1.99 a week (5 sends) or £21.99 a quarter (60 sends), with unlimited updates. Cancelling is free.
+- [Send a card online](https://alwaysyours.io/send-a-card-online/): how to send a digital card by text, WhatsApp or email, for any occasion.
 - [FAQ](https://alwaysyours.io/faq/): privacy, apps, languages, updates and limits.
 - [Never forget a birthday](https://alwaysyours.io/never-forget-a-birthday/): reminders with a ready-made greeting.
 - [Compared with other sites](https://alwaysyours.io/compare/): Paperless Post, Evite and Partiful.
@@ -71,7 +72,7 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 Always Yours, (alwaysyours.io) makes digital keepsakes and invitations. A keepsake is a sky of stars: each star holds a kind line you wrote for one person, music plays, and they can open it again for years. An invitation holds the date, place, map, music and reminders in one link.
 
 ### How much does Always Yours, cost?
-A single card with music, a photo, your voice and more is £2.99. Or the plan is £7.99 a month, with unlimited updates. Opening a card or invitation is always free for the person who receives it.
+A single card with music, a photo, your voice and more is £2.99. Or a plan is £1.99 a week or £21.99 a quarter, with unlimited updates, and cancelling is always free. Opening a card or invitation is always free for the person who receives it.
 
 ### Does the person I send it to need an app or an account?
 No. They open a link on any phone or computer. Nothing to download and no sign-up.
@@ -86,13 +87,13 @@ Yes, on a paid plan. Updates are unlimited, so the same keepsake can grow with n
 Keepsakes you have already sent keep working. A plan only covers sending new ones.
 
 ### How many cards can I send?
-The £7.99 a month plan covers 240 sends a year. Opening and viewing a keepsake is never limited.
+The weekly plan covers 5 sends a week and the quarterly plan 60 sends a quarter. Opening and viewing a keepsake is never limited.
 
 ### Which languages does it come in?
 English, Arabic, Bengali, Spanish, French, Hindi, Indonesian, Portuguese, Russian, Turkish, Urdu and Chinese.
 
 ### What occasions can I make a keepsake for?
-Birthday, a wedding, a new baby, Christmas, Eid, Diwali, Hanukkah, Mother's Day, Father's Day, congratulations, thank you, sorry, I miss you, good morning, good night and gifts.
+Birthday, a wedding, a new baby, Christmas, New Year, Eid, Diwali, Hanukkah, Mother's Day, Father's Day, congratulations, thank you, sorry, I miss you, I appreciate you, good morning, good night and gifts.
 
 ### What can an invitation do?
 It shows the date, place and map, plays music, lets guests reply yes or no with a tap, adds the event to their calendar and can remind them until they reply. A host can have up to 100 replies per invitation and can send updates later.
@@ -105,4 +106,4 @@ Yes. You can preview it, and you can send yourself a test link to see exactly wh
 
 ## Pricing
 
-One card with music, a photo and your voice is £2.99. The plan is £7.99 a month for 240 sends a year and unlimited updates. Larger plans from £9.99 a month. Cards already sent keep working if a plan ends.
+One card with music, a photo and your voice is £2.99. A plan is £1.99 a week for 5 sends a week, or £21.99 a quarter for 60, with unlimited updates. Larger plans from £9.99 a month. Cards already sent keep working if a plan ends.

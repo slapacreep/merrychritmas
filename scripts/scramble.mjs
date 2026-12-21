@@ -11,7 +11,7 @@ const from = new URL('../source/index.html', import.meta.url), to = new URL('../
   const scripts = [...s.matchAll(/<script( id="(?:nl-main|nl-config)")?>([\s\S]*?)<\/script>/g)];
   for (const m of scripts) {
     if (!m[2].trim()) continue;
-    const out = await minify(m[2], { compress: { passes: 2, drop_debugger: true }, mangle: { toplevel: false }, format: { comments: false, ascii_only: true } });
+    const out = await minify(m[2], { compress: { passes: 2, drop_debugger: true }, mangle: { toplevel: false }, format: { comments: false, ascii_only: false } });
     if (!out.code) throw new Error('could not scramble a script');
     s = s.replace(m[0], () => '<script' + (m[1] || '') + '>' + out.code.replace(/<\/script/gi, '<\\/script') + '</script>');
   }

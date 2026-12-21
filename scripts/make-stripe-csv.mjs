@@ -6,7 +6,8 @@ import { localPence, COUNTRIES, digits } from '../src/region.js';
 const out = fileURLToPath(new URL('../stripe/stripe-prices.csv', import.meta.url));
 const q = s => (/[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
 const P = [
-  { id: 'ay_plan_240', name: 'Always Yours, plan: 240 sends a year', desc: '240 sends a year, everything included.', key: 'people_240', base: 799, interval: 'month' },
+  { id: 'ay_plan_quarterly', name: 'Always Yours, quarterly plan', desc: '60 sends a quarter, everything included. Cancel anytime, free.', key: 'people_quarter', base: 2199, interval: 'quarter' },
+  { id: 'ay_plan_weekly', name: 'Always Yours, weekly plan', desc: '5 sends a week, everything included. Cancel anytime, free.', key: 'people_week', base: 199, interval: 'week' },
   { id: 'ay_single_card', name: 'Always Yours, one card', desc: 'One keepsake paid for by itself, no plan needed.', key: 'single_card', base: 299, interval: 'one_time' },
 ];
 const rows = [['product_id', 'product_name', 'product_description', 'price_lookup_key', 'currency', 'unit_amount', 'interval', 'countries']];

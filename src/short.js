@@ -7,7 +7,7 @@ import { verifyFingerprint } from './signing.js';
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 export const isShortId = s => typeof s === 'string' && /^[A-Za-z0-9]{8}$/.test(s);
-const isData = d => typeof d === 'string' && d.length >= 40 && d.length <= 20000 && /^[A-Za-z0-9_-]+$/.test(d);
+const isData = d => typeof d === 'string' && d.length >= 40 && d.length <= 64000 && /^[A-Za-z0-9_-]+$/.test(d);
 const isShade = s => typeof s === 'string' && /^[a-z]{1,12}$/.test(s);
 export const cleanTitle = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>"`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 

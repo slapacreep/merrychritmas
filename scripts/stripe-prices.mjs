@@ -20,7 +20,7 @@ for (const r of rows) {
   if (keys.has(r.price_lookup_key)) problems.push('repeated key ' + r.price_lookup_key); keys.add(r.price_lookup_key);
   if (!/^[a-z]{3}$/.test(r.currency)) problems.push('bad currency in ' + r.price_lookup_key);
   if (!/^\d+$/.test(r.unit_amount) || +r.unit_amount < 1) problems.push('bad amount in ' + r.price_lookup_key);
-  if (!['month', 'year', 'one_time'].includes(r.interval)) problems.push('bad interval in ' + r.price_lookup_key);
+  if (!['week', 'month', 'quarter', 'year', 'one_time'].includes(r.interval)) problems.push('bad interval in ' + r.price_lookup_key);
 }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const products = [...new Set(rows.map(r => r.product_id))];
@@ -40,7 +40,9 @@ for (const r of rows) {
   const found = await api('GET', '/prices?lookup_keys[]=' + encodeURIComponent(r.price_lookup_key) + '&limit=1');
   if (found.data && found.data.length) { kept++; continue; }
   const body = { product: r.product_id, currency: r.currency, unit_amount: r.unit_amount, lookup_key: r.price_lookup_key, nickname: r.product_description };
-  if (r.interval !== 'one_time') body['recurring[interval]'] = r.interval;
+  // A quarter is three months to Stripe.
+  if (r.interval === 'quarter') { body['recurring[interval]'] = 'month'; body['recurring[interval_count]'] = '3'; }
+  else if (r.interval !== 'one_time') body['recurring[interval]'] = r.interval;
   await api('POST', '/prices', body); made++;
 }
 console.log('Created ' + made + ' prices, left ' + kept + ' that already existed.');

@@ -13,20 +13,20 @@ try {
   // The local simulator may add a country of its own, so only check what we send when it does not.
   const probe = { country: '' };
   {
-    const gb = await ask('GB'); assert.equal(gb.currency, 'gbp'); assert.equal(gb.tiers[0].pence, 799);
+    const gb = await ask('GB'); assert.equal(gb.currency, 'gbp'); assert.deepEqual(gb.tiers.map(t => [t.term, t.pence]), [['q', 2199], ['w', 199]]);
     const none = await ask(''); assert.ok(none.currency);
-    const jp = await ask('JP'); assert.equal(jp.currency, 'jpy'); assert.ok(jp.tiers[0].pence > 500 && jp.tiers[0].pence < 4000, 'yen are whole');
+    const jp = await ask('JP'); assert.equal(jp.currency, 'jpy'); assert.ok(jp.tiers[0].pence > 1500 && jp.tiers[0].pence < 9000, 'yen are whole');
     const ng = await ask('NG'); assert.equal(ng.currency, 'ngn');
-    const us = await ask('US'); assert.equal(us.currency, 'usd'); assert.equal(us.tiers[0].pence, 999);
+    const us = await ask('US'); assert.equal(us.currency, 'usd'); assert.equal(us.tiers[0].pence, 2749); assert.equal(us.tiers[1].pence, 249);
     const zz = await ask('ZZ'); assert.equal(zz.currency, 'usd');
-    for (const j of [jp, ng, us, zz]) assert.ok(j.tiers.length >= 1 && j.once.pence > 0 && j.once.pence < j.tiers[0].pence && j.tiers.every((t, i, a) => !i || t.pence > a[i - 1].pence), 'one plan and one card, each priced, the card cheaper');
+    for (const j of [jp, ng, us, zz]) assert.ok(j.tiers.length === 2 && j.once.pence > 0 && j.once.pence < j.tiers[0].pence && j.tiers[1].pence < j.tiers[0].pence, 'quarterly, weekly and one card, each priced');
   }
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   const errs = [];
   for (const [cc, lang, re] of [['JP', 'ja-JP', /[¥￥]\s?\d/], ['US', 'en-US', /\$\d/], ['IN', 'en-IN', /₹\s?\d/]]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, locale: lang, extraHTTPHeaders: { 'x-country': cc } });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
-    await p.goto(BASE + '/'); await p.waitForSelector('#w-pricing'); await p.waitForTimeout(800); await p.click('#w-pricing'); await p.waitForSelector('.pr');
+    await p.goto(BASE + '/'); await p.waitForSelector('#w-menu'); await p.waitForTimeout(800); await p.click('#w-menu'); await p.click('#ab-pricing'); await p.waitForSelector('.pr');
     if (!probe.country) assert.match(await p.textContent('#w-body'), re, cc + ' sees its own currency');
     await ctx.close();
   }

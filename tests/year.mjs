@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8801;
 const html = readFileSync(ROOT + 'source/index.html');
-const server = http.createServer((q, r) => { const side = /^\/(piano|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } const m = /^\/lang\/(\w+\.json)$/.exec(q.url); if (m) { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end(readFileSync(ROOT + 'public/lang/' + m[1])); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
+const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } const m = /^\/lang\/(\w+\.json)$/.exec(q.url); if (m) { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end(readFileSync(ROOT + 'public/lang/' + m[1])); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 375, height: 760 }, acceptDownloads: true });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
@@ -25,7 +25,7 @@ try {
       { id: 'e', url: 'https://alwaysyours.io/k/e', title: 'x', occ: 'birthday', to: 'Old', at: c }]));
     localStorage.setItem('nl-received', JSON.stringify([{ id: 'r', occ: 'eid', from: 'Lee', to: 'Sam', at: a }]));
   } catch (e) {} }, [at(2), at(5), old]);
-  await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-people'); await page.click('#w-people'); await page.waitForSelector('.pp-tabs');
+  await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-tracker'); await page.click('#w-tracker'); await page.click('[data-trk="people"]'); await page.waitForSelector('.pp-tabs');
   await page.click('[data-v="year"]'); await page.waitForSelector('.py-g');
   const cells = await page.$$eval('.py-g > div', (d) => d.map((x) => x.querySelector('b').textContent + '|' + x.querySelector('span').textContent));
   assert.equal(cells[0], '4|Cards sent', 'only this year counts'); assert.equal(cells[1], '3|People remembered'); assert.equal(cells[2], '1|Cards received');

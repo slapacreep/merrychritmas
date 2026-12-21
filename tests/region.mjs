@@ -2,7 +2,7 @@
 //   node tests/region.mjs
 import assert from 'node:assert/strict';
 import { COUNTRIES, FX, localPence, toBase, countryOf, digits } from '../src/region.js';
-const env = {}, BASE = [299, 799];
+const env = {}, BASE = [199, 299, 2199];
 // Home and unknown visitors see the British price.
 assert.deepEqual(localPence(env, 'GB', 799), { currency: 'gbp', pence: 799, country: 'GB' });
 assert.equal(localPence(env, '', 799).currency, 'gbp'); assert.equal(localPence(env, '', 799).pence, 799, 'an unknown country sees the British price');
@@ -37,7 +37,7 @@ assert.ok(localPence(env, 'JP', 799).pence > 500 && localPence(env, 'JP', 799).p
 import { readFileSync } from 'node:fs';
 const split = l => { const o = []; let c = '', q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
 const csv = readFileSync(new URL('../stripe/stripe-prices.csv', import.meta.url), 'utf8').trim().split(/\r?\n/).slice(1).map(split);
-const ids = { people_240: 799, single_card: 299 };
+const ids = { people_week: 199, people_quarter: 2199, single_card: 299 };
 for (const [key, base] of Object.entries(ids)) for (const cc of Object.keys(COUNTRIES)) {
   const p = localPence(env, cc, base), row = csv.find(r => r[3].startsWith(key + '_' + p.currency + '_b') && r[7].split(' ').includes(cc));
   assert.ok(row && +row[5] === p.pence, key + ' ' + cc + ' is in the spreadsheet at what the site charges');

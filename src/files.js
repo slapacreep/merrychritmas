@@ -2,12 +2,12 @@
 // They arrive already locked (AES-GCM) in the buyer's browser, with a key that exists only in the link,
 // so what is stored here cannot be opened by the site's owner. A lifecycle rule on the bucket deletes
 // them a year after their last upload or last opening (see README).
-//   files/<id>/place   files/<id>/audio   files/<id>/voices (the sender's voice on any of the stars)   files/<id>/end (the final photo)
+//   files/<id>/place   files/<id>/audio   files/<id>/voices (the sender's voice on any of the stars)   files/<id>/end (the final photo)   files/<id>/pics (photos on stars, and a picture as the main message)
 import { httpError } from './card.js';
 import { hmac, sameText } from './token.js';
 
 export const MAX_FILE = 8 * 1024 * 1024; // up to 6 minutes of MP3 (about 6 MB), plus room for the lock
-export const NAMES = ['place', 'audio', 'voices', 'end'];
+export const NAMES = ['place', 'audio', 'voices', 'end', 'pics'];
 
 export const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 export const validName = n => NAMES.includes(n);

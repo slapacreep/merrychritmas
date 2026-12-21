@@ -6,19 +6,19 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## Keepsakes
 
-- [Birthday keepsake](https://alwaysyours.io/keepsake/birthday/): A birthday card is read once. This is opened every year: twenty lines about who they are, each behind a star, with Happy Birthday playing.
-- [Christmas keepsake](https://alwaysyours.io/keepsake/christmas/): For the person who has everything, or lives too far away to hug. Jingle Bells or Silent Night plays while they find each line you left for them.
-- [Congratulations keepsake](https://alwaysyours.io/keepsake/congratulations/): For the exam passed, the job won, the business opened, the race finished. Tell them what it took and how proud you are, with the Ode to Joy playing.
-- [Diwali keepsake](https://alwaysyours.io/keepsake/diwali/): A Diwali greeting made of light: every star is a diya holding a wish. Send it to family at home and abroad on the same evening.
-- [Eid keepsake](https://alwaysyours.io/keepsake/eid/): An Eid gift that arrives the moment the moon is sighted, wherever they are. Your duas and kind words open one star at a time, to the sound of the duff.
-- [Father's Day keepsake](https://alwaysyours.io/keepsake/fathers-day/): Many fathers are hard to buy for and rarely hear it said. Say it here, line by line, and it stays on their phone for years.
-- [Gift keepsake](https://alwaysyours.io/keepsake/gift/): Money or a voucher feels warmer with words around it. Add a gift link to the keepsake and the present arrives wrapped in what you wanted to say.
-- [Hanukkah keepsake](https://alwaysyours.io/keepsake/hanukkah/): Eight nights, and a sky of lights to match. Leave a blessing or a memory behind each star, with Oh Hanukkah playing.
-- [Good morning keepsake](https://alwaysyours.io/keepsake/good-morning/): A good morning message that is more than a text: a few bright lines to start their day, set to Grieg's Morning Mood.
-- [Mother's Day keepsake](https://alwaysyours.io/keepsake/mothers-day/): Flowers last a week. This holds the things you have never quite said to her, and she can open it whenever she misses you.
-- [Good night keepsake](https://alwaysyours.io/keepsake/good-night/): For the nights you are apart. Calm lines to end the day, behind stars, with Brahms' Lullaby playing softly.
-- [Sorry keepsake](https://alwaysyours.io/keepsake/sorry/): A sincere apology says what was wrong and what will change. Write it properly, once, and let them open it when they are ready.
-- [Thank you keepsake](https://alwaysyours.io/keepsake/thank-you/): For the teacher, the nurse, the friend who turned up. A thank-you they can keep says more than a message that scrolls away.
+- [Birthday card](https://alwaysyours.io/keepsake/birthday/): A birthday card is read once. This is opened every year: twenty lines about who they are, each behind a star, with Happy Birthday playing.
+- [Christmas card](https://alwaysyours.io/keepsake/christmas/): For the person who has everything, or lives too far away to hug. Jingle Bells or Silent Night plays while they find each line you left for them.
+- [Congratulations card](https://alwaysyours.io/keepsake/congratulations/): For the exam passed, the job won, the business opened, the race finished. Tell them what it took and how proud you are, with the Ode to Joy playing.
+- [Diwali card](https://alwaysyours.io/keepsake/diwali/): A Diwali greeting made of light: every star is a diya holding a wish. Send it to family at home and abroad on the same evening.
+- [Eid card](https://alwaysyours.io/keepsake/eid/): An Eid gift that arrives the moment the moon is sighted, wherever they are. Your duas and kind words open one star at a time, to the sound of the duff.
+- [Father's Day card](https://alwaysyours.io/keepsake/fathers-day/): Many fathers are hard to buy for and rarely hear it said. Say it here, line by line, and it stays on their phone for years.
+- [Gift card](https://alwaysyours.io/keepsake/gift/): Money or a voucher feels warmer with words around it. Add a gift link to the keepsake and the present arrives wrapped in what you wanted to say.
+- [Hanukkah card](https://alwaysyours.io/keepsake/hanukkah/): Eight nights, and a sky of lights to match. Leave a blessing or a memory behind each star, with Oh Hanukkah playing.
+- [Good morning card](https://alwaysyours.io/keepsake/good-morning/): A good morning message that is more than a text: a few bright lines to start their day, set to Grieg's Morning Mood.
+- [Mother's Day card](https://alwaysyours.io/keepsake/mothers-day/): Flowers last a week. This holds the things you have never quite said to her, and she can open it whenever she misses you.
+- [Good night card](https://alwaysyours.io/keepsake/good-night/): For the nights you are apart. Calm lines to end the day, behind stars, with Brahms' Lullaby playing softly.
+- [Sorry card](https://alwaysyours.io/keepsake/sorry/): A sincere apology says what was wrong and what will change. Write it properly, once, and let them open it when they are ready.
+- [Thank you card](https://alwaysyours.io/keepsake/thank-you/): For the teacher, the nurse, the friend who turned up. A thank-you they can keep says more than a message that scrolls away.
 
 ## Invitations
 
@@ -55,7 +55,8 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## About
 
-- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, £7.99 a month for 240 sends a year and unlimited updates.
+- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, or a plan at £1.99 a week (5 sends) or £21.99 a quarter (60 sends), with unlimited updates. Cancelling is free.
+- [Send a card online](https://alwaysyours.io/send-a-card-online/): how to send a digital card by text, WhatsApp or email, for any occasion.
 - [FAQ](https://alwaysyours.io/faq/): privacy, apps, languages, updates and limits.
 - [Never forget a birthday](https://alwaysyours.io/never-forget-a-birthday/): reminders with a ready-made greeting.
 - [Compared with other sites](https://alwaysyours.io/compare/): Paperless Post, Evite and Partiful.

@@ -36,15 +36,29 @@ const starDue = x => {
   return fetch('/api/short/ver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: v.sid }) }).then(r => r.json())
     .then(j => (j && j.ver > (v.ver || 1) ? keep(j.ver).then(() => true) : false)).catch(() => false);
 };
+// For whoever made an invitation: a note per invitation, holding its key to the replies. When a push comes, the phone
+// asks how many replies there are and when the last came; a newer one than last time is a new reply, and is shown.
+const hostDue = x => {
+  const v = x.v, ask = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  const save = nv => caches.open(CHASE).then(c => c.put(x.id, new Response(JSON.stringify(nv), { headers: { 'Content-Type': 'application/json' } })));
+  // A new reply, or (on a shared itinerary or to-do list) a new check-in: whichever came, the notice says so.
+  return Promise.all([ask('/api/rsvp/count', { fp: v.fp, key: v.key }), v.steps ? ask('/api/steps/count', { fp: v.fp, key: v.key }) : null]).then(([r, s]) => {
+    const rNew = r && r.at > (v.at || 0), sNew = s && s.at > (v.sat || 0);
+    if (!rNew && !sNew) return false;
+    const nv = { ...v, at: rNew ? r.at : v.at, sat: sNew ? s.at : v.sat };
+    if (sNew && !rNew && v.title2) x.v = { ...nv, title: v.title2, url: v.url2 || v.url };
+    return save(nv).then(() => true);
+  });
+};
 const notice = x => self.registration.showNotification(String(x.v.title || 'Always Yours,').slice(0, 60), { body: String(x.v.body || '').slice(0, 80), tag: x.id, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: x.v.url } });
 self.addEventListener('push', e => e.waitUntil(waiting().then(list => {
   // A phone with nothing waiting no longer wants these: stop them at the source, having shown the one notice a push must show.
   if (!list.length) return self.registration.showNotification('Always Yours,', { tag: 'nl-chase', icon: '/icon-192.png' }).then(() => self.registration.pushManager.getSubscription()).then(s => s && s.unsubscribe());
-  const chases = list.filter(x => x.v.kind !== 'star'), starry = list.filter(x => x.v.kind === 'star');
-  return Promise.all(starry.map(x => starDue(x).then(due => (due ? x : null)))).then(due => {
+  const chases = list.filter(x => x.v.kind !== 'star' && x.v.kind !== 'host'), starry = list.filter(x => x.v.kind === 'star'), hosts = list.filter(x => x.v.kind === 'host');
+  return Promise.all(starry.map(x => starDue(x).then(due => (due ? x : null))).concat(hosts.map(x => hostDue(x).then(due => (due ? x : null))))).then(due => {
     const show = chases.concat(due.filter(Boolean));
-    // A push must show something: if no moment has quite come, the nearest keepsake is named.
-    return Promise.all((show.length ? show : starry.slice(0, 1)).map(notice));
+    // A push must show something: if no moment has quite come, the nearest keepsake (or invitation) is named.
+    return Promise.all((show.length ? show : starry.concat(hosts).slice(0, 1)).map(notice));
   });
 })));
 self.addEventListener('notificationclick', e => {

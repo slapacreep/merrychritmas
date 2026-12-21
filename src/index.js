@@ -17,6 +17,7 @@
 //   POST /api/aff/visit      { code }             counts a visit to an affiliate link (a number, nothing about the visitor)
 //   POST /api/contact        { kind, name, email, body }  a message or suggestion for the owner
 //   POST /api/stripe/webhook                      Stripe confirms a payment: records an affiliate's sale
+//   POST /api/steps, /api/steps/list, /api/steps/count   check-ins on a shared itinerary or to-do list (locked text only)
 //   GET|PUT|DELETE /api/file?id=&n=place|audio|voices|end   the card's locked photos, music, voices or final photo (PUT and DELETE need the edit key)
 //   GET  /k/<occasion>       the card page; the card itself is after the # and never reaches this server
 //   GET  /k/app.webmanifest  what an Android phone needs to keep a card on its Home Screen
@@ -29,8 +30,12 @@ import { createCheckout, paidSession, fromSession, oncePence } from './payments.
 import * as region from './region.js';
 import * as aff from './affiliates.js';
 import * as rsvp from './rsvp.js';
+import * as steps from './steps.js';
+import * as storage from './storage.js';
 import * as note from './note.js';
 import * as short from './short.js';
+import * as tr from './translate.js';
+import * as mystories from './mystories.js';
 import * as subs from './subs.js';
 import * as plans from './plans.js';
 import { sendMail, mailReady } from './mail.js';
@@ -42,6 +47,7 @@ import * as stats from './stats.js';
 import { validId, validName, editKey, keyMatches, putFile, getFile, MAX_FILE } from './files.js';
 import { secure, cspWith } from './security.js';
 import { sameText } from './token.js';
+import { downPage } from './down.js';
 import { STUDIO, STUDIO_CARD } from '../studio/pages.js';
 
 function money(pence, cur) {
@@ -65,7 +71,7 @@ const origin = (env, url) => (env.PUBLIC_URL || url.origin).replace(/\/+$/, '');
 
 async function readJson(request) {
   const text = await request.text();
-  if (text.length > 64 * 1024) throw httpError(413, 'That request is too large.');
+  if (text.length > 160 * 1024) throw httpError(413, 'That request is too large.');
   let v; try { v = JSON.parse(text || '{}'); } catch (err) { throw httpError(400, 'That could not be read. Please try again.'); }
   // Always an object: null, a number, text or a list would trip every route that reads a field from it.
   if (v === null || typeof v !== 'object' || Array.isArray(v)) throw httpError(400, 'That could not be read. Please try again.');
@@ -120,6 +126,8 @@ async function cardPage(env, url, occ, named) {
 // The background of each shade, so a kept card opens on its own colour.
 const SHADES = {
   deep: '#12291f', forest: '#173a2b', pine: '#3a4f45', berry: '#5c3a44', wine: '#350914',
+  charcoal: '#333333', cream: '#f7f4ef', graphite: '#262626', porcelain: '#fafaf8', peony: '#e48aac', butter: '#f7e6a6', scarlet: '#a8102c', sagecream: '#8a9a86', darkgold: '#8a6a14', goldleaf: '#a8812a', hotpink: '#ff3d97',
+  champagne: '#d4af37', emerald: '#046307', navy: '#0b1d3a', burgundy: '#6b1d2f', plum: '#4a2e35', sage: '#8a9a86', dusty: '#c48b9f', taupe: '#b3a190', terracotta: '#c86d51',
   midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#3a4a5c', sky: '#d5e3f1', white: '#f8f2dc',
   purple: '#47394f', gold: '#3b1b52', lemon: '#f8efc4', lilac: '#e4dbf3',
   green: '#1f4a37', blue: '#1f3954', red: '#5a0f28', violet: '#230b30', snow: '#ffffff', deepgold: '#3e2b19', richgold: '#775431', mutedgold: '#695949', sand: '#eadccc', deeporange: '#4b210c', richorange: '#9c491c', mutedorange: '#725140'
@@ -150,10 +158,12 @@ async function api(env, request, url) {
     const occ = isOccasion(body.occ) ? body.occ : 'other';
     // A sale through an affiliate's link carries their code to Stripe, with their share, so it can be counted.
     const ref = aff.validCode(body.ref) && await aff.exists(env, body.ref) ? body.ref : undefined;
-    const tier = plans.tierFor(env, body.tier), pence = kind === 'once' ? oncePence(env) : tier.pence;
+    const one = plans.tierFor(env, body.tier), qty = kind === 'once' ? 1 : plans.goodQty(env, one.term, body.qty), tier = plans.tierFor(env, body.tier, qty), pence = kind === 'once' ? oncePence(env) : one.pence;
     // Each country pays in its own currency, at a price that suits it. A country that is not known pays the British price.
+    // A pack is priced from the one plan's price in that currency, exactly as the page works it out.
     const price = env.REGIONAL === '0' ? undefined : region.localPence(env, region.countryOf(request, env), pence);
-    const commission = ref ? money(Math.round((price ? price.pence : pence) * aff.share(env)), price ? price.currency : env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
+    if (price && qty > 1) price.pence = plans.packPence(env, one.term, price.pence, qty);
+    const commission = ref ? money(Math.round((price ? price.pence : kind === 'once' ? pence : tier.pence) * aff.share(env)), price ? price.currency : env.CURRENCY) + ' (' + Math.round(aff.share(env) * 100) + '%)' : undefined;
     if (!validId(body.pid)) throw httpError(400, 'Your card could not be read. Please try again.');
     return json(200, await createCheckout(env, { fingerprint: body.fp, title: kind === 'plan' ? 'Always Yours plan' : OCCASIONS[occ].item, origin: origin(env, url), affiliate: ref, commission, pid: body.pid, tier, kind, occ, price, ...stats.geo(request) }));
   }
@@ -161,7 +171,7 @@ async function api(env, request, url) {
     // The prices for where this visitor is: the same plans, in their own currency, at a price that suits their country.
     const cc = region.countryOf(request, env), loc = p => env.REGIONAL === '0' ? { currency: (env.CURRENCY || 'gbp').toLowerCase(), pence: p } : region.localPence(env, cc, p);
     const once = loc(oncePence(env));
-    return json(200, { tiers: plans.tiers(env).map(t => ({ ...t, pence: loc(t.pence).pence })), once: { pence: once.pence }, currency: once.currency, country: cc });
+    return json(200, { steps: plans.steps(env), tiers: plans.tiers(env).map(t => ({ ...t, pence: loc(t.pence).pence })), once: { pence: once.pence }, currency: once.currency, country: cc });
   }
   if (route === 'free' && method === 'GET') return json(200, { on: await free.open(env) });
   if (route === 'link' && method === 'POST') {
@@ -172,6 +182,7 @@ async function api(env, request, url) {
     let plan, once = false;
     if (body.owner !== undefined) {
       if (!ownerMatches(env, body.owner)) throw httpError(403, 'That owner code is not right.');
+      await storage.note(env, body.id, 'owner');
     } else if (body.pkey !== undefined) {
       // A send on a plan this phone already holds.
       if (!await plans.holds(env, body.pid, body.pkey)) throw httpError(403, 'This plan could not be found on this phone.');
@@ -187,8 +198,8 @@ async function api(env, request, url) {
       // The first payment opens the plan; this keepsake is its first send.
       // A one-off card is paid for by itself: it opens no plan and uses no send.
       if (paid.test) await stats.record(env, { kind: body.once === true ? 'once' : 'card', occ: isOccasion(body.occ) ? body.occ : 'other', amount: paid.base ?? paid.amount, sid: paid.id, ...stats.geo(request) });
-      if (paid.kind === 'once' || (paid.test && body.once === true)) once = true;
-      else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap, paid.email || (paid.test ? body.email : '')); plan = await plans.use(env, body.pid, body.id); }
+      if (paid.kind === 'once' || (paid.test && body.once === true)) { once = true; await storage.note(env, body.id, paid.id); } // a one-off card: its payment is noted, so its storage can be counted
+      else { await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap || (paid.test ? plans.tierFor(env, body.term, body.qty).sends : 0), paid.email || (paid.test ? body.email : ''), paid.term || (paid.test ? body.term : '')); plan = await plans.use(env, body.pid, body.id); }
     }
     return json(200, { sig: await signFingerprint(env, body.fp), key: await editKey(env, body.id), rk: await rsvp.hostKey(env, body.fp), plan, once });
   }
@@ -201,7 +212,7 @@ async function api(env, request, url) {
     if (!paid || (!paid.test && (paid.pid !== body.pid || paid.kind !== 'plan'))) throw httpError(402, 'We could not confirm the payment. If you were charged, reply to your receipt and we will sort it out.');
     const code = paid.test ? body.ref : paid.affiliate;
     if (code) await aff.recordSale(env, { sessionId: paid.id, code, amount: paid.base ?? paid.amount, currency: paid.base == null ? paid.currency : 'gbp' }).catch(err => console.error(err));
-    await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap, paid.email || (paid.test ? body.email : ''));
+    await plans.open(env, body.pid, paid.sub, Date.now(), null, paid.cap || (paid.test ? plans.tierFor(env, body.term, body.qty).sends : 0), paid.email || (paid.test ? body.email : ''), paid.term || (paid.test ? body.term : ''));
     return json(200, { plan: { key: await plans.planKey(env, body.pid), ...(await plans.status(env, body.pid)) } });
   }
   // Back on a new phone: the email paid with is sent a link, good once for fifteen minutes in the browser that asked.
@@ -224,6 +235,18 @@ async function api(env, request, url) {
     const body = await readJson(request);
     if (!await plans.holds(env, body.pid, body.key)) throw httpError(403, 'This plan could not be found on this phone.');
     return json(200, await plans.status(env, body.pid));
+  }
+  // Cancelling: free, here in a tap, and confirmed by email when Stripe has one for the plan.
+  if (route === 'plan/cancel' && method === 'POST') {
+    const body = await readJson(request);
+    if (!await plans.holds(env, body.pid, body.key)) throw httpError(403, 'This plan could not be found on this phone.');
+    const r = await plans.cancel(env, body.pid, body.how);
+    if (r.email && mailReady(env) && body.how !== 'quote') {
+      const when = new Date(r.ends).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), back = r.back ? money(r.back, r.currency) : '';
+      const line = body.how === 'keep' ? 'Your plan carries on. Nothing has changed.' : body.how === 'end' ? 'Your plan is cancelled. It runs until ' + when + ', then stops. You will not be charged again.' : 'Your plan is cancelled and has stopped today.' + (back ? ' ' + back + ' is on its way back to your card.' : '');
+      await sendMail(env, { to: r.email, subject: body.how === 'keep' ? 'Your Always Yours plan carries on' : 'Your Always Yours plan is cancelled', text: line + '\n\nEverything you have sent stays exactly as it is.\n\nAlways yours,', html: '<p>' + line + '</p><p>Everything you have sent stays exactly as it is.</p><p>Always yours,</p>' }).catch(err => console.error('Cancel email', err && err.message));
+    }
+    return json(200, { ...(await plans.status(env, body.pid)), ends: r.ends, back: r.back, currency: r.currency });
   }
   if (route === 'plan/manage' && method === 'POST') {
     const body = await readJson(request);
@@ -253,8 +276,18 @@ async function api(env, request, url) {
   if (route === 'rsvp' && method === 'POST') {
     const body = await readJson(request), done = await rsvp.reply(env, body);
     await chase.forget(env, body.fp, body.gid); // they have replied: no more reminders
+    await rsvp.notifyHost(env, body.fp).catch(err => console.error(err)); // and the host is told, if they asked
     return json(200, done);
   }
+  if (route === 'steps' && method === 'POST') {
+    const body = await readJson(request), done = await steps.check(env, body);
+    await rsvp.notifyHost(env, body.fp).catch(err => console.error(err)); // the sender is told, if they asked
+    return json(200, done);
+  }
+  if (route === 'steps/list' && method === 'POST') return json(200, await steps.list(env, await readJson(request)));
+  if (route === 'steps/count' && method === 'POST') return json(200, await steps.count(env, await readJson(request)));
+  if (route === 'rsvp/count' && method === 'POST') return json(200, await rsvp.count(env, await readJson(request)));
+  if (route === 'rsvp/watch' && method === 'POST') return json(200, await rsvp.watch(env, await readJson(request)));
   if (route === 'push/key' && method === 'GET') return json(200, chase.publicKey(env));
   if (route === 'push/sub' && method === 'POST') return json(200, await chase.subscribe(env, await readJson(request)));
   if (route === 'push/stop' && method === 'POST') return json(200, await chase.stop(env, await readJson(request)));
@@ -268,6 +301,10 @@ async function api(env, request, url) {
     return json(200, await short.create(env, body, card));
   }
   if (route === 'short/get' && method === 'POST') return json(200, await short.get(env, await readJson(request)));
+  // The sender's own words, put into another language (and checked), when they change the card's language.
+  if (route === 'stories/save' && method === 'POST') return json(200, await mystories.save(env, await readJson(request)));
+  if (route === 'stories/get' && method === 'POST') return json(200, await mystories.get(env, await readJson(request)));
+  if (route === 'translate' && method === 'POST') return json(200, await tr.translate(env, await readJson(request)));
   if (route === 'stripe/webhook' && method === 'POST') {
     const event = await aff.stripeEvent(env, request);
     const s = event.data && event.data.object;
@@ -278,9 +315,30 @@ async function api(env, request, url) {
       await stats.record(env, { kind: p.kind === 'once' ? 'once' : p.kind === 'plan' ? 'plan' : 'card', occ: m.occ, tier: m.cap || '', seg: 'p', amount: p.base ?? p.amount, cc: m.cc, rg: m.rg, sid: p.id });
       if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.base ?? p.amount, currency: p.base == null ? p.currency : 'gbp' });
     }
+    // Every renewal counts for the affiliate too, for as long as the customer they brought keeps paying.
+    if (event.type === 'invoice.paid' && s && s.billing_reason === 'subscription_cycle' && s.amount_paid > 0) {
+      const md = (s.subscription_details && s.subscription_details.metadata) || (s.parent && s.parent.subscription_details && s.parent.subscription_details.metadata) || {};
+      const base = region.toBase(undefined, s.amount_paid, s.currency);
+      if (md.affiliate) await aff.recordSale(env, { sessionId: s.id, code: md.affiliate, amount: base ?? s.amount_paid, currency: base == null ? s.currency : 'gbp' });
+    }
     return json(200, { received: true });
   }
   // A business enquiry: only the industry, counted.
+  // Unsend: the sender takes a card or invitation back. Only whoever holds its host key (given to the sender alone
+  // when the link was made) can do it. From then on the link opens to a short note that it was unsent.
+  if (route === 'unsend' && method === 'POST') {
+    const body = await readJson(request);
+    if (!isFingerprint(body.fp) || typeof body.key !== 'string' || !sameText(body.key, await rsvp.hostKey(env, body.fp))) throw httpError(403, 'This cannot be unsent from here.');
+    if (!env.DB) throw httpError(503, 'Unsend is not switched on yet.');
+    await env.DB.prepare('INSERT OR IGNORE INTO unsent (fp, at) VALUES (?, ?)').bind(body.fp, Date.now()).run();
+    return json(200, { ok: true });
+  }
+  if (route === 'gone' && method === 'POST') {
+    const body = await readJson(request);
+    if (!isFingerprint(body.fp) || !env.DB) return json(200, { gone: false });
+    let row = null; try { row = await env.DB.prepare('SELECT 1 AS x FROM unsent WHERE fp = ?').bind(body.fp).first(); } catch (err) {}
+    return json(200, { gone: !!row });
+  }
   if (route === 'stat' && method === 'POST') {
     const body = await readJson(request);
     if (body.k === 'enquiry') await stats.record(env, { kind: 'enquiry', occ: String(body.ind || '').slice(0, 16), seg: 'b', ...stats.geo(request) });
@@ -299,6 +357,8 @@ async function api(env, request, url) {
     if (!ownerMatches(env, body.code)) throw httpError(403, 'That code is not right.');
     if (route === 'owner/overview') return json(200, await aff.overview(env));
     if (route === 'owner/stats') return json(200, await stats.ownerReport(env, body));
+    if (route === 'owner/storage') return json(200, await storage.report(env));
+    if (route === 'owner/storage.csv') return new Response(storage.csv(await storage.report(env)), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="storage-by-customer.csv"', 'Cache-Control': 'no-store' } });
     if (route === 'owner/report') return new Response(await aff.report(env), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="affiliate-payments.csv"', 'Cache-Control': 'no-store' } });
     if (route === 'owner/open') return json(200, await aff.ownerOpen(env, body.aff));
     if (route === 'owner/paid') return json(200, await aff.markPaid(env, { code: body.aff, amount: body.amount, note: body.note }));
@@ -359,7 +419,15 @@ function studio(env, request, url) {
 
 export default {
   async fetch(request, env) {
-    return secure(await route(request, env));
+    // Whatever goes wrong, a visitor never sees a broken page: only the quiet black one that says we will be back.
+    const page = request.method === 'GET' && !new URL(request.url).pathname.startsWith('/api/');
+    try {
+      if (page && env.MAINTENANCE === '1' && !/\.(js|css|json|png|jpg|svg|ico|woff2|webmanifest|txt|xml)$/.test(new URL(request.url).pathname)) return secure(downPage(request));
+      return secure(await route(request, env));
+    } catch (err) {
+      console.error(err && err.stack || err);
+      return page ? downPage(request) : new Response(JSON.stringify({ error: 'Something went wrong. Please try again.' }), { status: 500, headers: { 'content-type': 'application/json' } });
+    }
   },
   // The timer (see [triggers] in wrangler.toml): reminds guests who asked to be reminded and have not yet replied.
   async scheduled(event, env, ctx) {
@@ -373,7 +441,7 @@ export default {
 // within a minute: nothing about a visitor is stored. (Cloudflare's own rate-limiting rules, in the dashboard, add a second
 // wall in front of this one; see README.)
 const HITS = new Map();
-const OPEN_FORMS = /^\/api\/(plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|star\/sub|push\/sub|short|rsvp)/;
+const OPEN_FORMS = /^\/api\/(translate|plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|stories|star\/sub|push\/sub|short|rsvp|steps)/;
 function throttled(request, env, url) {
   if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1' && !env.STRIPE_SECRET_KEY) || url.pathname === '/api/stripe/webhook') return false;
   const ip = request.headers.get('cf-connecting-ip') || 'x', open = OPEN_FORMS.test(url.pathname), now = Math.floor(Date.now() / 60000);
@@ -401,6 +469,7 @@ async function route(request, env) {
     } catch (err) {
       const status = err.status || 500;
       if (status >= 500) console.error(err && err.stack || err);
+      if (status >= 500 && request.method === 'GET' && !url.pathname.startsWith('/api/')) return downPage(request);
       return json(status, { error: status >= 500 && !err.status ? 'Something went wrong. Please try again.' : err.message });
     }
 }

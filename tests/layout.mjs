@@ -72,16 +72,16 @@ try {
   for (const [w, h] of SIZES) {
     const L = w + 'x' + h;
     // The first screen, with the other shades open and folded.
-    let p = await page(w, h); await check(p, L + ' first screen'); await p.click('#w-shades'); await p.waitForTimeout(600); await check(p, L + ' first screen, shades open');
+    let p = await page(w, h); await check(p, L + ' first screen');
     // The pages that open from the first screen.
-    for (const [sel, nm] of [['#w-pricing', 'pricing'], ['#w-about', 'about'], ['#w-biz', 'business']]) {
-      const q = await page(w, h); if (await q.$(sel)) { await q.click(sel); await q.waitForTimeout(500); await check(q, L + ' ' + nm + ' page'); if (nm === 'business') { await q.click('[data-bzind]').catch(() => {}); await q.waitForTimeout(300); await check(q, L + ' business step 2'); } } await q.context().close();
+    for (const [sel, nm] of [['#ab-pricing', 'pricing'], ['#w-menu', 'menu'], ['#w-biz', 'business']]) {
+      const q = await page(w, h); if (nm === 'pricing') { await q.click('#w-menu'); await q.waitForTimeout(700); } if (await q.$(sel)) { await q.click(sel); await q.waitForTimeout(500); await check(q, L + ' ' + nm + ' page'); if (nm === 'business') { await q.click('[data-bzind]').catch(() => {}); await q.waitForTimeout(300); await check(q, L + ' business step 2'); } } await q.context().close();
     }
     // A keepsake, step by step.
-    await p.reload(); await p.waitForSelector('[data-type="card"]'); await p.click('[data-type="card"]');
+    await p.reload(); await p.waitForSelector('[data-type="card"]'); await p.click('[data-type="card"]'); 
     for (let i = 0; i < 12; i++) {
       await p.waitForTimeout(220); await check(p, L + ' keepsake step ' + i);
-      if (await p.$('#pay-row')) break;
+      if (await p.$('#buy-card')) break;
       const inp = await p.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('Grace');
       const occ = await p.$('[data-occ="christmas"]'); if (occ) await occ.click();
       const ta = await p.$('#c-0'); if (ta && !(await ta.inputValue())) await ta.fill('You are loved.');

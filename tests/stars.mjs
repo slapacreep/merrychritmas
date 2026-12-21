@@ -16,7 +16,7 @@ try {
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const m = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); m.on('pageerror', e => problems.push('maker: ' + e.message));
   await m.goto(BASE + '/'); await m.evaluate(() => localStorage.clear()); await m.reload();
-  await m.click('[data-type="card"]'); await m.click('#w-next'); await m.click('[data-occ="birthday"]'); await m.click('#w-next'); await m.click('#w-next');
+  await m.click('[data-type="card"]'); await m.click('#w-next'); await m.click('[data-occ="birthday"]'); await m.click('#w-next');
   await m.fill('#w-input', 'Grace'); const t0 = new Date(), next = new Date(t0.getFullYear() + 1, t0.getMonth(), t0.getDate(), 12), nd = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0') + '-' + String(next.getDate()).padStart(2, '0');
   assert.equal(await m.$('#yd-in'), null, 'no birthday date or age is asked for');
   await m.click('#w-next'); await m.click('#w-next'); await m.waitForSelector('[data-rh]');
@@ -24,8 +24,8 @@ try {
   await m.fill('#c-0', 'First.'); await m.fill('#c-1', 'Second.'); await m.click('[data-rh="y"]'); await m.waitForTimeout(200);
   assert.equal(await m.$$eval('.c-when', x => x.length), 5, 'every star after the first shows the day it arrives');
   for (let i = 0; i < 8 && !(await m.$('#w-pay-note')); i++) { await m.click('#w-next'); await m.waitForTimeout(120); const inp = await m.$('#w-input'); if (inp && !(await inp.inputValue())) await inp.fill('James'); }
-  assert.match(await m.textContent('#pay-plan'), /per month/, 'stars to come are part of the plan');
-  await m.click('#pay-plan'); await m.waitForSelector('#w-linkcard', { timeout: 20000 });
+  assert.match(await m.textContent('#pay-plan'), /a quarter/, 'stars to come are part of the plan');
+  if (!(await m.isVisible('#pay-row'))) { if (await m.isVisible('#buy-now')) await m.click('#buy-now'); await m.fill('#lt-in', 'For you'); await m.click('#buy-next'); } await m.click('#pay-plan'); await m.waitForSelector('#w-linkcard', { timeout: 20000 });
   assert.match(await m.textContent('#sky-line'), /^1 now, 5 to come\. Next: /, 'the sender sees what is in the sky and what is to come');
   const link = await m.getAttribute('#w-linkcard', 'href'), sid = link.split('#')[0].split('/').pop();
   const card = p => p.evaluate(() => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).split('.')[0].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));

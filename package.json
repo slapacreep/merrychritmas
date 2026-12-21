@@ -9,9 +9,9 @@
     "stripe:prices": "node scripts/stripe-prices.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/fonts.mjs && node tests/free.mjs && node tests/starsub.mjs && node tests/tiers.mjs && node --no-warnings tests/signin.mjs && node tests/region.mjs",
+    "test": "node scripts/check.mjs && node tests/chase.mjs && node tests/storage.mjs && node tests/fonts.mjs && node tests/free.mjs && node tests/starsub.mjs && node --no-warnings tests/tiers.mjs && node --no-warnings tests/signin.mjs && node tests/region.mjs",
     "keys": "node scripts/keys.mjs",
-    "test:e2e": "node tests/e2e.mjs && node tests/sub.mjs && node tests/stars.mjs && node tests/pulse.mjs && node tests/people.mjs && node tests/invdemo.mjs && node tests/lang.mjs && node tests/resend.mjs && node tests/year.mjs && node tests/restore.mjs && node tests/regionapi.mjs && node tests/chaos.mjs && node tests/csp.mjs && node tests/faults.mjs && node tests/layout.mjs",
+    "test:e2e": "node tests/e2e.mjs && node tests/sub.mjs && node tests/stars.mjs && node tests/pulse.mjs && node tests/people.mjs && node tests/invdemo.mjs && node tests/lang.mjs && node tests/resend.mjs && node tests/year.mjs && node tests/restore.mjs && node tests/regionapi.mjs && node tests/chaos.mjs && node tests/csp.mjs && node tests/faults.mjs && node tests/layout.mjs && node tests/topbar.mjs",
     "build": "node scripts/scramble.mjs",
     "ship": "npm install && wrangler deploy"
   },

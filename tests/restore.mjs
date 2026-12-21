@@ -33,8 +33,8 @@ try {
   const ctxA = await browser.newContext({ viewport: { width: 390, height: 760 } }), a = await ctxA.newPage(); watch(a);
   await a.goto(BASE + '/'); await a.evaluate(() => localStorage.clear()); await a.reload();
   // The restore button is on the pricing page for anyone without a plan.
-  await a.evaluate(() => document.getElementById('w-pricing') && document.getElementById('w-pricing').click());
-  await a.waitForSelector('#pl-restore', { timeout: 8000 });
+  await a.evaluate(() => (document.getElementById('w-menu').click(), document.getElementById('ab-pricing').click()));
+  await a.waitForSelector('#pl-restore', { state: 'attached', timeout: 8000 }); await a.click('.pr-d summary >> nth=0');
   await a.click('#pl-restore');
   await a.fill('#si-mail', 'grace@example.com'); await a.click('#si-send');
   await a.waitForFunction(() => (document.getElementById('si-note') || {}).getAttribute && document.getElementById('si-note').getAttribute('data-dev'), null, { timeout: 8000 });

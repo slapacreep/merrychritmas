@@ -28,6 +28,7 @@ Then **All wrapped**, with a free preview, and **Get your link / Download**. Tha
 
 The card file only appears after payment; the free preview doesn't have it. An **About** button, at the top of every setup screen and of the card itself, explains all this.
 
+
 ## How it fits together
 
 It runs on **Cloudflare**: one Worker, the files in `public/`, and one R2 storage bucket. No database.
@@ -126,10 +127,10 @@ You need a Cloudflare account and a Stripe account. Run these from this folder.
 
 **Plans:** D1's free allowance (5 GB, 5 million reads a day) is far more than affiliates and messages need. The free Workers plan allows 100,000 requests a day, which suits a launch. Move to the **Workers Paid plan ($5 a month)** once you're selling, for headroom. R2 includes 10 GB of storage a month free, with no charge for serving it; with the 90-day delete, storage stays tiny.
 
-**Change the price in two places:** in `wrangler.toml` (`PRICE_PENCE`, or set a `STRIPE_PRICE_ID` secret), and the label buyers see, in `public/index.html`:
+**Change the price in two places:** in `wrangler.toml` (`QUARTER_PENCE` and `WEEK_PENCE`), and the label shown before prices load, in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£7.99', api: '/api', ar: '/mindar.js', pixel: '' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£21.99', api: '/api', ar: '/mindar.js', pixel: '' };</script>
 ```
 
 ## How long a card lasts
@@ -171,11 +172,11 @@ As the owner, you can make cards without paying. Run `npm run keys -- --owner`, 
 
 **About → Affiliates**, at the top: anyone can type a name and get a link like `https://yoursite.com/?r=sam-x7k2`. Their dashboard (same place, on that device; they can save its private address to open it elsewhere) shows visits, sales, what they've earned, what's been paid and what they're owed.
 
-- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. A £7.99 plan earns them £2.50, on the first payment only.
+- **What they earn:** `AFFILIATE_SHARE` (0.5 in `wrangler.toml`) × what the customer actually paid, after any discount, before Stripe's fee. At 0.5, a £21.99 quarterly plan earns them £11.00 (rounded), on the first payment only.
 - **How a sale is counted:** the code travels with the checkout in Stripe's metadata, and is recorded once per Stripe payment (by the webhook, and by the page as a backup). The amount owed is stored with each sale, so changing the share later doesn't change past sales.
 - **The referral is remembered** for that visit; with the visitor's Accept on the cookie bar, for 30 days on that device. It never goes into a card, a link or a download, so what the recipient gets is unchanged.
 - **You pay them yourself:** tap the © twice (owner mode on). Each affiliate shows what they're owed. Pay them (bank transfer, PayPal), then tap **Mark paid** twice; it records the amount and date. Refunds: if you refund a sale in Stripe, subtract it from the next payout (the dashboard doesn't take it off on its own).
-- **Accounts:** affiliates log in with an email and password (8+ characters), and stay logged in on that device. In your owner dashboard each affiliate has **Open dashboard** (see it, or update their bank details for them) and **Copy log-in link** (send it if they forget their password; it logs them straight in, then they can set a new one under **Change password**). Passwords are stored as PBKDF2 hashes; five wrong tries lock the account for 15 minutes. Run `npx wrangler d1 migrations apply always-yours --remote` once after updating.
+- **Accounts:** affiliates log in with an email and password (12+ characters), and stay logged in on that device. In your owner dashboard each affiliate has **Open dashboard** (see it, or update their bank details for them) and **Copy log-in link** (send it if they forget their password; it logs them straight in, then they can set a new one under **Change password**). Passwords are stored as PBKDF2 hashes; five wrong tries lock the account for 15 minutes. Run `npx wrangler d1 migrations apply always-yours --remote` once after updating.
 - **Bank details:** each affiliate adds a UK name, sort code and account number in their dashboard. They are encrypted (AES-GCM, `BANK_KEY`) and shown back to them only in part.
 - **Payments report:** in your owner dashboard, **Download payments report** gives a CSV of everyone you owe: name, email, account name, sort code, account number, amount and a payment reference. Pay them, then press **Mark paid** on each so they drop off the next report.
 - **Good rules to publish:** no self-referrals, no paid ads on your brand name, pay out once a month above a small minimum (for example £20). For UK tax, affiliates are responsible for declaring their own income; keep the payout records.
@@ -225,7 +226,7 @@ Your privacy page should say this in plain words: payments by Stripe, the locked
 Add your Pixel ID (from Meta Events Manager → Data sources → your Pixel) in `public/index.html`:
 
 ```html
-<script id="nl-config">window.NL_SHOP = { price: '£7.99', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
+<script id="nl-config">window.NL_SHOP = { price: '£21.99', api: '/api', ar: '/mindar.js', pixel: '123456789012345' };</script>
 ```
 
 Then deploy. With no ID it stays off. What it does:
@@ -265,7 +266,7 @@ If the maker sets where the place is, the card uses the phone's location while i
 
 - **Far away** (over about 400 m), only the greeting and name show, with the distance ("About 1.2 km away").
 - **Getting close**, the lights fade in one by one, and the closer they get, the more there are. They can't be touched yet.
-- **At the place** (within about 12–20 m: 12 m plus up to 8 m for the phone's own uncertainty; a reading rougher than 30 m waits for a better one), all the lights are there. With a photo of the spot, the camera turns on and the card says "Find the special spot."; seeing it opens the lights. With no photo, the lights simply open.
+- **At the place** (within about 5 m: 5 m plus up to 3 m for the phone's own uncertainty; a reading rougher than 10 m waits for a better one, and it must be in range twice in a row. The sender's spot is taken from the sharpest reading over up to 15 seconds and stored to about 10 cm. Phones manage 3 to 5 m at best outdoors, so this is as exact as a phone allows; indoors or between tall buildings it may take a moment longer), all the lights are there. With a photo of the spot, the camera turns on and the card says "Find the special spot."; seeing it opens the lights. With no photo, the lights simply open.
 
 Phone location is accurate to the house, not to a room, which is why the exact spot is found by the camera. Location only works while the card is open on screen. The maker can tap **Pick location → Where I am now** at the place, or paste a map link or coordinates (Google Maps, Apple Maps, OpenStreetMap). Coordinates are kept to about a metre, inside the link: anyone with the link can see them, and your server never does. A short share link (maps.app.goo.gl) hides the spot, so the maker is asked to open it and paste the full address: it is never sent to your server to be read. The location can't be changed after paying (it's part of the signed card); the photo and music can. In the maker's preview, **Pretend I am there** acts out the walk up.
 
@@ -337,7 +338,7 @@ The wording lives in `seo/` (`content.py` for English, `strings.py` for the othe
 After deploying, three things only you can do:
 
 1. Add the site to Google Search Console and Bing Webmaster Tools, and submit `https://alwaysyours.io/sitemap.xml` in each. Bing also feeds ChatGPT and Copilot.
-2. If the price changes, change it in the front page's structured data too (it says £7.99).
+2. If the price changes, change it in the front page's structured data too (it says £21.99 a quarter and £1.99 a week).
 3. Earn links: being mentioned by other sites is what moves a new site up, and no page can do that for itself.
 
 ## Replies: a reply-by date, questions, and updates from the host
@@ -363,9 +364,15 @@ been sent (so it can be changed). The language chosen is always remembered.
 
 ## The plan
 
-Two things are sold to people, as two buttons on the last step: **£2.99 for one card** (`ONCE_PENCE`, default 299) or **£7.99 a month** (`PRICE_PENCE`, default 799) for **240 sends a year** (`SENDS_PER_YEAR`). There is no free option.
+People can buy **one card for £2.99** (`ONCE_PENCE`, default 299) or a plan: **quarterly, £21.99 for 60 sends a quarter** (`QUARTER_PENCE`, `QUARTER_SENDS`) or **weekly, £1.99 for 5 sends a week** (`WEEK_PENCE`, `WEEK_SENDS`). The plan is chosen with two buttons (Quarterly first) above the pay button and on the pricing page. Stripe bills weekly, or every 3 months. Sends start again at the start of each week or quarter. There is no free option. Plans bought before this change (monthly, 240 sends a year) carry on as they were.
 
-Bigger plans can be added with `PLAN_TIERS`, written `sends:pence` and separated by commas (default empty, so there is one plan). Each must have more sends than the standard plan and cost at least as much. The plan bought is kept with its subscription, so a bigger plan's allowance is its own. This needs migration `0012_plan_cap.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying.
+**Cancelling is always free, in a tap, from the pricing page (Cancel plan).** The sender picks one of two ways:
+- **Stop at the end of what is paid.** The plan runs to the end of the week or quarter, then stops. Until then, "Keep my plan" undoes it.
+- **Stop today.** The days not yet used are paid back to the card as a Stripe refund; today counts as used.
+
+There is no fee and no question asked. A confirmation email is sent if Resend is set up. This meets the UK rules for subscriptions that start in January 2027: easy online cancellation and confirmation of it. Stripe's own page ("Manage your plan") still works for changing the card.
+
+This needs migration `0015_plan_term.sql`: run `npx wrangler d1 migrations apply always-yours --remote` before deploying. Load the new Stripe prices with `npm run stripe:csv` then `npm run stripe:prices`.
 
 A card sent on a plan from a person's day in **My people** is kept on that phone, so next year the same card can be updated (new words in the stars) from the same row, and the same link shows them.
 
@@ -434,7 +441,7 @@ A "Year" tab in My people (the sent and received lists already kept on the phone
 
 ## Prices for every country
 
-Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudflare (nothing is asked or kept), and `src/region.js` turns the British price (`PRICE_PENCE`, `PLAN_TIERS`, `ONCE_PENCE`) into a price in that country's own currency, scaled to what people there can reasonably pay (five bands, from the full UK price down to under a third). Every country and territory (all 250 in ISO 3166) is listed; a code not in the list would pay in US dollars at a middle band, and a visitor whose country is unknown sees the British price. Prices look natural (4.99, 499, ¥849), and the same amount is charged at Stripe, which supports all the listed currencies. Yen, won, dong and other whole-unit currencies are handled. Payments are turned back into pounds for the owner's totals and affiliate commissions, so those stay in one currency.
+Anyone, anywhere, sees a price. The site reads the visitor's country from Cloudflare (nothing is asked or kept), and `src/region.js` turns the British price (`QUARTER_PENCE`, `WEEK_PENCE`, `ONCE_PENCE`) into a price in that country's own currency, scaled to what people there can reasonably pay (five bands, from the full UK price down to under a third). Every country and territory (all 250 in ISO 3166) is listed; a code not in the list would pay in US dollars at a middle band, and a visitor whose country is unknown sees the British price. Prices look natural (4.99, 499, ¥849), and the same amount is charged at Stripe, which supports all the listed currencies. Yen, won, dong and other whole-unit currencies are handled. Payments are turned back into pounds for the owner's totals and affiliate commissions, so those stay in one currency.
 
 - The rates are approximate pounds-to-currency rates in `src/region.js`. Look at them every few months, or set `FX_JSON` in your `wrangler.toml`, for example `FX_JSON = '{"USD":1.31,"EUR":1.18}'`.
 - To charge one price everywhere, set `REGIONAL = "0"`.
@@ -474,7 +481,7 @@ Keeping the phone's own copy safe: the page asks the browser to protect its stor
 
 ## Prices around the world
 
-Every price is made on the server from the visitor's country (`src/region.js`): the UK price (£2.99 a card, £7.99 a month) times an exchange rate times a band (1 = full price, 0.85, 0.65, 0.45, 0.3 for the lowest-income countries, 0.92 for the United States so the plan is $9.99), then rounded to a price that reads naturally (x.49 or x.99, never more than 7% under the exact figure). Exchange rates were refreshed on 13 Dec 2026; look at them every few months, or set `FX_JSON` in `wrangler.toml`. After any change run `npm run stripe:csv` to rebuild `stripe/stripe-prices.csv` so the spreadsheet matches what the site charges (the site charges with inline prices, so Stripe needs nothing loaded for it to work).
+Every price is made on the server from the visitor's country (`src/region.js`): the UK price (£2.99 a card, £1.99 a week, £21.99 a quarter) times an exchange rate times a band (1 = full price, 0.85, 0.65, 0.45, 0.3 for the lowest-income countries, 0.92 for the United States so the plan is $9.99), then rounded to a price that reads naturally (x.49 or x.99, never more than 7% under the exact figure). Exchange rates were refreshed on 13 Dec 2026; look at them every few months, or set `FX_JSON` in `wrangler.toml`. After any change run `npm run stripe:csv` to rebuild `stripe/stripe-prices.csv` so the spreadsheet matches what the site charges (the site charges with inline prices, so Stripe needs nothing loaded for it to work).
 
 Stripe costs used for checking margins: 1.5% + 20p (UK cards), 2.5% + 20p (EEA), 3.15% + 20p (other countries), plus 2% when the currency is converted. After those fees every price keeps at least 72% (one card) and 86% (the plan) of what the customer pays; after fees and a 50% affiliate share the weakest one card (lowest-income countries) still keeps about 19p.
 
@@ -501,3 +508,27 @@ A full review against the OWASP Top 10 (2021), OWASP ASVS 4.0 level 2 and NIST S
 - **Dependencies:** `npm audit` shows no known vulnerabilities (the Worker itself uses none at run time).
 
 What only you can do: turn on two-factor sign-in for Cloudflare, Stripe, GitHub, your domain registrar and email; add the Cloudflare rate-limit rule; rotate `OWNER_CODE` (it was once pasted in a chat); keep `.dev.vars` and `wrangler.toml` secrets out of git; set Cloudflare's SSL mode to Full (strict) and turn on "Always Use HTTPS"; review who has access to each account.
+
+
+## Sound files
+
+`public/piano.js` holds the recorded Steinway (about 1.3 MB). It is fetched shortly after the page opens, so it is ready when the music starts; only the real piano plays.
+
+
+## Business payment links
+
+On the pricing page, the Business price and "Custom / Contact us" are buttons. To send them to your own payment links, add `bizPay: 'https://…'` and `customPay: 'https://…'` to `window.NL_SHOP` in `public/index.html`. Without them, Business opens the B2B set-up and Contact us opens an email to you.
+
+## Storage by customer (owner dashboard)
+
+The owner dashboard has **Storage by customer**: how much each customer's photos, music and voices take up, and what
+that costs a month and a year, with a spreadsheet download. Sizes are read from the R2 bucket itself. Customers are
+shown by their Stripe id (the plan's `sub_…`, or a one-off payment's `cs_…`): search it in Stripe to see who it is.
+Cards made before migration `0017_card_owner.sql` that are not on a plan show as "Before tracking began".
+
+The cost uses two numbers you can change in `wrangler.toml` under `[vars]` if Cloudflare's price or the exchange rate
+moves: `R2_USD_PER_GB` (default `0.015`) and `USD_TO_GBP` (default `0.79`).
+
+## Flags
+
+The small flags in `public/flags/` and the colours used on National Day cards are taken from the open flag-icons set (MIT licence, © Panayiotis Lipiridis).
