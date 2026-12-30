@@ -32,7 +32,7 @@ try {
   const maker = await mctx.newPage(); watch(maker, 'maker');
   await maker.goto(BASE + '/'); await maker.evaluate(() => localStorage.clear()); await maker.reload();
   // The first page arrives with nothing chosen, and Next waits for a choice.
-  assert.deepEqual(await maker.$$eval('.w-type', x => x.map(i => i.getAttribute('aria-pressed'))), ['false', 'false']); assert.equal(await maker.$eval('#w-next', e => e.disabled), true);
+  assert.deepEqual(await maker.$$eval('.w-type', x => x.map(i => i.getAttribute('aria-pressed'))), ['false', 'false', 'false']); assert.equal(await maker.$eval('#w-next', e => e.disabled), true);
   // Nor is an occasion chosen for them: Next waits there too.
   await maker.click('[data-type="card"]'); await maker.click('#w-next');
   assert.equal(await maker.$$eval('[data-occ][aria-pressed="true"]', x => x.length), 0); assert.equal(await maker.$eval('#w-next', e => e.disabled), true);
@@ -52,8 +52,8 @@ try {
   await maker.fill('#fn-in', 'Grace'); await maker.click('#buy-next'); await maker.waitForTimeout(800); assert.ok(await maker.isVisible('#pay-once'), 'a named file is enough');
   await maker.click('#buy-back'); await maker.waitForTimeout(800); assert.ok(await maker.isVisible('#fn-in'), 'Back turns it round to the names'); assert.equal(await maker.inputValue('#fn-in'), 'Grace');
   if (!(await maker.isVisible('#pay-row'))) { if (await maker.isVisible('#buy-now')) await maker.click('#buy-now'); await maker.fill('#lt-in', 'For you'); await maker.click('#buy-next'); } await maker.waitForTimeout(700);
-  assert.match(await maker.textContent('#pay-plan'), /£21\.99 a quarter/); assert.match(await maker.textContent('#pay-once'), /£2\.99 one-off/);
-  assert.match(await maker.textContent('#pay-week'), /£1\.99 a week/); assert.equal(await maker.textContent('#pay-info'), 'Pricing');
+  assert.match(await maker.textContent('#pay-plan'), /£29\.99 a quarter/); assert.match(await maker.textContent('#pay-once'), /£2\.99 one-off/);
+  assert.match(await maker.textContent('#pay-week'), /£2\.69 a week/); assert.equal(await maker.textContent('#pay-info'), 'Pricing');
   { const g = await maker.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { once: r('pay-once'), week: r('pay-week'), plan: r('pay-plan'), info: r('pay-info') }; });
     assert.ok(g.week.top >= g.once.bottom - 1 && g.plan.top >= g.week.bottom - 1 && g.info.top >= g.plan.bottom - 1, 'one-off, weekly, quarterly, then Pricing'); }
   const titleBefore = await maker.evaluate(() => document.querySelector('h1').textContent);
@@ -170,10 +170,10 @@ try {
 
   // The plan on its own: bought from the pricing page before any card, then My people opens for real.
   const tiersJson = await (await fetch(BASE + '/api/plans')).json();
-  assert.deepEqual(tiersJson.tiers.map(t => [t.term, t.sends, t.pence]), [['q', 3, 2199], ['w', 5, 199]]); assert.equal(tiersJson.once.pence, 299, 'a single card is £2.99');
+  assert.deepEqual(tiersJson.tiers.map(t => [t.term, t.sends, t.pence]), [['q', 3, 2999], ['w', 5, 269]]); assert.equal(tiersJson.once.pence, 299, 'a single card is £2.99');
   const buyer = await (await browser.newContext({ viewport: { width: 390, height: 760 } })).newPage(); watch(buyer, 'buyer');
   await buyer.goto(BASE + '/#'); await buyer.evaluate(() => localStorage.clear()); await buyer.reload();
-  await buyer.click('#w-tracker'); await buyer.click('[data-trk="people"]'); await buyer.waitForSelector('.pp-row'); assert.ok(await buyer.locator('.pl-tips', { hasText: 'This is an example' }).count(), 'an example, not a tracker');
+  await buyer.evaluate(() => document.getElementById('w-tracker').click()); await buyer.evaluate(() => { const a = JSON.parse(localStorage.getItem('nl-dash') || 'null') || ['birthdays', 'convos', 'gifts', 'goals', 'invites', 'stories']; if (!a.includes('people')) a.push('people'); localStorage.setItem('nl-dash', JSON.stringify(a)); }); await buyer.click('[data-dash="add"]'); await buyer.click('[data-trk="people"]'); await buyer.waitForSelector('.pp-row'); assert.ok(await buyer.locator('.pl-tips', { hasText: 'This is an example' }).count(), 'an example, not a tracker');
   await buyer.click('#w-next'); await buyer.waitForSelector('#pr-sub', { state: 'attached' });
   // Both drop-downs start closed.
   assert.equal(await buyer.locator('.pr-d[open]').count(), 0, 'pricing opens with both sections closed'); await buyer.click('.pr-d summary >> nth=0');
@@ -212,8 +212,8 @@ try {
   await hp.fill('#iv-date', '2027-07-03');
   for (let i = 0; i < 24 && !(await hp.$('#w-linkcard')); i++) { await hp.click('#w-next'); await hp.waitForTimeout(150); }
   assert.equal(await hp.getAttribute('#w-linkcard', 'href'), iShort, 'the same link');
-  await gp.goto('about:blank'); await gp.goto(iShort); await gp.waitForFunction(() => /RSVP again/.test((document.getElementById('cv-upd') || {}).innerText || ''), null, { timeout: 20000 });
-  assert.match(await gp.innerText('#cv-upd'), /date has been updated\. Please RSVP again\./);
+  await gp.goto('about:blank'); await gp.goto(iShort); await gp.waitForFunction(() => /reply again/.test((document.getElementById('cv-upd') || {}).innerText || ''), null, { timeout: 20000 });
+  assert.match(await gp.innerText('#cv-upd'), /date has been updated\. Please reply again\./);
   console.log('9. An invitation changed after sending; guests told once and asked to reply again');
 
   // Stopping today: free, and only by whoever holds the plan.

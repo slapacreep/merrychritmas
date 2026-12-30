@@ -13,8 +13,8 @@ export const limit = env => { const n = parseInt(env.SENDS_PER_YEAR || '240', 10
 const num = (v, d) => { const n = parseInt(v || '', 10); return n > 0 ? n : d; };
 export function tiers(env) {
   return [
-    { term: 'q', sends: num(env.QUARTER_SENDS, 60), pence: num(env.QUARTER_PENCE, 2199) },
-    { term: 'w', sends: num(env.WEEK_SENDS, 5), pence: num(env.WEEK_PENCE, 199) }
+    { term: 'q', sends: num(env.QUARTER_SENDS, 60), pence: num(env.QUARTER_PENCE, 2999) },
+    { term: 'w', sends: num(env.WEEK_SENDS, 5), pence: num(env.WEEK_PENCE, 269) }
   ];
 }
 // More sends on the same plan. Each step is [how many times the plan's sends, how many times its price].

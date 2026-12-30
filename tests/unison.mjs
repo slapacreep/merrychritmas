@@ -27,10 +27,10 @@ assert.ok(!/turnNote|turnBeat|turnPool/.test(src), 'the stars swell together, no
 const fl = src.slice(src.indexOf('function drawFlame('), src.indexOf('// ---------- Lantern: a small light'));
 assert.ok(fl.length > 500 && !/S\.shade|bits\.push/.test(fl), 'the flame draws no roaming veils and sheds no embers');
 
-// 3. A brushed flower is drawn in front of the leaves (after the arch), a brushed leaf behind them (before it).
-{ const g = src.slice(src.indexOf('function gardenDraw('));
-  const leaf = g.indexOf("if (o.it.k === 'l') shkDraw(o)"), arch = g.indexOf('cx.drawImage(lay, 0, 0, W, H)'), bloom = g.indexOf("if (o.it.k !== 'l') shkDraw(o)");
-  assert.ok(leaf > 0 && arch > leaf && bloom > arch, 'brushed leaves go behind the arch and brushed flowers in front of it (' + [leaf, arch, bloom] + ')'); }
+// 3. A brushed leaf rustles in its own place inside the arch (never lifted out of it), a brushed flower in front.
+{ const g = src.slice(src.indexOf('function gardenDraw(')), ly = src.slice(src.indexOf('function gardenLayer('), src.indexOf('function gardenDraw('));
+  const arch = g.indexOf('cx.drawImage(lay, 0, 0, W, H)'), bloom = g.indexOf("if (o.it.k !== 'l') shkDraw(o)");
+  assert.ok(arch > 0 && bloom > arch && !/it\.k === 'l'\) shkDraw/.test(g) && /kind === 'l' && it\.sh && now - it\.sh < 900\) \{ var rt/.test(ly) && /it\.img && it\.k !== 'l'\) shk\.push/.test(src), 'brushed leaves stay in the arch, brushed flowers in front (' + [arch, bloom] + ')'); }
 
 // 4. With no song every star is at rest, however long you look.
 writeFileSync('/tmp/unison-page.html', src.slice(0, at) + '<script>window.NL_STUDIO = 1;</script>' + src.slice(at));
@@ -50,7 +50,7 @@ assert.ok(/function burnK\(/.test(src) && /bk < 0\.997\) mixDraw\(l, now, holi, 
   for (const occ of ['gift', 'birthday', 'christmas']) {
     const p = await (await b2.newContext({ viewport: { width: 390, height: 844 } })).newPage(); p.on('pageerror', (e) => errors.push(String(e)));
     await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('[data-type="card"]'); await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 15000 });
-    await p.click('[data-type="card"]'); await p.click('#w-next'); await p.waitForSelector('[data-occ]'); await p.click('[data-occ="' + occ + '"]'); await p.click('#w-next');
+    await p.click('[data-type="card"]'); await p.waitForSelector('[data-occ]'); await p.click('[data-occ="' + occ + '"]');
     await p.waitForSelector('#qc-bar:not([hidden])', { timeout: 12000 }); await p.waitForTimeout(800);
     const seal = await p.$eval('#seal', (e) => ({ bare: e.classList.contains('bare'), w: e.getBoundingClientRect().width }));
     assert.equal(seal.bare, false, occ + ': the first page has its star');

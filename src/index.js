@@ -26,7 +26,7 @@
 // that only the link holds, and are deleted a year after upload (or last opening) by the bucket's lifecycle rule.
 import { OCCASIONS, httpError, isOccasion, isFingerprint } from './card.js';
 import { signFingerprint, publicKeys } from './signing.js';
-import { createCheckout, paidSession, fromSession, oncePence } from './payments.js';
+import { createCheckout, paidSession, fromSession, oncePence, stripePost } from './payments.js';
 import * as region from './region.js';
 import * as aff from './affiliates.js';
 import * as rsvp from './rsvp.js';
@@ -35,7 +35,10 @@ import * as storage from './storage.js';
 import * as note from './note.js';
 import * as short from './short.js';
 import * as tr from './translate.js';
+import * as look from './lookup.js';
+import * as team from './team.js';
 import * as mystories from './mystories.js';
+import * as circle from './circle.js';
 import * as subs from './subs.js';
 import * as plans from './plans.js';
 import { sendMail, mailReady } from './mail.js';
@@ -57,6 +60,7 @@ function money(pence, cur) {
 
 // The owner's code: a long random secret (npm run keys -- --owner). Too short, or not set, and owner mode is off.
 function ownerMatches(env, code) {
+  if (env.OWNER_MODE !== 'on') return false;   // owner mode is switched off (see OWNER-MODE-RESTORE.md)
   const real = env.OWNER_CODE || '';
   return real.length >= 24 && typeof code === 'string' && sameText(code, real);
 }
@@ -125,12 +129,14 @@ async function cardPage(env, url, occ, named) {
 
 // The background of each shade, so a kept card opens on its own colour.
 const SHADES = {
-  deep: '#12291f', forest: '#173a2b', pine: '#3a4f45', berry: '#5c3a44', wine: '#350914',
-  charcoal: '#333333', cream: '#f7f4ef', graphite: '#262626', porcelain: '#fafaf8', peony: '#e48aac', butter: '#f7e6a6', scarlet: '#a8102c', sagecream: '#8a9a86', darkgold: '#8a6a14', goldleaf: '#a8812a', hotpink: '#ff3d97',
+  deep: '#12291f', forest: '#173a2b', pine: '#3a4f45', berry: '#5c3a44', wine: '#350914', darkpink: '#7d1546',
+  charcoal: '#333333', cream: '#f7f4ef', graphite: '#262626', porcelain: '#fafaf8', peony: '#e48aac', butter: '#f7e6a6', scarlet: '#a8102c', mulberry: '#4a2430', chestnut: '#7a4c3e', tan: '#c6a882', parchment: '#e8dcc0', slate: '#607e82', sagecream: '#8a9a86', darkgold: '#8a6a14', goldleaf: '#a8812a', truegold: '#c08f24', hotpink: '#ff3d97',
   champagne: '#d4af37', emerald: '#046307', navy: '#0b1d3a', burgundy: '#6b1d2f', plum: '#4a2e35', sage: '#8a9a86', dusty: '#c48b9f', taupe: '#b3a190', terracotta: '#c86d51',
-  midnight: '#0e1a2f', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#3a4a5c', sky: '#d5e3f1', white: '#f8f2dc',
+  midnight: '#0e1a2f', midrose: '#2c4c9a', black: '#0b0b0d', blush: '#f6dcdd', mint: '#d6eee1', ocean: '#3a4a5c', sky: '#d5e3f1', white: '#f8f2dc',
   purple: '#47394f', gold: '#3b1b52', lemon: '#f8efc4', lilac: '#e4dbf3',
-  green: '#1f4a37', blue: '#1f3954', red: '#5a0f28', violet: '#230b30', snow: '#ffffff', deepgold: '#3e2b19', richgold: '#775431', mutedgold: '#695949', sand: '#eadccc', deeporange: '#4b210c', richorange: '#9c491c', mutedorange: '#725140'
+  green: '#1f4a37', blue: '#1f3954', red: '#5a0f28', violet: '#230b30', snow: '#ffffff', deepgold: '#3e2b19', richgold: '#775431', mutedgold: '#695949', sand: '#eadccc', deeporange: '#4b210c', richorange: '#9c491c', mutedorange: '#725140',
+  apricot: '#fbdcc0', duckegg: '#d2e8e3', honeydew: '#e0f1d8', lavender: '#e3dbf4', marshmallow: '#fbeaf0', pistachio: '#dde9c8', rosemilk: '#f7ddda', seafoam: '#cfeee0', strawberry: '#f9ced6', vanilla: '#fcf4de', tmosaic: '#f6efe6', ttiles: '#f8f5ee', tquilt: '#f8f1e6', tknit: '#f8efe2', twashi: '#f8f2e8', tstitch: '#f9f3e8', gingham: '#fdf6e6',
+  oat: '#efe8dc', buttermilk: '#f5e8c3', peach: '#f5d9c8', mist: '#dde5e8', cwhite: '#fffdfa', cpink: '#efa3bf', cred: '#cf5158', ccoral: '#f39a86', corange: '#f3aa66', cyellow: '#f7d678', cgreen: '#4c8a62', cteal: '#34807f', cblue: '#4577b4', cnavy: '#33466b', cpurple: '#7a62ae', cgrey: '#737985', cblack: '#38323a', clay: '#98583f', denim: '#4d6a82', olive: '#5f6748', cocoa: '#5b473c'
 };
 // Only the occasion, the shade and a short local id: nothing that says who the card is for.
 function manifest(url) {
@@ -281,11 +287,13 @@ async function api(env, request, url) {
   }
   if (route === 'steps' && method === 'POST') {
     const body = await readJson(request), done = await steps.check(env, body);
-    await rsvp.notifyHost(env, body.fp).catch(err => console.error(err)); // the sender is told, if they asked
+    // The sender is told once, when this person has finished the whole list (their phone says so: the list itself is locked text here).
+    if (body.fin === true) await rsvp.notifyHost(env, body.fp).catch(err => console.error(err));
     return json(200, done);
   }
   if (route === 'steps/list' && method === 'POST') return json(200, await steps.list(env, await readJson(request)));
   if (route === 'steps/count' && method === 'POST') return json(200, await steps.count(env, await readJson(request)));
+  if (route === 'rsvp/seats' && method === 'POST') return json(200, await rsvp.seats(env, await readJson(request)));
   if (route === 'rsvp/count' && method === 'POST') return json(200, await rsvp.count(env, await readJson(request)));
   if (route === 'rsvp/watch' && method === 'POST') return json(200, await rsvp.watch(env, await readJson(request)));
   if (route === 'push/key' && method === 'GET') return json(200, chase.publicKey(env));
@@ -302,17 +310,39 @@ async function api(env, request, url) {
   }
   if (route === 'short/get' && method === 'POST') return json(200, await short.get(env, await readJson(request)));
   // The sender's own words, put into another language (and checked), when they change the card's language.
+  // A circle: its members post what they have completed (locked) and read each other's.
+  if (route === 'circle/post' && method === 'POST') return json(200, await circle.post(env, await readJson(request)));
+  if (route === 'circle/feed' && method === 'POST') return json(200, await circle.feed(env, await readJson(request)));
   if (route === 'stories/save' && method === 'POST') return json(200, await mystories.save(env, await readJson(request)));
   if (route === 'stories/get' && method === 'POST') return json(200, await mystories.get(env, await readJson(request)));
+  // Workplaces: seats paid for by the month, and what a company's people share.
+  if (route.startsWith('team/') && method === 'POST') {
+    const body = await readJson(request);
+    if (route === 'team/checkout') return json(200, await team.checkout(env, body, origin(env, url), (path, f) => stripePost(env, path, f)));
+    if (route === 'team/claim') {
+      const paid = await paidSession(env, { sessionId: body.session_id, fingerprint: 'team' });
+      if (!paid || (!paid.test && (paid.kind !== 'team' || paid.team !== body.tid))) throw httpError(402, 'We could not confirm the payment. If you were charged, reply to your receipt and we will sort it out.');
+      const made = await team.open(env, body.tid, paid.test ? team.goodSeats(body.seats) || team.MIN_SEATS : paid.seats, paid.sub);
+      return json(200, paid.again ? { tid: made.tid } : made);
+    }
+    const go = { join: team.join, sync: team.sync, put: team.put, del: team.del, brand: team.brand, rename: team.rename, invite: team.invite, member: team.member, seats: team.seats, cancel: team.cancel }[route.slice(5)];
+    if (go) return json(200, await go(env, body));
+    if (route === 'team/portal') return json(200, await team.portal(env, body, origin(env, url) + '/'));
+  }
+  // Exchange rates, and the meaning of a word.
+  if (route === 'rates' && method === 'GET') return json(200, await look.rates());
+  if (route === 'define' && method === 'GET') return json(200, await look.define(url.searchParams.get('w')));
   if (route === 'translate' && method === 'POST') return json(200, await tr.translate(env, await readJson(request)));
   if (route === 'stripe/webhook' && method === 'POST') {
     const event = await aff.stripeEvent(env, request);
     const s = event.data && event.data.object;
-    if ((event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') && s) await plans.fromStripe(env, s);
+    if ((event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') && s) { await plans.fromStripe(env, s); await team.fromStripe(env, s); }
     if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') && s && s.payment_status === 'paid') {
       const p = fromSession(s);
       const m = s.metadata || {};
-      await stats.record(env, { kind: p.kind === 'once' ? 'once' : p.kind === 'plan' ? 'plan' : 'card', occ: m.occ, tier: m.cap || '', seg: 'p', amount: p.base ?? p.amount, cc: m.cc, rg: m.rg, sid: p.id });
+      await stats.record(env, { kind: p.kind === 'once' ? 'once' : p.kind === 'plan' || p.kind === 'team' ? 'plan' : 'card', occ: m.occ, tier: m.cap || '', seg: 'p', amount: p.base ?? p.amount, cc: m.cc, rg: m.rg, sid: p.id });
+      // Seats paid for, even if the buyer's browser closed before it came back.
+      if (p.kind === 'team' && p.team && p.seats) await team.open(env, p.team, p.seats, p.sub);
       if (p.affiliate) await aff.recordSale(env, { sessionId: p.id, code: p.affiliate, amount: p.base ?? p.amount, currency: p.base == null ? p.currency : 'gbp' });
     }
     // Every renewal counts for the affiliate too, for as long as the customer they brought keeps paying.
@@ -434,6 +464,9 @@ export default {
     ctx.waitUntil(chase.run(env));
     // And tells those who asked when a new star has arrived, or when the day is coming round.
     ctx.waitUntil(stars.run(env));
+    // And clears away circle updates older than three months.
+    ctx.waitUntil(circle.sweep(env));
+    ctx.waitUntil(team.sweep(env));
   }
 };
 
@@ -441,7 +474,7 @@ export default {
 // within a minute: nothing about a visitor is stored. (Cloudflare's own rate-limiting rules, in the dashboard, add a second
 // wall in front of this one; see README.)
 const HITS = new Map();
-const OPEN_FORMS = /^\/api\/(translate|plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|stories|star\/sub|push\/sub|short|rsvp|steps)/;
+const OPEN_FORMS = /^\/api\/(translate|plan\/signin|contact|aff\/join|aff\/login|owner\/open|note|stat|stories|star\/sub|push\/sub|short|rsvp|steps|circle)/;
 function throttled(request, env, url) {
   if (request.method === 'GET' || request.method === 'HEAD' || (env && env.ALLOW_FREE === '1' && !env.STRIPE_SECRET_KEY) || url.pathname === '/api/stripe/webhook') return false;
   const ip = request.headers.get('cf-connecting-ip') || 'x', open = OPEN_FORMS.test(url.pathname), now = Math.floor(Date.now() / 60000);
@@ -463,7 +496,7 @@ async function route(request, env) {
       if (k && isOccasion(k[1])) return await cardPage(env, url, k[1]);
       if (url.pathname.startsWith('/k/')) return html(404, notFound());
       // A short link:  /<words-of-the-title>/<id> . Anything else of that shape is an ordinary page.
-      const sl = request.method === 'GET' && url.pathname.match(/^\/[a-z0-9-]{1,60}\/([A-Za-z0-9]{8})$/);
+      const sl = request.method === 'GET' && url.pathname.match(/^\/[a-z0-9-]{1,60}\/([A-Za-z0-9]{8})\/?$/);
       if (sl) { const row = await short.meta(env, sl[1]); if (row && isOccasion(row.occ)) return await cardPage(env, url, row.occ, row); }
       return env.ASSETS.fetch(request);
     } catch (err) {

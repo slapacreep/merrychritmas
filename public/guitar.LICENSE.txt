@@ -1,0 +1,7 @@
+guitar.js holds nine recorded notes of a nylon-string guitar, each trimmed to 3.5 seconds and evened in level.
+
+Source: tonejs-instruments by Nicholaus Brosowsky and contributors (https://github.com/nbrosowsky/tonejs-instruments),
+as packaged in tonejs-instrument-guitar-nylon-mp3 on npm.
+
+Licence: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/). Credit is given here and in About.
+The recording named D5 in the set sounds a semitone higher (measured), so it is used as D sharp 5.

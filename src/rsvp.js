@@ -29,9 +29,26 @@ export async function reply(env, body) {
     const n = await d.prepare('SELECT COUNT(*) AS n FROM rsvps WHERE fp = ?').bind(body.fp).first();
     if (n && n.n >= MAX_GUESTS) throw httpError(429, 'This invitation has had as many replies as it can take.');
   }
+  // An invitation with a set number of places: only whether this guest is coming is noted beside the locked reply, so
+  // everyone can be told how many places are left. The place is taken in one step, so two people can never have the last one.
+  if (body.cap !== undefined) {
+    const cap = Math.round(+body.cap); if (!(cap >= 1 && cap <= 100)) throw httpError(400, 'That reply could not be read. Please try again.');
+    if (body.yes === 1) {
+      const r = await d.prepare('INSERT INTO rsvp_seats (fp, gid) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM rsvp_seats WHERE fp = ?1 AND gid <> ?2) < ?3 ON CONFLICT (fp, gid) DO NOTHING').bind(body.fp, body.gid, cap).run();
+      const mine = r && r.meta && r.meta.changes ? 1 : await d.prepare('SELECT 1 AS x FROM rsvp_seats WHERE fp = ? AND gid = ?').bind(body.fp, body.gid).first();
+      if (!mine) throw httpError(409, 'Every place is taken.');
+    } else await d.prepare('DELETE FROM rsvp_seats WHERE fp = ? AND gid = ?').bind(body.fp, body.gid).run();
+  }
   await d.prepare('INSERT INTO rsvps (fp, gid, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT (fp, gid) DO UPDATE SET data = excluded.data, updated = excluded.updated')
     .bind(body.fp, body.gid, body.data, Date.now()).run();
   return { ok: true };
+}
+
+// How many places are taken, for anyone holding the invitation. A number, and nothing about who.
+export async function seats(env, body) {
+  if (!isFingerprint(body.fp) || typeof body.sig !== 'string' || body.sig.length > 200 || !await verifyFingerprint(env, body.fp, body.sig)) throw httpError(403, 'This invitation could not be checked.');
+  const r = await db(env).prepare('SELECT COUNT(*) AS n FROM rsvp_seats WHERE fp = ?').bind(body.fp).first();
+  return { taken: (r && r.n) || 0 };
 }
 
 export async function list(env, body) {

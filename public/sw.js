@@ -18,6 +18,15 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(put)));
   } else if (url.pathname === '/api/file' || url.pathname.startsWith('/font/') || url.pathname === '/mindar.js' || url.pathname === '/piano.js' || url.pathname === '/duff.js' || /^\/(icon-\d+|apple-touch-icon)\.png$/.test(url.pathname)) {
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(put)));
+  } else if (url.pathname.startsWith('/lang/')) {
+    // Letters and languages. For a card someone has kept, the phone's own copy is used and nothing is asked of the site;
+    // on the site itself, the newest when there is a connection.
+    const kept = () => caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(put));
+    const newest = () => fetch(req).then(put).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error()));
+    e.respondWith((e.clientId ? self.clients.get(e.clientId) : Promise.resolve(null)).catch(() => null).then(c => (c && new URL(c.url).pathname.startsWith('/k/') ? kept() : newest())));
+  } else if (url.pathname === '/' || url.pathname === '/life.js' || url.pathname === '/duas.js') {
+    // The site itself: always the newest when there is a connection, and the last one seen when there is not.
+    e.respondWith(fetch(req).then(put).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error())));
   }
 });
 

@@ -10,17 +10,17 @@ const sim = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '12
 const stop = () => { try { process.kill(-sim.pid, 'SIGTERM'); } catch (e) {} }; process.on('exit', stop);
 try {
   for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + '/')).ok) break; } catch (e) {} await new Promise(r => setTimeout(r, 500)); }
-  const LANGS = ['de', 'fa', 'he', 'it', 'ja', 'ko', 'nl', 'pl', 'sw', 'ta', 'th', 'vi'], RTL = ['fa', 'he'], problems = [];
+  const LANGS = ['ar', 'es', 'zh', 'de', 'fa', 'he', 'it', 'ja', 'ko', 'nl', 'pl', 'sw', 'ta', 'th', 'vi', 'ms', 'fil', 'ro', 'uk', 'el', 'yue', 'zht'], RTL = ['ar', 'fa', 'he'], problems = [];
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); p.on('pageerror', e => problems.push(e.message));
   await p.goto(BASE + '/'); await p.evaluate(() => localStorage.clear()); await p.reload();
-  assert.equal(await p.$$eval('#w-lang option', o => o.length), 24, 'English, eleven built-in and twelve extra languages are offered');
+  assert.equal(await p.$$eval('#w-lang option', o => o.length), 32, 'English in two spellings, eleven built-in and nineteen extra languages are offered');
   for (const l of LANGS) {
     const pack = JSON.parse(readFileSync(ROOT + 'public/lang/' + l + '.json', 'utf8')), want = pack.r['Back'];
     const hit = p.waitForResponse(r => r.url().endsWith('/lang/' + l + '.json') && r.ok());
     await p.selectOption('#w-lang', l); await hit; await p.waitForTimeout(150);
-    assert.equal(await p.evaluate(() => document.documentElement.lang), l);
+    assert.equal(await p.evaluate(() => document.documentElement.lang), l === 'zh' ? 'zh-Hans' : l === 'yue' ? 'zh-Hant-HK' : l === 'zht' ? 'zh-Hant-TW' : l);
     assert.equal(await p.evaluate(() => document.documentElement.dir), RTL.includes(l) ? 'rtl' : 'ltr', l + ' direction');
     assert.equal((await p.textContent('#w-back')).trim(), want, l + ' translates the buttons');
   }

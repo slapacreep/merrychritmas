@@ -22,7 +22,7 @@ async function phone(seed) {
   if (seed) await ctx.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, seed);
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e)));
   p.on('request', q => { if (q.url().includes('/api/stories/')) sent.push(q.postData() || ''); });
-  await p.goto(BASE + '/'); await p.waitForSelector('#w-tracker'); await p.click('#w-tracker'); await p.click('[data-trk="stories"]'); await p.waitForSelector('#ms-on', { state: 'attached' });
+  await p.goto(BASE + '/'); await p.waitForSelector('#w-tracker', { state: 'attached' }); await p.evaluate(() => document.getElementById('w-tracker').click()); await p.click('[data-trk="stories"]'); await p.waitForSelector('#ms-on', { state: 'attached' });
   return p;
 }
 const items = p => p.$$eval('.ms-item', l => l.map(e => e.querySelector('b').textContent + ' | ' + e.querySelector('small').textContent.split(' \u00b7 ')[0]));
@@ -33,7 +33,7 @@ try {
     'nl-received': JSON.stringify([{ id: 'cccccccccccccccccccccc', occ: 'ourstory', from: 'Amira', to: 'Zain', at: now - 9000 }]),
   });
   // Only timelines: the one made here and the one sent here; a birthday card is not one.
-  assert.deepEqual((await items(A)).sort(), ['Grace and Zain | Made by you', 'Our story | Sent to you'].sort());
+  assert.deepEqual((await items(A)).sort(), ['Grace and Zain | Made by you', 'Our love story | Sent to you'].sort());
   // Kept online, locked: nothing readable leaves the phone.
   await A.waitForFunction(() => document.getElementById('ms-on').textContent === 'Saved online', null, { timeout: 15000 });
   assert.ok(sent.length && sent.every(b => !/Grace|Amira|Zain/.test(b)), 'the online copy is locked');
@@ -45,14 +45,14 @@ try {
   assert.match(await A.textContent('#ms-on'), /could not be read/);
   await A.screenshot({ path: '/tmp/em/stories.png' });
   // Removed, it stays removed.
-  await A.click('.ms-item:has-text("Our story") [data-msx]'); await A.waitForTimeout(300);
-  assert.ok(!(await items(A)).some(t => t.startsWith('Our story')));
+  await A.click('.ms-item:has-text("Our love story") [data-msx]'); await A.waitForTimeout(300);
+  assert.ok(!(await items(A)).some(t => t.startsWith('Our love story')));
   await A.waitForFunction(() => document.getElementById('ms-on').textContent === 'Saved online', null, { timeout: 15000 });
   // Saved as a file: a page that lists them, carrying the list.
   const [dl] = await Promise.all([A.waitForEvent('download'), A.click('#ms-save')]);
   assert.equal(dl.suggestedFilename(), 'always-yours-my-stories.html');
   const file = readFileSync(await dl.path(), 'utf8');
-  assert.ok(file.includes('Grace and Zain') && file.includes('Our trip') && !file.includes('Our story') && file.includes('id="ay-stories"'));
+  assert.ok(file.includes('Grace and Zain') && file.includes('Our trip') && !file.includes('Our love story') && file.includes('id="ay-stories"'));
   // A new phone: opening the file brings them all back, and the online copy too.
   const B = await phone(null);
   assert.equal((await items(B)).length, 0);

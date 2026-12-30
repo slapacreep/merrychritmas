@@ -1,0 +1,60 @@
+wedding|c|Your presence is the only gift we need.;Please be seated before the music begins.;Kindly tell us of any dietary needs.;We saved you a dance.
+wedding|r|Bring tissues. Happy tears only.;There will be cake. So much cake.;Wear your dancing shoes.;We are getting married. Eeek!
+christening|r|Tiny outfit alert.;Your blessing is the best present.;Quiet voices. Someone may be napping.;Cake after the splash.
+birthday|c|Come and make a wish with us.;No gifts, just your company.;Dress for a photograph or two.;Kindly reply by Friday.
+birthday|r|Cake. Need we say more?;Party hats at the door.;Bring your loudest singing voice.;Shh. It might be a surprise.
+party|c|Come ready to dance.;Bring someone who makes you laugh.;There will be food, music and a late finish.;Kindly let us know you are coming.
+party|r|Wear something that twirls.;Silly dancing is encouraged.;Snacks first, party second.;Bring yourself and your giggle.
+date|r|I will bring flowers and be nervous.;We can share a dessert. Or not.;Wear your favourite jumper.;I have been smiling since you said maybe.
+dinner|c|Come hungry and stay late.;Please tell us of any allergies.;Arrive from seven. We eat at half past.;Bring nothing but your appetite.
+dinner|r|I am making the good pasta.;Elastic waistbands welcome.;You are on official tasting duty.;Seconds are compulsory.
+christmas|r|Silly jumpers, please.;There is a stocking with your name on it.;Carols, crackers and cuddles.;Come early. We are still wrapping.
+picnic|r|I am bringing the strawberries.;Barefoot is best.;Come and look at clouds with us.;Ants are not invited.
+savedate|r|Circle it in your brightest pen.;Pinky promise you will be there.;Tell your diary. It will be thrilled.;More soon. We are too excited.
+diwali|r|Come in your sparkliest outfit.;The sweets are already hiding from us.;Help us draw the rangoli.;Sparklers in the garden, together.
+eid|r|New clothes, big hugs.;Little envelopes for little hands.;Bring your sweet tooth.;We cooked for everyone. Everyone.
+anniversary|r|Come and toast us two old lovebirds.;The first dance is ours. The rest are yours.;Bring a silly photo of us.;Cake, again, all these years later.
+babyshower|c|Bring one piece of advice you wish you had been given.;Bring a favourite children’s book.;Afternoon tea will be served.;Kindly keep it a surprise.
+babyshower|r|Little socks, big excitement.;Guess the day. Win a cake.;Come and say hello to the bump.;Everything here is tiny and adorable.
+barmitzvah|r|Bring your sweets and your good aim.;We are doing the chair thing.;Cheer loudly. We will be crying.;The dance floor needs you.
+easter|r|Bring a basket. There are eggs to find.;Bunny ears provided.;Chocolate counts as lunch.;Hop in whenever you like.
+engagement|r|Yes, you may see the ring.;They said yes! We said cake!;Come and squeal with us.;Bubbles for two lovebirds.
+graduation|c|Come and cheer when the name is called.;A celebration meal will follow.;Bring your camera.;Kindly reply by Friday.
+graduation|r|They did it! Come and cheer!;We are throwing hats. Mind your head.;Bring your proudest clap.;There is a cake in a tiny hat.
+hanukkah|r|Bring your best dreidel spin.;Jam doughnuts, still warm.;You can light one with us.;Latke tasters wanted.
+holi|r|Old clothes, new colours.;You will leave as a rainbow.;Water fight at noon.;Gujiyas for the brave.
+housewarming|r|Come and see where the sofa went.;There may still be boxes. Ignore them.;Slippers at the door.;Help us name the house plant.
+iftar|r|The first date is saved for you.;Soup, samosas and smiles.;Come early and help us count the minutes.;The table is as long as it goes.
+lunarny|r|Wear red and bring luck.;Help us fold the dumplings.;Lucky envelopes for the little ones.;Noodles as long as your life.
+national|r|Face paint at the door.;Wave the biggest flag you have.;We are singing it. Loudly.;Everyone brings a taste of home.
+newyear|r|Sparkles, please.;Naps beforehand are wise.;Midnight hugs for everybody.;Count down with us. Loudly.
+nowruz|r|Come and say hello to the goldfish.;Wear something brand new.;Pastries and tea, again and again.;Spring is coming to ours.
+passover|r|Bring your four best questions.;Help us hunt for the afikoman.;A cushion each, for leaning.;Soup for everyone. Twice.
+retirement|c|Come and say thank you in person.;Bring a story that made you laugh.;A card is going round.;Food and drinks provided.
+retirement|r|No more alarm clocks!;Come and hide the work phone.;Cake for a very long career.;Bring a hug and a hobby idea.
+thanksgiving|r|Stretchy trousers strongly advised.;Three kinds of pie. At least.;Tell us one thing that you are glad of.;You are our favourite leftover.
+awards|c|There may be a name you recognise.;Every guest here has earned their applause.;Dress code: formal.;Dinner will be served.
+awards|r|Practise your surprised face.;Clap until your hands tingle.;Shiny things will be handed out.;Everyone gets pudding.
+meetup|c|It has been too long.;Come as you are.;We will save you a seat.;Bring your news, good or otherwise.
+meetup|r|I have so much to tell you.;Hug first, talk later.;First cake is on me.;I will be the one waving.
+kwanzaa|r|Bring a dish and a dance.;You can light a candle with us.;Everybody gets a drum.;Seven nights and seven hugs.
+breakfast|c|The bread will still be warm.;Come before the day gets busy.;Tell us how you like your eggs.
+breakfast|r|Pyjamas are fine.;Dippy eggs and soldiers.;I will save you the crispy toast.;Bed hair welcome.
+brunch|c|No alarm needed.;Stay until it turns into lunch.;The coffee will not run out.
+brunch|r|Pancakes as big as your face.;Late is on time.;Extra syrup, always.;Lazy hair, happy tummy.
+familytalk|c|Everyone will be heard.;Come with an open heart.;Nothing will be decided without you.
+familytalk|r|Tea, biscuits and listening ears.;Everybody gets a turn.;Hugs before and after.;We are a team.
+gathering|c|You belong at this table.;Stay for as long as you like.;Kindly let us know you are coming.
+gathering|r|All of our favourite people, one room.;Bring your cosy socks.;There is a hug at the door.;Come and be silly with us.
+catchup|c|Start from where we left off.;I want the long version.;No plans but this one.
+catchup|r|Spill the tea. Then pour it.;I have saved up all my stories.;Bring gossip.;Two mugs, one sofa.
+games|c|Bring the game you never lose.;New players are most welcome.;Snacks provided.
+games|r|No sulking. That means you.;The winner gets the last biscuit.;Bring your lucky socks.;Cheating is adorable but no.
+movie|c|Doors open half an hour before.;We dim the lights on time.;Popcorn provided.
+movie|r|Blanket fort, front row.;Popcorn mountain.;Pyjamas are the dress code.;You may cry. We brought tissues.
+prayer|c|Come with whatever you are carrying.;All are welcome.;Please arrive a little early.;Refreshments will follow.
+prayer|r|There is a quiet place for you.;Bring someone you love.;We will pray for you too.;Tea and hugs afterwards.
+tea|c|The kettle will be on.;Cake will be served.;Stay for a second cup.
+tea|r|One lump or two hugs?;I made the wobbly cake.;Your mug is waiting.;Biscuits for dunking.
+mehndi|c|Leave your hands free for the henna.;Dress in your brightest.;There will be singing until late.;Kindly let us know you are coming.
+mehndi|r|Pretty hands for everybody.;Bangles on, shoes off.;Find the hidden name.;Twirl until you are dizzy.

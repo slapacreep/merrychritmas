@@ -13,11 +13,11 @@ try {
   // The local simulator may add a country of its own, so only check what we send when it does not.
   const probe = { country: '' };
   {
-    const gb = await ask('GB'); assert.equal(gb.currency, 'gbp'); assert.deepEqual(gb.tiers.map(t => [t.term, t.pence]), [['q', 2199], ['w', 199]]);
+    const gb = await ask('GB'); assert.equal(gb.currency, 'gbp'); assert.deepEqual(gb.tiers.map(t => [t.term, t.pence]), [['q', 2999], ['w', 269]]);
     const none = await ask(''); assert.ok(none.currency);
     const jp = await ask('JP'); assert.equal(jp.currency, 'jpy'); assert.ok(jp.tiers[0].pence > 1500 && jp.tiers[0].pence < 9000, 'yen are whole');
     const ng = await ask('NG'); assert.equal(ng.currency, 'ngn');
-    const us = await ask('US'); assert.equal(us.currency, 'usd'); assert.equal(us.tiers[0].pence, 2749); assert.equal(us.tiers[1].pence, 249);
+    const us = await ask('US'); assert.equal(us.currency, 'usd'); assert.equal(us.tiers[0].pence, 3749); assert.equal(us.tiers[1].pence, 349);
     const zz = await ask('ZZ'); assert.equal(zz.currency, 'usd');
     for (const j of [jp, ng, us, zz]) assert.ok(j.tiers.length === 2 && j.once.pence > 0 && j.once.pence < j.tiers[0].pence && j.tiers[1].pence < j.tiers[0].pence, 'quarterly, weekly and one card, each priced');
   }

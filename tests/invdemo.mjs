@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8798;
 const html = readFileSync(ROOT + 'source/index.html');
-const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
+const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff|life)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
   // An invitation: Quick Create opens the maker's own invitation, of the kind chosen, with the tools beside it.
@@ -19,7 +19,7 @@ try {
     await page.waitForSelector('#qc-bar:not([hidden])', { timeout: 8000 });
     assert.ok(await page.$('#message.inv'), 'the invitation itself shows');
     await page.click('[data-qc="words"]'); await page.fill('#qc-title', 'Our day'); await page.waitForFunction(() => document.getElementById('message').innerText.includes('Our day')); await page.click('[data-qc="ok"]');
-    await page.click('[data-qc="emblem"]'); assert.equal(await page.$('#message .inv-kind'), null, 'the emblem can be taken away');
+    await page.click('[data-qc="emblem"]'); await page.click('[data-qc="emflip"]'); assert.equal(await page.$$eval('#message .inv-kind', a => a.length), 0, 'the emblem can be taken away'); await page.click('#qc-pop [data-qc="ok"]');
     await page.click('[data-qc="when"]'); await page.waitForSelector('#w-body h1'); await page.click('#w-back'); await page.waitForSelector('#qc-bar:not([hidden])');
     await page.click('[data-qc="buy"]'); await page.waitForFunction(() => /ready/.test(document.getElementById('w-body').innerText));
     await page.close();
@@ -38,16 +38,21 @@ try {
   if (!(await p.$('[data-qpage="3"]:not([disabled])'))) await p.click('.pg-next'); await p.click('button[data-qpage="3"]'); await p.waitForFunction(() => /Always yours,/.test(document.getElementById('end-cap').textContent) && document.getElementById('play').classList.contains('cap-on'));
   if (!(await p.$('button[data-qpage="1"]:not([disabled])'))) await p.click('.pg-prev'); await p.click('button[data-qpage="1"]'); assert.ok(await p.isVisible('#seal')); await p.click('[data-qpage="2"]'); await p.waitForTimeout(600);
   assert.equal(await p.textContent('#qc-n'), '6'); assert.ok(await p.$('#message .pl-orn'), 'the emblem shows');
-  await p.click('[data-qc="plus"]'); assert.equal(await p.textContent('#qc-n'), '7'); await p.waitForSelector('#qc-star');
-  await p.fill('#qc-star', 'You make every room brighter.'); await p.waitForFunction(() => document.getElementById('bubble').textContent === 'You make every room brighter.');
+  await p.click('[data-qc="plus"]'); assert.equal(await p.textContent('#qc-n'), '7'); await p.waitForSelector('#qc-pop [data-qcol="one"]'); assert.equal(await p.$$eval('#qc-pop textarea, #qc-pop input', a => a.length), 0, 'a star on the card only changes its colour');
+  await p.click('[data-qc="ok"]'); await p.click('[data-qc="words"]'); await p.fill('[data-qws="6"]', 'You make every room brighter.'); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('nice-list-draft-7')).comps[6]), 'You make every room brighter.');
   await p.click('[data-qc="ok"]'); await p.click('[data-qc="minus"]'); await p.click('[data-qc="minus"]'); assert.equal(await p.textContent('#qc-n'), '5');
   await p.click('[data-qc="buy"]'); assert.ok(await p.$('#qc-to'), 'a name is asked for before buying'); assert.ok(await p.isVisible('#qc-bar'));
   await p.fill('#qc-to', 'Grandma'); await p.fill('#qc-from', 'Zain'); await p.fill('#qc-greet', 'Happy 80th');
   assert.match((await p.textContent('#message')).replace(/\s+/g, ' '), /Happy 80th ?Grandma ?Always yours, ?Zain/);
   await p.click('[data-qc="music"]'); await p.click('[data-qtune="x"]');
-  await p.click('[data-qc="colours"]'); await p.click('[data-qtheme="charcoal"]'); await p.waitForSelector('#qc-rec:not([hidden])', { timeout: 2000 }); await p.click('#rec-use'); assert.ok(await p.evaluate(() => document.getElementById('qc-rec').hidden), 'Use this puts the designed look back, and the box goes'); assert.equal(await p.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg').trim()), '#f7f4ef'); await p.click('[data-qc="colours"]'); await p.click('[data-qtheme="charcoal"]');
-  assert.ok(await p.evaluate(() => document.body.classList.contains('modern')), 'it opens in Modern'); await p.click('#qc-style'); assert.ok(await p.evaluate(() => !document.body.classList.contains('modern')), 'Classic is on'); await p.click('#qc-style'); assert.ok(await p.evaluate(() => document.body.classList.contains('modern')), 'Modern is on');
-  await p.click('[data-qc="emblem"]'); assert.equal(await p.$('#message .pl-orn'), null);
+  await p.click('[data-qc="colours"]'); await p.click('[data-qtheme="charcoal"]'); await p.waitForTimeout(700); assert.equal(await p.$('#qc-rec:not([hidden])'), null, 'no recommendation box appears');
+  assert.ok(await p.evaluate(() => document.body.classList.contains('vintage')), 'it opens in Vintage'); await p.click('#qc-style'); assert.ok(await p.evaluate(() => document.body.classList.contains('cool')), 'then Cool'); assert.equal(await p.textContent('#qc-style'), 'Cool');
+  await p.click('[data-qc="fx"]'); assert.deepEqual(await p.$$eval('#qc-pop [data-qfx]', a => a.map(b => b.textContent.trim())), ['Lightning', 'Stardust', 'No stars'], 'Cool has lightning and explosion, and no flowers'); await p.click('#qc-pop [data-qc="ok"]').catch(() => {});
+  await p.click('#qc-style'); assert.equal(await p.textContent('#qc-style'), 'Cute', 'then Cute');
+  await p.click('#qc-style'); assert.ok(await p.evaluate(() => !document.body.classList.contains('vintage') && !document.body.classList.contains('cool')), 'then Classic (Classic, Vintage, Cool, Casual, round again)'); assert.equal(await p.textContent('#qc-style'), 'Classic');
+  await p.click('#qc-style'); assert.ok(await p.evaluate(() => document.body.classList.contains('vintage') && !document.body.classList.contains('cool')), 'Vintage is on');
+  await p.click('[data-qc="emblem"]'); await p.click('[data-lkec="#c1272d"]'); assert.equal(await p.$eval('#message .pl-orn svg', e => getComputedStyle(e).color), 'rgb(193, 39, 45)', 'the emblem takes the colour chosen');
+  await p.click('[data-qc="emflip"]'); assert.equal(await p.$$eval('#message .pl-orn', a => a.length), 0, 'and can be removed'); await p.click('#qc-pop [data-qc="ok"]');
   await p.click('[data-qc="ending"]'); await p.click('[data-qsign="c"]'); await p.fill('#qc-sign-own', 'With all my love,'); assert.equal(await p.textContent('#message .sign'), 'With all my love,');
   for (const [tool, back] of [['gift', '#w-next'], ['opens', '#w-back']]) { await p.click('[data-qc="' + tool + '"]'); await p.waitForSelector('#w-body h1'); await p.click(back); await p.waitForSelector('#qc-bar:not([hidden])'); }
   // The ending: the sign-off, the closing photo and a look at how it ends, all in one place.
@@ -56,7 +61,7 @@ try {
   // The effects, in turn: a birthday starts as a firework, then flame, lantern, none at all, rose, smoke, star, watercolour, and round again.
   await p.click('[data-qc="fx"]'); await p.waitForSelector('#qc-pop [data-qfx]');
   const fx = await p.$$eval('#qc-pop [data-qfx]', e => e.map(x => x.textContent.trim()));
-  assert.deepEqual(fx, ['Firework', 'Flame', 'Flower', 'Lantern', 'Star', 'Watercolour', 'No stars'], 'every style to choose from (smoke only comes from lanterns)');
+  assert.deepEqual(fx, ['Balloon', 'Bulb', 'Firework', 'Flame', 'Flower', 'Powder', 'Star', 'No stars'], 'every style to choose from (smoke only comes from lanterns)');
   await p.click('#qc-pop [data-qfx="l"]'); assert.equal((await p.textContent('[data-qc="fx"]')).trim(), 'Flame'); await p.click('#qc-pop [data-qfx="f"]'); await p.click('[data-qc="ok"]');
   // The writing: a line of their own, made larger, and the main words dragged up the screen.
   await p.click('[data-qpage="2"]'); await p.waitForTimeout(300);
@@ -67,12 +72,12 @@ try {
   const after = await p.$eval('#message', e => { const r = e.getBoundingClientRect(); return r.y + r.height / 3; }); assert.ok(after < mid[1] - 90, 'the words moved with the drag');
   await p.click('[data-qc="ok"]').catch(() => {});
   // A star being written holds still; let go, it drifts again. The ending's words open when touched.
-  await p.click('[data-qc="plus"]'); await p.waitForSelector('#qc-star'); await p.click('[data-qc="ok"]'); await p.click('[data-qc="minus"]');
+  await p.click('[data-qc="plus"]'); await p.waitForSelector('#qc-pop [data-qcol="one"]'); await p.click('[data-qc="ok"]'); await p.click('[data-qc="minus"]');
   if (!(await p.$('[data-qpage="3"]:not([disabled])'))) await p.click('.pg-next'); await p.click('button[data-qpage="3"]'); await p.waitForTimeout(400); await p.click('#end-cap'); await p.waitForSelector('[data-qsign]'); await p.click('[data-qc="ok"]');
   // Played through as whoever receives it: the bar folds to one Edit button, which opens the tools again.
   await p.click('[data-qc="play"]'); await p.waitForSelector('#seal'); assert.deepEqual(await p.$$eval('#qc-bar [data-qc]', x => x.map(b => b.dataset.qc)), ['back']);
   await p.click('[data-qc="back"]'); await p.waitForSelector('[data-qc="buy"]');
-  await p.click('[data-qc="save"]'); assert.equal(await p.evaluate(() => localStorage.getItem('nl-keep')), '1', 'Save keeps the draft for next time');
+  await p.click('#qc-saveb'); assert.equal(await p.evaluate(() => localStorage.getItem('nl-keep')), '1', 'Save keeps the draft for next time');
   await p.click('[data-qc="buy"]'); await p.waitForFunction(() => /ready/.test(document.getElementById('w-body').innerText));
   const d = await p.evaluate(() => JSON.parse(localStorage.getItem('nice-list-draft-7')));
   assert.deepEqual([d.to, d.from, d.greet, d.sign, d.signOwn, d.theme, d.tune, d.compN, d.em, d.fx], ['Grandma', 'Zain', 'Happy 80th', 'c', 'With all my love,', 'cream', 'x', 5, 0, 'f']);
@@ -85,21 +90,21 @@ try {
   await r.click('[data-qpage="2"]'); await r.waitForTimeout(400);
   const draft = () => r.evaluate(() => { const x = JSON.parse(localStorage.getItem('nice-list-draft-7')); return [x.to, x.greet, x.fx, x.compN, x.tx ? x.tx.x : 0, x.tx ? x.tx.s : 1]; });
   const first = await draft();
-  assert.equal(await r.$eval('#qc-reset', e => e.hidden), true, 'nothing changed, nothing to reset');
+  assert.equal(await r.$eval('#qc-recb', e => e.hidden), true, 'nothing changed, nothing to reset');
   await r.click('[data-qc="words"]'); await r.fill('#qc-to', 'Grace'); await r.fill('#qc-greet', 'Happy days'); await r.click('[data-qc="bigger"]'); await r.click('[data-qc="ok"]');
-  await r.waitForSelector('#qc-reset:not([hidden])');
+  await r.waitForSelector('#qc-recb:not([hidden])');
   const at = await r.$eval('#message', e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 3]; });
   await r.mouse.move(at[0], at[1]); await r.mouse.down(); await r.mouse.move(at[0] + 50, at[1] - 60, { steps: 5 }); await r.mouse.up(); await r.waitForTimeout(200);
   await r.click('[data-qc="ok"]').catch(() => {});
   let now = await draft(); assert.ok(now[4] > 0.05 && now[5] > 1, 'moved aside and made larger');
   await r.click('[data-qc="words"]'); await r.click('[data-qc="centre"]'); now = await draft(); assert.equal(now[4], 0, 'Centre brings it back onto the middle line'); assert.ok(now[5] > 1, 'and keeps its size');
   assert.equal(await r.$eval('#qc-pop', e => e.hidden), true, 'Centre on the pane puts the open card away'); await r.click('[data-qc="fx"]'); await r.click('[data-qc="plus"]'); await r.click('[data-qc="ok"]').catch(() => {});
-  await r.click('[data-qc="play"]'); await r.waitForSelector('[data-qc="back"]'); assert.equal(await r.$eval('#qc-reset', e => e.hidden), true, 'no Reset while it plays through');
-  await r.click('[data-qc="back"]'); await r.waitForSelector('[data-qc="buy"]'); await r.waitForSelector('#qc-reset:not([hidden])');
-  const box = await r.$eval('#qc-reset', e => { const b = e.getBoundingClientRect(), t = document.querySelector('.p-top').getBoundingClientRect(); return [b.top >= t.bottom, b.right <= innerWidth, b.width >= 30]; });
+  await r.click('[data-qc="play"]'); await r.waitForSelector('[data-qc="back"]'); assert.equal(await r.$eval('#qc-recb', e => e.hidden), true, 'no Reset while it plays through');
+  await r.click('[data-qc="back"]'); await r.waitForSelector('[data-qc="buy"]'); await r.waitForSelector('#qc-recb:not([hidden])');
+  const box = await r.$eval('#qc-recb', e => { const b = e.getBoundingClientRect(), t = document.querySelector('.p-top').getBoundingClientRect(); return [b.top >= t.bottom, b.right <= innerWidth, b.width >= 30]; });
   assert.deepEqual(box, [true, true, true], 'Reset sits under the top row, on the screen, large enough to press');
-  await r.click('#qc-reset'); await r.waitForSelector('#qc-bar:not([hidden])'); await r.waitForTimeout(400);
-  assert.deepEqual(await draft(), first, 'everything is back as it stood'); assert.equal(await r.$eval('#qc-reset', e => e.hidden), true);
+  await r.click('#qc-recb'); await r.click('[data-sure="y"]'); await r.waitForSelector('#qc-bar:not([hidden])'); await r.waitForTimeout(400);
+  assert.deepEqual(await draft(), first, 'everything is back as it stood'); assert.equal(await r.$eval('#qc-recb', e => e.hidden), true);
   assert.equal(await r.$eval('[data-qpage][aria-pressed="true"]', e => e.dataset.qpage), '2', 'and it stays on the same page');
   await r.close();
   // One button on the side puts every piece of writing back on the middle line. Smoke and watercolour ask for one colour
@@ -128,7 +133,7 @@ try {
   assert.equal(await t.$eval('#w-fest', e => e.hidden), true);
   await t.click('#buy-now'); await t.waitForTimeout(600);
   assert.deepEqual(await t.evaluate(() => { const f = getComputedStyle(document.querySelector('.buy-front')), n = getComputedStyle(document.getElementById('buy-now')); return [parseFloat(f.borderTopWidth) > 0, f.borderTopColor !== 'rgba(0, 0, 0, 0)', n.borderTopColor]; }), [true, true, 'rgba(0, 0, 0, 0)'], 'Buy now and what is under it share one outline');
-  assert.equal(await t.$$eval('#tl-in option', o => o.length), 24); await t.selectOption('#tl-in', 'es'); await t.waitForSelector('.tl-note');
+  assert.equal(await t.$$eval('#tl-in option', o => o.length), 31); await t.selectOption('#tl-in', 'es'); await t.waitForSelector('.tl-note');
   assert.equal((await saved()).tl, 'es'); assert.equal((await saved()).lang, 'en'); assert.equal(await t.evaluate(() => document.documentElement.lang), 'en', 'the maker stays in its own language');
   await t.click('#w-alt'); await t.waitForSelector('#qc-bar:not([hidden])'); assert.equal((await t.textContent('#message .merry')).trim(), 'Happy Birthday');
   await t.click('[data-qc="play"]'); await t.waitForSelector('[data-qc="back"]'); assert.equal(await t.evaluate(() => document.documentElement.lang), 'es', 'the preview plays in the language it will be sent in');

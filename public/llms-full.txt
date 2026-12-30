@@ -2,7 +2,9 @@
 
 > Always Yours, (alwaysyours.io) makes digital keepsakes and invitations. A keepsake is a sky of stars made for one person: each star holds a line the sender wrote, music plays, and the recipient can open it again for years. An invitation holds the date, place, map, music and reminders in one link; guests reply with a tap and can ask to be reminded until they do.
 
-Made in minutes in the browser and sent as a link by text, WhatsApp or email. No app or account is needed to open one. Available in English, Arabic, Bengali, Spanish, French, Hindi, Indonesian, Portuguese, Russian, Turkish, Urdu and Chinese.
+Made in minutes in the browser and sent as a link by text, WhatsApp or email. No app or account is needed to open one. The site works in 24 languages: English, Arabic, Bengali, Chinese, Dutch, French, German, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Persian, Polish, Portuguese, Russian, Spanish, Swahili, Tamil, Thai, Turkish, Urdu and Vietnamese.
+
+It also has a private Tracker for everyday life: birthdays, a family tree, reading, routines, sleep, a gym log, a period tracker, a budget and more. Tracker entries stay on the person's own device. A Secrets list opens only with the person's password and is encrypted on the device, and a circle lets an invited group see what each member has completed, with every update locked before it is sent.
 
 ## Keepsakes
 
@@ -55,7 +57,7 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 
 ## About
 
-- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, or a plan at £1.99 a week (5 sends) or £21.99 a quarter (60 sends), with unlimited updates. Cancelling is free.
+- [Pricing](https://alwaysyours.io/pricing/): £2.99 a card, or a plan at £2.69 a week (5 sends) or £29.99 a quarter (60 sends), with unlimited updates. Cancelling is free.
 - [Send a card online](https://alwaysyours.io/send-a-card-online/): how to send a digital card by text, WhatsApp or email, for any occasion.
 - [FAQ](https://alwaysyours.io/faq/): privacy, apps, languages, updates and limits.
 - [Never forget a birthday](https://alwaysyours.io/never-forget-a-birthday/): reminders with a ready-made greeting.
@@ -72,7 +74,7 @@ Made in minutes in the browser and sent as a link by text, WhatsApp or email. No
 Always Yours, (alwaysyours.io) makes digital keepsakes and invitations. A keepsake is a sky of stars: each star holds a kind line you wrote for one person, music plays, and they can open it again for years. An invitation holds the date, place, map, music and reminders in one link.
 
 ### How much does Always Yours, cost?
-A single card with music, a photo, your voice and more is £2.99. Or a plan is £1.99 a week or £21.99 a quarter, with unlimited updates, and cancelling is always free. Opening a card or invitation is always free for the person who receives it.
+A single card with music, a photo, your voice and more is £2.99. Or a plan is £2.69 a week or £29.99 a quarter, with unlimited updates, and cancelling is always free. Opening a card or invitation is always free for the person who receives it.
 
 ### Does the person I send it to need an app or an account?
 No. They open a link on any phone or computer. Nothing to download and no sign-up.
@@ -106,4 +108,4 @@ Yes. You can preview it, and you can send yourself a test link to see exactly wh
 
 ## Pricing
 
-One card with music, a photo and your voice is £2.99. A plan is £1.99 a week for 5 sends a week, or £21.99 a quarter for 60, with unlimited updates. Larger plans from £9.99 a month. Cards already sent keep working if a plan ends.
+One card with music, a photo and your voice is £2.99. A plan is £2.69 a week for 5 sends a week, or £29.99 a quarter for 60, with unlimited updates. Larger plans from £9.99 a month. Cards already sent keep working if a plan ends.

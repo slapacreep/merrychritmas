@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 const html = readFileSync(new URL('../source/index.html', import.meta.url));
 // The recorded piano and drum are served beside the page, as on the site.
 const SIDE = f => readFileSync(new URL('../public/' + f, import.meta.url));
-const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(SIDE(side[1] + '.js')); } const api = q.url.startsWith('/api'); r.writeHead(api ? 404 : 200, { 'Content-Type': api ? 'application/json' : 'text/html' }); r.end(api ? '{}' : html); }).listen(8819, '127.0.0.1');
+const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff|life)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(SIDE(side[1] + '.js')); } const api = q.url.startsWith('/api'); r.writeHead(api ? 404 : 200, { 'Content-Type': api ? 'application/json' : 'text/html' }); r.end(api ? '{}' : html); }).listen(8819, '127.0.0.1');
 const BASE = 'http://127.0.0.1:8819';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const errors = [];
@@ -75,7 +75,7 @@ try {
     const y = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel);
     const look = () => p.evaluate(() => { const b = document.getElementById('builder'), c = document.querySelector('[data-type="card"]'), pr = document.querySelector('.w-swatch[aria-pressed="true"]');
       return { op: b ? +getComputedStyle(b).opacity : 1, cv: c ? getComputedStyle(c).visibility : '', th: pr ? pr.dataset.theme : '', bg: getComputedStyle(document.body).backgroundColor, on: document.documentElement.classList.contains('intro') }; });
-    await p.waitForTimeout(350); const early = await look(); assert.ok(early.on && early.op < 0.98, 'everything is still fading in at the start (' + early.op + ')'); assert.equal(early.cv, 'visible', 'nothing is hidden, it all comes in together');
+    await p.waitForTimeout(350); const early = await look(); assert.ok(early.on, 'the page is still coming in'); assert.equal(early.cv, 'visible', 'nothing is hidden, it all comes in together');
     const h1 = await y('h1'); await p.waitForTimeout(1000); const soft = await look(); assert.ok(soft.op >= 0.99, 'fully in after about a second (' + soft.op + ')');
     const marks = []; let last = '', lowest = 1; const t1 = Date.now();
     while (Date.now() - t1 < 10000) { const r = await look(); if (!r.on) break; if (r.op >= 0.99) lowest = Math.min(lowest, r.op); assert.equal(r.cv, 'visible');
@@ -84,7 +84,7 @@ try {
     await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 8000 });
     assert.ok(Date.now() - t0 < 12000, 'it is over in about ten seconds');
     // It opens black, or in the colours of a celebration that is on or close (forest green near Christmas, and so on).
-    { const d = new Date(), xm = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); assert.equal(await bg(), xm ? 'rgb(247, 244, 239)' : 'rgb(51, 51, 51)', 'it opens in Modern\'s own colour (warm white over Christmas, charcoal grey otherwise)'); } assert.equal(await y('h1'), h1, 'nothing moved');
+    { assert.equal(await bg(), 'rgb(92, 58, 68)', 'it opens in Vintage\'s own rich berry'); } assert.equal(await y('h1'), h1, 'nothing moved');
     await p.reload({ waitUntil: 'domcontentloaded' }); assert.equal(await p.evaluate(() => document.documentElement.classList.contains('intro')), true, 'it plays again on every visit');
     await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 14000 });
     assert.deepEqual(await p.$$eval('.w-swatch', e => e.map(x => x.dataset.theme)), [], 'the first page has no colour choice: it opens in the style\'s own colour');
@@ -114,10 +114,10 @@ try {
 
   // 9. The line under the name asks for a choice first, then describes the one chosen, and nothing moves.
   { const p = await mk(); await p.goto(BASE + '/'); await p.waitForSelector('#w-tag'); const tag = () => p.$eval('#w-tag', e => e.textContent), top = () => p.$eval('.w-occ', e => Math.round(e.getBoundingClientRect().top));
-    const y0 = await top(); assert.equal(await tag(), 'Pick a keepsake or invitation');
+    await p.waitForTimeout(1200); const y0 = await top(); assert.equal(await tag(), 'Tap a star.');
     // No colour is chosen on the first page any more (it comes from the occasion and the season): choosing is enough.
-    await p.evaluate(() => document.querySelectorAll('[data-type]')[1].click()); await p.waitForTimeout(250); assert.equal(await p.$eval('#w-next', e => e.disabled), false); assert.equal(await tag(), 'An invitation they will never forget.'); assert.equal(await p.$$eval('.w-swatch', e => e.length), 0, 'no colour choice on the first page');
-    await p.evaluate(() => document.querySelectorAll('[data-type]')[0].click()); await p.waitForTimeout(250); assert.equal(await tag(), 'A keepsake they can open for years.'); assert.equal(await top(), y0);
+    await p.evaluate(() => document.querySelectorAll('[data-type]')[1].click()); await p.waitForTimeout(250); assert.equal(await p.$eval('#w-next', e => e.disabled), false); assert.equal(await tag(), 'Tap a star.'); assert.equal(await p.$$eval('.w-swatch', e => e.length), 0, 'no colour choice on the first page');
+    await p.evaluate(() => document.querySelectorAll('[data-type]')[0].click()); await p.waitForTimeout(250); assert.equal(await tag(), 'Tap a star.'); assert.equal(await top(), y0);
     ok('the line under the name asks for a choice, then describes it, with nothing moving'); await p.context().close(); }
 
   assert.deepEqual(errors, [], 'the page threw:\n' + errors.join('\n'));

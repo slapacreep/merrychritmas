@@ -1,0 +1,47 @@
+aqd_ar|يُحتفل به في العالم العربي.
+holud|বাঙালিরা উদ্‌যাপন করেন।
+boubhat|বাঙালিরা উদ্‌যাপন করেন।
+polter|Gefeiert in Deutschland und Teilen Österreichs, Polens und der Schweiz.
+krevati|Γιορτάζεται στην Ελλάδα και την Κύπρο.
+pedida|Se celebra en España y en América Latina.
+tornaboda|Se celebra en México y en España.
+bale|در ایران برگزار می‌شود.
+aghd|در ایران و افغانستان برگزار می‌شود.
+patakhti|در ایران جشن گرفته می‌شود.
+pamanhikan|Ginagawa ng mga Pilipino.
+vinhonneur|Célébré en France, en Belgique et en Suisse.
+shabchatan|נחגג על ידי יהודים.
+sheva|נחגג על ידי יהודים.
+haldi|भारत और दक्षिण एशिया में मनाई जाती है।
+sangeet|भारत में, ख़ासकर पंजाब में मनाया जाता है।
+siraman|Dirayakan dalam adat Jawa dan Sunda.
+akad|Dijalani oleh umat Islam.
+promessa|Si festeggia in Italia, soprattutto al Sud.
+serenata|Si festeggia in Italia, soprattutto al Sud.
+yuino|日本で行われる伝統の儀式です。
+nijikai|日本で親しまれている祝いの席です。
+sanggyeon|한국에서 결혼을 앞두고 하는 자리예요.
+cheongmo|한국에서 결혼을 앞두고 하는 자리예요.
+sanding|Diraikan oleh masyarakat Melayu.
+poprawiny|Obchodzone w Polsce.
+panela|Celebrado no Brasil.
+gatitul|Se sărbătorește în România și Republica Moldova.
+vykup|Отмечают в России и соседних странах.
+kitchen|Husherehekewa Tanzania na Kenya.
+sendoff|Husherehekewa Tanzania.
+nalangu|தமிழர்கள் கொண்டாடுவது.
+khanmak|จัดกันในประเทศไทย
+rodnam|จัดกันในประเทศไทย
+isteme|Türkiye’de yapılır.
+divych|Відзначають в Україні.
+mayun|پاکستان اور جنوبی ایشیا میں منایا جاتا ہے۔
+dholki|پاکستان اور شمالی بھارت میں منائی جاتی ہے۔
+nikah|مسلمان ادا کرتے ہیں۔
+walima|مسلمان مناتے ہیں۔
+anhoi|Được tổ chức ở Việt Nam.
+vuquy|Được tổ chức ở Việt Nam.
+guodali|中国人的传统婚俗。
+guodaai|香港及廣東人嘅傳統婚俗。
+huimen|中国人的传统婚俗。
+guining|臺灣的傳統婚俗。
+wuimun|香港及廣東人嘅傳統婚俗。

@@ -17,7 +17,7 @@ const measure = () => {
   const vis = el => { if (!el) return null; const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display === 'none' || s.visibility === 'hidden' || el.hidden || r.width < 1 || r.height < 1 ? null : r; };
   const parts = [];
   const add = (el, name) => { const r = vis(el); if (r) parts.push({ name, l: r.left, r: r.right, t: r.top, b: r.bottom, clip: el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflow !== 'visible' }); };
-  add(document.getElementById('w-menu'), 'menu');
+  add(document.getElementById('w-menu'), 'menu'); add(document.getElementById('w-set'), 'settings');
   const br = document.querySelector('#builder .brand-row .brand'); if (br) { const rg = document.createRange(); rg.selectNodeContents(br); const rr = rg.getBoundingClientRect(); if (vis(br)) parts.push({ name: 'name', l: rr.left, r: rr.right, t: rr.top, b: rr.bottom }); }
   document.querySelectorAll('#builder .w-top > *').forEach((el, i) => add(el, (el.id || el.className || 'part') + '#' + i));
   const bad = [];

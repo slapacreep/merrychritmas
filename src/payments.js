@@ -78,6 +78,7 @@ export async function paidSession(env, { sessionId, fingerprint }) {
 export function fromSession(session) {
   const m = session.metadata || {};
   return { id: session.id, amount: session.amount_total, currency: session.currency, affiliate: m.affiliate || null,
-    base: toBase(undefined, session.amount_total, session.currency), sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, term: m.term === 'w' || m.term === 'q' ? m.term : '', kind: m.kind || '', email: (session.customer_details && session.customer_details.email) || session.customer_email || '' };
+    base: toBase(undefined, session.amount_total, session.currency), sub: typeof session.subscription === 'string' ? session.subscription : (session.subscription && session.subscription.id) || null, pid: m.pid || null, cap: +m.cap || 0, term: m.term === 'w' || m.term === 'q' ? m.term : '', kind: m.kind || '', team: m.team || '', seats: +m.seats || 0, again: m.again === '1', email: (session.customer_details && session.customer_details.email) || session.customer_email || '' };
 }
+export const stripePost = (env, path, body) => stripe(env, 'POST', path, body);
 export async function isPaid(env, args) { return !!(await paidSession(env, args)); }

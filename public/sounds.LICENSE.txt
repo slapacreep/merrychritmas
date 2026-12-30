@@ -1,0 +1,6 @@
+choir.js and sitar.js: notes from the Fluid R3 GM soundfont by Frank Wen, as rendered by the MIDI.js Soundfonts project
+(https://github.com/gleitz/midi-js-soundfonts), used under the Creative Commons Attribution 3.0 licence
+(https://creativecommons.org/licenses/by/3.0/). Changes: trimmed, made mono and evened in level.
+
+bells.js: Nepalese hand bells, hand chimes and wine glasses from the Versilian Community Sample Library by Versilian Studios
+(https://github.com/sgossner/VCSL), dedicated to the public domain (CC0 1.0).

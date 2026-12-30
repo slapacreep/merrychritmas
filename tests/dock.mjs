@@ -1,0 +1,21 @@
+// The create room's pane along the foot: one thin strip from edge to edge. All of it can be reached, it keeps clear of the
+// pages' arrows, and it can be put away and brought back.
+import assert from 'node:assert/strict'; import http from 'node:http'; import { chromium } from 'playwright'; import { readFileSync, existsSync } from 'node:fs';
+const ROOT = new URL('..', import.meta.url).pathname, PORT = 8801, html = readFileSync(ROOT + 'source/index.html');
+const server = http.createServer((q, r) => { const u = q.url.split('?')[0], f = ROOT + 'public' + u; if (u !== '/' && existsSync(f)) { r.writeHead(200, { 'Content-Type': u.endsWith('.js') ? 'text/javascript' : u.endsWith('.woff2') ? 'font/woff2' : 'application/json' }); return r.end(readFileSync(f)); } r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(html); }).listen(PORT);
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--disable-blink-features=AutomationControlled'] }), problems = [];
+try {
+  for (const [w, h] of [[360, 640], [390, 844], [820, 1100], [1280, 800]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: 'en-GB' }), p = await ctx.newPage(); p.on('pageerror', e => problems.push(e.message)); await ctx.addInitScript(() => localStorage.setItem('nl-dock', 'b'));
+    await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('[data-type="card"]'); await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 15000 });
+    await p.click('[data-type="card"]'); await p.click('[data-occ="birthday"]'); await p.waitForSelector('#qc-bar:not([hidden])', { timeout: 9000 }); await p.waitForTimeout(1500);
+    const m = await p.evaluate(() => { const b = document.getElementById('qc-bar'), r = b.getBoundingClientRect(), g = document.getElementById('qc-pager').getBoundingClientRect(); return { l: r.left, w: r.width, h: r.height, foot: r.bottom, over: b.scrollWidth - b.clientWidth, gap: r.top - g.bottom, wide: [...b.querySelectorAll('.qc-b span')].filter(s => s.scrollWidth > s.parentNode.clientWidth + 1).map(s => s.textContent) }; });
+    assert.equal(m.l, 0); assert.equal(m.w, w, 'edge to edge'); assert.equal(m.foot, h); assert.ok(m.h <= 52, 'thin: ' + m.h); assert.ok(m.gap >= 4, 'clear of the arrows: ' + m.gap); assert.deepEqual(m.wide, []); if (w >= 820) assert.ok(m.over <= 1, 'everything fits at ' + w);
+    // The arrows: only while there is more that way, and between them they bring every button into view.
+    const go = d => p.evaluate(d => { const n = document.querySelector('.qc-go.' + d); return getComputedStyle(n).visibility === 'visible'; }, d), tap = async d => { const q = await (await p.$('.qc-go.' + d)).boundingBox(); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(900); };
+    assert.equal(await go('l'), false); assert.equal(await go('r'), w < 700, 'right arrow at ' + w); const seen = new Set(), look = async () => (await p.evaluate(() => { const b = document.querySelector('#qc-bar'), v = s => getComputedStyle(document.querySelector(s)).visibility === 'visible', l = v('.qc-go.l') ? 69 : 33, r = v('.qc-go.r') ? 77 : 41; return [...b.querySelectorAll('.qc-b')].filter(q => { const a = q.getBoundingClientRect(); return a.left >= l && a.right <= innerWidth - r; }).map(q => q.dataset.qc); })).forEach(x => seen.add(x));
+    await look(); for (let k = 0; k < 9 && await go('r'); k++) { await tap('r'); await look(); } assert.equal(await go('r'), false); assert.equal(await go('l'), w < 700); assert.equal(seen.size, await p.$$eval('#qc-bar .qc-b', a => a.length), 'no button passed over at ' + w); for (let k = 0; k < 9 && await go('l'); k++) await tap('l'); assert.equal(await p.$eval('#qc-bar', b => Math.round(b.scrollLeft)), 0);
+    assert.equal(await p.$eval('#qc-saveb', e => e.disabled), true, 'nothing to save yet'); await p.click('#qc-hide'); assert.equal(await p.isVisible('#qc-bar'), false); await p.click('#qc-show'); assert.equal(await p.isVisible('#qc-bar'), true); await ctx.close();
+  }
+  assert.deepEqual(problems, []); console.log('dock ok');
+} finally { await browser.close(); server.close(); }

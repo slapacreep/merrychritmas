@@ -1,0 +1,47 @@
+aqd_ar|بحضوركم يكتمل عقد الفرح.;دعواتكم للعروسين بالبركة والمودة.;نسعد بتأكيد حضوركم.
+holud|হলুদের রঙে সেজে আসুন।;গান, নাচ আর মিষ্টিমুখ থাকছে।;আপনার আশীর্বাদেই শুরু হোক নতুন জীবন।
+boubhat|নতুন বউয়ের হাতে প্রথম আপ্যায়ন।;পরিবারের সবাইকে নিয়ে আসুন।;পেট ভরে খেয়ে, মন ভরে দোয়া করে যাবেন।
+polter|Bringt altes Porzellan mit, bitte kein Glas.;Scherben bringen Glück.;Das Brautpaar fegt, ihr feiert.
+krevati|Ελάτε να στρώσουμε μαζί το κρεβάτι.;Φέρτε ρύζι, ροδοπέταλα και ευχές.;Τα παιδιά έχουν την τιμητική τους.
+pedida|Dos familias se sientan a la misma mesa.;Tu presencia hará más grande este sí.;Habrá brindis y alguna lágrima.
+tornaboda|La fiesta sigue y no sería igual sin ti.;Hay chilaquiles para revivir.;Ven a contarnos la boda.
+bale|دو خانواده، یک دل می‌شوند.;با حضورتان دلگرم‌مان کنید.;برای شیرینی و چای منتظرتان هستیم.
+aghd|کنار سفرهٔ عقد جای شما خالی نباشد.;دعای خیرتان بهترین هدیه است.;لطفاً پیش از خواندن خطبه تشریف بیاورید.
+patakhti|بیایید شادی دیروز را ادامه دهیم.;چای، شیرینی و گپ خودمانی.;حضور شما رونق خانهٔ تازه است.
+pamanhikan|Dalawang pamilya, iisang hapag.;Halina at magkakilala tayo.;May handang niluto nang may pagmamahal.
+vinhonneur|Venez lever votre verre avec nous.;Un moment simple, entouré de ceux que nous aimons.;Votre présence est notre plus beau cadeau.
+shabchatan|בואו לשיר עם החתן בבית הכנסת.;סוכריות לזריקה מחכות לכם.;קידוש חגיגי אחרי התפילה.
+sheva|בואו לברך ולהתברך.;פנים חדשות מביאות שמחה חדשה.;שיר, ברכה ושולחן ערוך.
+haldi|पीले रंग में सजकर आइए।;ऐसे कपड़े पहनें जिन पर हल्दी लग सके।;आपके हाथों की हल्दी, आपका आशीर्वाद।
+sangeet|एक गाना और एक ठुमका तैयार रखिए।;ढोलक की थाप पर मिलते हैं।;रात लंबी है, जूते आरामदायक पहनें।
+siraman|Tujuh mata air, satu doa restu.;Mohon doa untuk calon pengantin.;Kehadiran Anda menyejukkan hati kami.
+akad|Doa restu Anda adalah hadiah terindah.;Mohon hadir sebelum ijab kabul dimulai.;Mari saksikan janji suci ini bersama kami.
+promessa|Il primo sì, davanti a chi ci vuole bene.;Dopo la promessa, un brindisi insieme.;Averti accanto significa molto per noi.
+serenata|Acqua in bocca: è una sorpresa.;Porta la voce, anche se stonata.;Ci troviamo sotto la finestra.
+yuino|両家のご縁を結ぶ大切な日です。;心ばかりのお食事をご用意しております。;お越しいただけることが何よりの喜びです。
+nijikai|堅苦しいことは抜きで楽しみましょう。;お料理とゲームをご用意しています。;一緒に乾杯してください。
+sanggyeon|두 가족이 처음 마주 앉는 자리입니다.;정성껏 식사를 준비했습니다.;편안한 마음으로 와 주세요.
+cheongmo|직접 만나 청첩장을 전하고 싶어요.;맛있는 식사는 저희가 대접할게요.;그동안 못 나눈 이야기를 나눠요.
+sanding|Tepung tawar dan doa restu anda dinanti.;Jemputlah menjamu selera bersama kami.;Kehadiran anda menyerikan majlis kami.
+poprawiny|Bawimy się dalej!;Tort jeszcze został, prosimy o pomoc.;Wygodne buty mile widziane.
+panela|Traga algo para a cozinha e muito carinho.;Vai ter brincadeira, prepare-se.;Ajude a encher de amor a nova casa.
+gatitul|Vino să punem împreună voalul.;Emoții, muzică și multe fotografii.;Prezența ta ne dă curaj.
+vykup|Готовьте шутки, песни и конфеты.;Невесту просто так не отдадим.;Начинаем вовремя, жених уже волнуется.
+kitchen|Leta zawadi ya jikoni na ushauri wa upendo.;Njoo tucheke, tule na tumfunde bibi harusi.;Vaa rangi zinazong’aa.
+sendoff|Njoo tumuage bibi harusi kwa baraka.;Machozi ya furaha yanaruhusiwa.;Uwepo wako ni zawadi kubwa kwetu.
+nalangu|மஞ்சளும் பாட்டும் கலந்த நாள்.;மணமக்களை வாழ்த்த வாருங்கள்.;சிரிப்பும் விளையாட்டும் காத்திருக்கின்றன.
+khanmak|มาร่วมขบวนโห่ร้องกันให้สนุก;เตรียมซองไว้ผ่านประตูเงินประตูทอง;รอยยิ้มของคุณคือพรของเรา
+rodnam|ขอเชิญมาหลั่งน้ำสังข์อวยพรบ่าวสาว;คำอวยพรของท่านคือของขวัญล้ำค่า;กรุณามาก่อนฤกษ์เล็กน้อย
+isteme|Kahveler köpüklü, damadınki tuzlu.;İki aile, tek bir niyetle buluşuyor.;Hayır duanız bize yeter.
+divych|Сплетімо разом вінок і добрі спогади.;Пісні, сміх і трохи сліз.;Приходьте з теплими словами для нареченої.
+mayun|پیلے رنگ میں سج کر آئیے۔;ابٹن، گیت اور ڈھیر ساری ہنسی۔;آپ کی دعاؤں کا انتظار رہے گا۔
+dholki|ڈھولک کی تھاپ پر ملتے ہیں۔;ایک گیت یاد کر کے آئیے۔;چائے گرم اور محفل دیر تک۔
+nikah|آپ کی دعائیں ہمارا سب سے قیمتی تحفہ ہیں۔;براہِ کرم خطبے سے پہلے تشریف لائیے۔;اس مبارک گھڑی میں ہمارے ساتھ شریک ہوں۔
+walima|آپ کی آمد ہماری خوشی مکمل کرے گی۔;اہلِ خانہ کے ساتھ تشریف لائیے۔;کھانا محبت سے تیار کیا گیا ہے۔
+anhoi|Mâm quả đã sẵn sàng, chỉ chờ mọi người.;Hai họ gặp mặt, chung một niềm vui.;Sự có mặt của bạn là niềm vinh dự của gia đình.
+vuquy|Mời bạn đến tiễn cô dâu về nhà chồng.;Một lời chúc của bạn, cả đời chúng tôi nhớ.;Mời bạn ở lại dùng bữa cùng gia đình.
+guodali|两家情谊，从今天系在一起。;备好了礼饼与热茶，等您来。;您的祝福是最好的彩头。
+guodaai|兩家情誼，由今日結緣。;備好禮餅同熱茶，等你嚟。;你嘅祝福就係最好嘅彩頭。
+huimen|新人回家，盼您同席。;家常好菜，慢慢吃，慢慢聊。;您来了，家里才热闹。
+guining|新人歸寧，盼您同席。;備下好菜，也備下說不完的話。;有您在，喜氣才圓滿。
+wuimun|新人返外家，等你一齊食飯。;燒豬同好意頭，樣樣齊。;有你喺度先至熱鬧。

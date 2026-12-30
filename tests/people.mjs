@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8796;
 const html = readFileSync(ROOT + 'source/index.html');
-const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
+const server = http.createServer((q, r) => { const side = /^\/(piano|strings|duff|life)\.js$/.exec(q.url); if (side) { r.writeHead(200, { 'Content-Type': 'text/javascript' }); return r.end(readFileSync(new URL('../public/' + side[1] + '.js', import.meta.url))); } r.writeHead(q.url.startsWith('/api') ? 404 : 200, { 'Content-Type': 'text/html' }); r.end(q.url.startsWith('/api') ? '{}' : html); }).listen(PORT, '127.0.0.1');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 375, height: 760 } });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
-const open = async () => { await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-tracker'); await page.click('#w-tracker'); await page.click('[data-trk="people"]'); await page.waitForSelector('.pp-tabs'); };
+const open = async () => { await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-tracker', { state: 'attached' }); await page.evaluate(() => document.getElementById('w-tracker').click()); await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('nl-dash') || 'null') || ['birthdays', 'convos', 'gifts', 'goals', 'invites', 'stories']; if (!a.includes('people')) a.push('people'); localStorage.setItem('nl-dash', JSON.stringify(a)); }); await page.click('[data-trk="people"]'); await page.waitForSelector('.pp-tabs'); };
 try {
   // Without a plan, My people shows an example, and adding a person leads to the subscription page.
-  await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-tracker'); await page.click('#w-tracker'); await page.click('[data-trk="people"]'); await page.waitForSelector('.pp-row');
+  await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#w-tracker', { state: 'attached' }); await page.evaluate(() => document.getElementById('w-tracker').click()); await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('nl-dash') || 'null') || ['birthdays', 'convos', 'gifts', 'goals', 'invites', 'stories']; if (!a.includes('people')) a.push('people'); localStorage.setItem('nl-dash', JSON.stringify(a)); }); await page.click('[data-trk="people"]'); await page.waitForSelector('.pp-row');
   assert.ok(await page.locator('.pp-row', { hasText: 'Maya' }).count(), 'an example is shown');
   assert.ok(await page.locator('.pl-tips', { hasText: 'This is an example' }).count());
   await page.click('#w-next'); await page.waitForSelector('#pr-sub', { state: 'attached' });

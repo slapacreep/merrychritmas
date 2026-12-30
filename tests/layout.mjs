@@ -49,7 +49,7 @@ function inPage() {
     if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && getComputedStyle(e).textOverflow !== 'ellipsis') out.push(name(e) + ' cuts its own writing off');
   }
   for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
-    const a = leaves[i], b = leaves[j], x = seen(a), y = seen(b); if (!x || !y) continue;
+    const a = leaves[i], b = leaves[j], x = seen(a), y = seen(b); if (!x || !y) continue; if (a.matches('.oc-more') !== b.matches('.oc-more') && (a.matches('.w-occ-btn') || b.matches('.w-occ-btn'))) continue;   // (More stands in the corner of its own card, on purpose)
     const w = Math.min(x.right, y.right) - Math.max(x.left, y.left), h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top);
     if (w > 3 && h > 3 && w * h > 30) out.push(name(a) + ' sits on ' + name(b));
   }
